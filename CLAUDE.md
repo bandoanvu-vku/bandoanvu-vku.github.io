@@ -164,7 +164,8 @@ Lộ trình còn lại: Đơn từ & xin nghỉ → duyệt ở Phê duyệt; Nh
 
 ## Cách làm việc (để tiết kiệm thời gian/token)
 
-- Sửa giao diện: sửa file trong repo → commit → push `main`. Không cần trình duyệt.
+- Sửa giao diện: sửa file trong repo → **`bash scripts/phien-ban.sh`** (gắn `?v=` mới vào mọi đường dẫn .js/.css, nếu không trình duyệt giữ file cũ tới 10 phút) → commit → push `main`. Không cần trình duyệt.
+  Trang / file nạp động mới: dùng đường dẫn `/x.js` (script tự gắn `?v=`), kiểm tra thẻ có sẵn bằng `script[src^="/x.js"]`.
 - Sửa máy chủ: sửa `apps-script/*.gs` → commit → push `main`. Workflow `.github/workflows/deploy-apps-script.yml`
   tự `clasp push` + `clasp deploy` vào đúng Deployment ID và kiểm tra web app (cần secret `CLASPRC_JSON`;
   thiếu secret thì workflow bỏ qua và phải dán tay qua editor như cũ). Xem kết quả: `gh run list -R bandoanvu-vku/bandoanvu-vku.github.io`.
