@@ -23,7 +23,7 @@
     ],
     'noi-vu': [
       // 4 tab theo quy trình nhóm Nội vụ; sổ theo dõi dùng chung engine SO_NV (14-nghiep-vu.gs)
-      ['nhan-su', 'Nhân sự', ['nhân sự'], 'novNhanSu', ['Quản lý hoàn cảnh gia đình thành viên (trên sheet gốc)', 'Nhắc người chưa có thông tin']],
+      ['nhan-su', 'Hoàn cảnh', ['hoàn cảnh', 'nhân sự'], 'novNhanSu', ['Quản lý hoàn cảnh gia đình thành viên (trên sheet gốc)', 'Nhắc người chưa có thông tin']],
       ['vpp', 'Văn phòng phẩm', ['văn phòng phẩm', 'vpp'], 'novVpp', ['Kiểm kê (theo sheet tồn kho)', 'Lập giấy đề nghị VPP theo quý', 'Ghi nhận sử dụng / mượn']],
       ['hoat-dong', 'Hoạt động', ['hoạt động'], 'novHoatDong', ['Theo dõi, điểm danh, chấm điểm hoạt động']],
       ['ve-sinh', 'Vệ sinh', ['vệ sinh'], 'novVeSinh', ['Chọn 1 ngày / tuần (ngày đông người trực nhất)', 'Chép thông báo mẫu', 'Tự chốt người trực vệ sinh theo lịch trực, xếp hạng số lượt']],
@@ -36,7 +36,7 @@
   var TABS = [['nv', 'Nhiệm vụ nhóm'], ['toi', 'Việc của tôi']].concat(DS_MANG.map(function (m) { return [m[0], m[1]]; }))
     .concat([['mang', 'Mảng và thành viên']]);
   if (!window.BDVHD && !document.querySelector('script[src^="/hoat-dong.js"]')) {
-    var hd = document.createElement('script'); hd.src = '/hoat-dong.js?v=2611271812'; hd.onload = function () { if (typeof ve === 'function') ve(); }; document.head.appendChild(hd);
+    var hd = document.createElement('script'); hd.src = '/hoat-dong.js?v=2611271947'; hd.onload = function () { if (typeof ve === 'function') ve(); }; document.head.appendChild(hd);
   }
 
   var css = [
@@ -423,8 +423,8 @@
       tai(true);
     }
     setInterval(function () { if (!document.hidden && !busy && !dangGo() && D) tai(true); }, 180000);
-    var mn = document.createElement('script'); mn.src = '/menu.js?v=2611271812'; document.body.appendChild(mn);
+    var mn = document.createElement('script'); mn.src = '/menu.js?v=2611271947'; document.body.appendChild(mn);
   }
   if (window.BDV) batDau();
-  else { var dn = document.createElement('script'); dn.src = '/dangnhap.js?v=2611271812'; dn.onload = batDau; document.body.appendChild(dn); }
+  else { var dn = document.createElement('script'); dn.src = '/dangnhap.js?v=2611271947'; dn.onload = batDau; document.body.appendChild(dn); }
 })();

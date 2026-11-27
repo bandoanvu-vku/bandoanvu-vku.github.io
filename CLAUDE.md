@@ -124,8 +124,8 @@ khai báo trong `LIEN_KET` với phần tử thứ 3 'Nghiệp vụ' (trang Cài
 giao diện `BDV_SHEET(nutSheet, maTab)` (menu.js) vẽ hàng "Mở nhanh" đầu tab (nhom.js `ve`, 4t, index tab Chung, lich-truc). Link mới / tab mới: chỉ cần thêm dòng LIEN_KET có mã tab. KHÔNG thêm sheet hoàn cảnh.
 Trang Cài đặt → mục **Liên kết**: mỗi nhóm một khung xổ xuống (Chung · 4T · Nghiệp vụ · CSDL - CSVC · Nội vụ); phần tử thứ 3 'Chung' = liên kết quản lý chung (phanCong, folderChung).
 Mỗi khung kèm link mở nhanh các sheet hệ thống lấy từ Script Properties (`sheetHeThong_` trong caiDat, chỉ quản lý).
-Trang **Nội vụ** dùng chung engine (mục SO_NV có `nhom: 'noi-vu'`, tab sheet "NoV - …"): Nhân sự = CHỈ theo dõi hoàn cảnh gia đình (`17-hoan-canh.gs`, action `hoanCanh` / `luuNguonHoanCanh`:
-sheet "Hoàn cảnh gia đình - Học lực" do Nội vụ quản lý trực tiếp, ID ở Script Property `SHEET_HOAN_CANH` — quản lý dán link ở tab Nhân sự, link không trả về trình duyệt;
+Trang **Nội vụ** dùng chung engine (mục SO_NV có `nhom: 'noi-vu'`, tab sheet "NoV - …"): tab **Hoàn cảnh** (mã `#nhan-su`, trước gọi "Nhân sự") = CHỈ theo dõi hoàn cảnh gia đình (`17-hoan-canh.gs`, action `hoanCanh` / `luuNguonHoanCanh`:
+sheet "Hoàn cảnh gia đình - Học lực" do Nội vụ quản lý trực tiếp, ID ở Script Property `SHEET_HOAN_CANH` — quản lý dán link ở tab Hoàn cảnh, link không trả về trình duyệt;
 máy chủ chỉ trả tên thành viên (sheet tài khoản) + đã có / chưa có thông tin + số tên trong sheet không khớp, KHÔNG gửi nội dung hoàn cảnh / học lực; cache `hoancanh1` 5 phút; sổ thành viên mới / ứng tuyển không còn hiện)
 · Văn phòng phẩm (`18-vpp.gs` + hoat-dong.js novVpp, 3 tab con: **Kiểm kê** CHỈ ĐỌC tab "Tồn kho văn phòng phẩm ĐTN" của link `tonKhoVpp` (cột kiểm kê = hàng "Lần n" + hàng ngày, dừng ở "TỔNG QUÝ"; chọn kỳ xem / kỳ so sánh, chênh lệch, hết hàng; cache `vppkk2` 10 phút, action `vppKiemKe`) ·
 **Giấy đề nghị** (Nội vụ + quản lý; action `vppGdn` / `luuVppGdn`: nhập SL theo danh mục = tab đầy đủ của file mẫu `mauGdnVpp` (cache `vppdm1` 6 giờ) + món ngoài danh mục; máy chủ SpreadsheetApp.create file mới, `copyTo` 2 tab mẫu,
