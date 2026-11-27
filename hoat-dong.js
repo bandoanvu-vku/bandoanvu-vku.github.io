@@ -935,7 +935,84 @@
       }).catch(function (e) { b.disabled = false; b.textContent = 'Tạo giấy đề nghị'; bao(e && e.message ? e.message : String(e), true); });
     }
   }
-  function novHoatDong(el) { nvSo(el, ['hoatDong', 'veSinh'], 'novHoatDong'); }
+  function novHoatDong(el) { nvSo(el, ['hoatDong'], 'novHoatDong'); }
+
+  /* ================= Nội vụ → Vệ sinh (19-ve-sinh.gs): 1 lần / tuần, người trực vệ sinh = người có ca trực ngày đó ================= */
+  function novVeSinh(el) {
+    var o = khoi(el, 'novVeSinh', 'veSinh', {}, veVeSinh);
+    ganSuKien(el, function (b) { suKienVeSinh(o, b); });
+    if (el.dataset.vsGan !== '1') {
+      el.dataset.vsGan = '1';
+      el.addEventListener('input', function (e) { if (e.target.dataset.vsGio !== undefined) { o.gio = e.target.value; var t = o.el.querySelector('[data-vs-tb]'); if (t) t.value = tbVeSinh(o); } });
+    }
+  }
+  function tuanVs(o) { var d = o.d; return d.tuan.filter(function (t) { return t.t0 === o.t0; })[0] || d.tuan.filter(function (t) { return !t.chon || !t.chon.chot; })[0] || d.tuan[0]; }
+  function tbVeSinh(o) {
+    var t = tuanVs(o), c = t.chon; if (!c) return '';
+    var n = t.ngay.filter(function (x) { return x.ngay === c.ngay; })[0] || { thu: '', nguoi: [] };
+    var p = c.ngay.split('-');
+    return String(o.d.mau).replace(/\{thu\}/g, n.thu).replace(/\{ngay\}/g, p[2] + '/' + p[1] + '/' + p[0]).replace(/\{gio\}/g, (o.gio || c.gio).replace(':', 'h'))
+      .replace(/\{danhSach\}/g, n.nguoi.length ? n.nguoi.join(', ') : '(chưa có ai đăng ký trực)');
+  }
+  function veVeSinh(o) {
+    var d = o.d, t = tuanVs(o); o.t0 = t.t0;
+    var nut = '<div class="seg" role="group" aria-label="Chọn tuần">' + d.tuan.map(function (x, i) {
+      return '<button type="button" data-hd="vsTuan" data-t="' + x.t0 + '" aria-pressed="' + (x.t0 === t.t0) + '">' + (i === 0 ? 'Tuần này' : i === 1 ? 'Tuần sau' : 'Tuần ' + dm(x.t0)) + ' · ' + dm(x.t0) + '–' + dm(themN(x.t0, 4)) + '</button>';
+    }).join('') + '</div>';
+    var c = t.chon, khoa = c && c.chot;
+    var the = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px">' + t.ngay.map(function (n) {
+      var la = c && c.ngay === n.ngay, qua = n.ngay < d.homNay || (n.ngay === d.homNay && d.gio >= '17:00');
+      return '<div style="border:' + (la ? '2px solid #1f3b6b;background:rgba(76,134,232,.08)' : '1px solid var(--line)') + ';border-radius:12px;padding:10px;opacity:' + (qua && !la ? '.55' : '1') + '">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b>' + n.thu + ' ' + dm(n.ngay) + '</b>' + (n.dongNhat ? '<span class="pill p-mo" title="Ngày có nhiều người đăng ký trực nhất">Đông nhất</span>' : '') + '</div>' +
+        '<div style="font-size:22px;font-weight:700;margin:4px 0">' + n.nguoi.length + ' <span class="mo-ta" style="font-size:12px;font-weight:400">người trực</span></div>' +
+        '<div class="mo-ta" style="min-height:32px">' + (n.nguoi.length ? esc(n.nguoi.join(', ')) : 'Chưa có ai đăng ký') + '</div>' +
+        (la ? '<div style="margin-top:6px"><span class="pill p-info">' + (khoa ? 'Đã trực vệ sinh' : '🧹 Ngày vệ sinh') + '</span></div>'
+          : !khoa && !qua ? '<button class="b3" type="button" data-hd="vsChon" data-n="' + n.ngay + '" style="margin-top:6px;width:100%">Chọn ngày này</button>' : '') + '</div>';
+    }).join('') + '</div>';
+    var chon = '<div class="khung"><h3>Chọn ngày trực vệ sinh</h3><div class="mo-ta">Mỗi tuần trực vệ sinh 1 lần. Nên chọn ngày "Đông nhất". Ai có ca trực văn phòng ngày đó (đã đăng ký / đã duyệt) được tính là trực vệ sinh; sau 17:00 ngày đó dashboard tự chốt danh sách.</div>' +
+      '<div style="margin-top:10px">' + nut + '</div>' + the +
+      (c ? '<div class="form" style="margin-top:10px"><label>Giờ dọn<input type="time" data-vs-gio value="' + esc(o.gio || c.gio) + '"' + (khoa ? ' disabled' : '') + '></label>' +
+        '<div class="mo-ta" style="align-self:center">Đã chọn ' + esc(c.boi ? 'bởi ' + c.boi : '') + '</div>' +
+        (!khoa ? '<div class="nut"><button class="b1" type="button" data-hd="vsLuuGio">Lưu giờ</button><button class="b3 do" type="button" data-hd="vsBo">Bỏ chọn</button></div>' : '') + '</div>' : '') + '</div>';
+    var tb = '<div class="khung"><h3>Thông báo</h3>' + (c ? '<div class="mo-ta">Tự điền theo ngày đã chọn. Sửa trực tiếp được trước khi chép.</div>' +
+      '<textarea data-vs-tb rows="7" style="width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;line-height:1.5">' + esc(tbVeSinh(o)) + '</textarea>' +
+      '<div class="nut" style="justify-content:flex-start"><button class="b1" type="button" data-hd="vsChep">📋 Chép thông báo</button></div>' : '<div class="trong-k">Chọn ngày trực vệ sinh của tuần để tạo thông báo.</div>') +
+      '<details' + (o.moMau ? ' open' : '') + '><summary>Sửa mẫu thông báo</summary><div class="mo-ta" style="margin:6px 0">Chỗ tự thay: <code>{thu}</code> thứ · <code>{ngay}</code> ngày · <code>{gio}</code> giờ · <code>{danhSach}</code> người trực hôm đó.</div>' +
+      '<textarea data-vs-mau rows="7" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;line-height:1.5">' + esc(d.mau) + '</textarea>' +
+      '<div class="nut" style="justify-content:flex-start"><button class="b1" type="button" data-hd="vsLuuMau">Lưu mẫu</button><button class="b3" type="button" data-hd="vsMauGoc">Về mẫu mặc định</button></div></details></div>';
+    var tk = d.thongKe, so = tk.tv.length;
+    var hang = function (ds, mau) {
+      return ds.length ? ds.map(function (x, i) {
+        return '<div class="dong" style="grid-template-columns:32px 1fr auto"><div><span class="pill ' + mau + '">' + (i + 1) + '</span></div><div class="ng"><b>' + esc(x.ten) + '</b><span>' + esc(nhomChu(x.nhom)) + '</span></div><div class="nut"><b>' + x.lan + '</b>&nbsp;lần</div></div>';
+      }).join('') : '<div class="trong-k">Chưa có buổi nào được chốt.</div>';
+    };
+    var xh = '<div class="khung"><h3>Xếp hạng trực vệ sinh</h3><div class="mo-ta">' + tk.soBuoi + ' buổi đã chốt · ' + so + ' thành viên. Thành viên xem bảng này ở trang Lịch trực để cân đối lịch các tuần sau.</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px"><div><div class="nhom-t">🏅 Nhiều lượt nhất</div>' + hang(tk.nhieu, 'p-mo') + '</div>' +
+      '<div><div class="nhom-t">⚠️ Ít lượt nhất — nên ưu tiên trực các ngày vệ sinh tới</div>' + hang(tk.it, 'p-cho') + '</div></div>' +
+      '<details><summary>Số lần của tất cả thành viên</summary><div class="cho" style="margin:8px 0">' + tk.tv.map(function (x) { return '<span class="ten">' + esc(x.ten) + ' <b>' + x.lan + '</b></span>'; }).join('') + '</div></details></div>';
+    var ls = '<div class="khung"><h3>Lịch sử trực vệ sinh (' + d.lichSu.length + ')</h3>' + (d.lichSu.length ? '<div style="overflow-x:auto"><table class="bang"><thead><tr><th>Ngày</th><th>Giờ</th><th style="text-align:right">Số người</th><th>Người trực vệ sinh</th><th>Trạng thái</th></tr></thead><tbody>' +
+      d.lichSu.map(function (x) {
+        return '<tr><td><b>' + x.thu + ' ' + dm(x.ngay) + '</b></td><td>' + esc(x.gio) + '</td><td style="text-align:right"><b>' + x.nguoi.length + '</b></td><td>' + (x.nguoi.length ? esc(x.nguoi.join(', ')) : '<span class="mo-ta">Không ai có ca trực</span>') + '</td>' +
+          '<td>' + (x.chot ? '<span class="pill p-mo">Đã chốt</span>' : '<span class="pill p-cho">Dự kiến</span>') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : '<div class="trong-k">Chưa có buổi trực vệ sinh nào.</div>') + '</div>';
+    o.el.innerHTML = '<div class="hd">' + chon + tb + xh + ls + '</div>';
+  }
+  function suKienVeSinh(o, b) {
+    var k = b.dataset.hd, d = o.d; if (!d) return;
+    var t = tuanVs(o);
+    if (k === 'vsTuan') { o.t0 = b.dataset.t; o.gio = ''; o.ve(); return; }
+    if (k === 'vsChon') { gui(o, 'luuVeSinh', { viec: 'chon', ngay: b.dataset.n, gio: o.gio || (t.chon && t.chon.gio) || d.gioMacDinh }, b.closest('.khung'), 'Đã chọn ngày trực vệ sinh').catch(function () {}); return; }
+    if (k === 'vsLuuGio') { gui(o, 'luuVeSinh', { viec: 'chon', ngay: t.chon.ngay, gio: o.gio || t.chon.gio }, b.closest('.khung'), 'Đã lưu giờ').then(function () { o.gio = ''; }).catch(function () {}); return; }
+    if (k === 'vsBo') {
+      if (b.dataset.chac !== '1') { b.dataset.chac = '1'; b.textContent = 'Bấm lần nữa để bỏ'; return; }
+      gui(o, 'luuVeSinh', { viec: 'bo', tuan: t.t0 }, b.closest('.khung'), 'Đã bỏ ngày đã chọn').catch(function () {}); return;
+    }
+    if (k === 'vsChep') { var tb = o.el.querySelector('[data-vs-tb]'); chep(tb ? tb.value : tbVeSinh(o), 'Đã chép thông báo — dán vào nhóm chat'); return; }
+    if (k === 'vsLuuMau' || k === 'vsMauGoc') {
+      o.moMau = true;
+      gui(o, 'luuVeSinh', { viec: 'mau', mau: k === 'vsMauGoc' ? '' : o.el.querySelector('[data-vs-mau]').value }, b.closest('.khung'), k === 'vsMauGoc' ? 'Đã về mẫu mặc định' : 'Đã lưu mẫu').catch(function () {});
+    }
+  }
   function novLich(el) { nvSo(el, ['lichHoc'], 'novLich'); }
 
   /* ================= Nội vụ: đợt đăng ký trực · lịch học · lịch thi (16-lich-hoc-thi.gs) ================= */
@@ -1522,5 +1599,5 @@
     }
   }
 
-  window.BDVHD = { cnXanh: cnXanh, kiemKe: kiemKe, csvc: csvc, congVan: congVan, hopNhom: hopNhom, doanVu: doanVu, nvSoDoan: nvSoDoan, nvSv5t: nvSv5t, nvThietKe: nvThietKe, nvKyNhan: nvKyNhan, novNhanSu: novNhanSu, novVpp: novVpp, novHoatDong: novHoatDong, novLich: novLich, novTruc: novTruc, novLichHoc: novLichHoc, novLichThi: novLichThi };
+  window.BDVHD = { cnXanh: cnXanh, kiemKe: kiemKe, csvc: csvc, congVan: congVan, hopNhom: hopNhom, doanVu: doanVu, nvSoDoan: nvSoDoan, nvSv5t: nvSv5t, nvThietKe: nvThietKe, nvKyNhan: nvKyNhan, novNhanSu: novNhanSu, novVpp: novVpp, novHoatDong: novHoatDong, novLich: novLich, novTruc: novTruc, novLichHoc: novLichHoc, novLichThi: novLichThi, novVeSinh: novVeSinh };
 })();

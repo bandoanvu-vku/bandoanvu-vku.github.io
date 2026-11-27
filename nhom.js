@@ -25,7 +25,8 @@
       // 4 tab theo quy trình nhóm Nội vụ; sổ theo dõi dùng chung engine SO_NV (14-nghiep-vu.gs)
       ['nhan-su', 'Nhân sự', ['nhân sự'], 'novNhanSu', ['Quản lý hoàn cảnh gia đình thành viên (trên sheet gốc)', 'Nhắc người chưa có thông tin']],
       ['vpp', 'Văn phòng phẩm', ['văn phòng phẩm', 'vpp'], 'novVpp', ['Kiểm kê (theo sheet tồn kho)', 'Lập giấy đề nghị VPP theo quý', 'Ghi nhận sử dụng / mượn']],
-      ['hoat-dong', 'Hoạt động · Vệ sinh', ['hoạt động', 'vệ sinh'], 'novHoatDong', ['Theo dõi, điểm danh, chấm điểm hoạt động', 'Lịch trực vệ sinh VPĐ']],
+      ['hoat-dong', 'Hoạt động', ['hoạt động'], 'novHoatDong', ['Theo dõi, điểm danh, chấm điểm hoạt động']],
+      ['ve-sinh', 'Vệ sinh', ['vệ sinh'], 'novVeSinh', ['Chọn 1 ngày / tuần (ngày đông người trực nhất)', 'Chép thông báo mẫu', 'Tự chốt người trực vệ sinh theo lịch trực, xếp hạng số lượt']],
       ['lich', 'Lịch trực', ['lịch trực', 'giờ trực'], 'novTruc', ['Đặt thời gian mở / khoá đăng ký', 'Nhắc người chưa đăng ký đủ giờ', 'Quản lý công bố lịch']],
       ['lich-hoc', 'Lịch học', ['lịch trực'], 'novLichHoc', ['Thành viên đăng ký ở Hồ sơ của tôi đầu học kỳ', 'Nhắc người chưa đăng ký']],
       ['lich-thi', 'Lịch thi', ['lịch trực'], 'novLichThi', ['Thành viên thêm lịch thi ở Hồ sơ của tôi', 'Tránh xếp trực trùng ngày thi']]

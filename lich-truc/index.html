@@ -56,6 +56,7 @@
   .stack.none { background: var(--track); border-radius: 4px; }
   .c-done { background: var(--s-done); } .c-doing { background: var(--s-doing); } .c-todo { background: var(--s-todo); } .c-open { background: var(--s-open); }
   .note { font-size: 12.5px; color: var(--muted); }
+  .muted { color: var(--muted); }
   .late { color: var(--bad); font-weight: 600; }
   details { margin-top: 10px; font-size: 13px; }
   summary { cursor: pointer; color: var(--accent); }
@@ -317,6 +318,17 @@
       '<div class="foot"><a href="/lich-truc/">Xem lịch cả tuần / đăng ký ca →</a></div></div>';
     $('foot').textContent = 'Điểm danh dùng vị trí của điện thoại / máy tính, chỉ được ghi nhận khi bạn ở gần văn phòng.';
   }
+  // Trực vệ sinh (19-ve-sinh.gs): ngày vệ sinh tuần này / tuần sau + xếp hạng số lượt, để thành viên cân đối lịch trực
+  function veSinhHtml(v) {
+    if (!v) return '';
+    var ngayChu = function (x, nhan) { return x ? '<div><span class="muted">' + nhan + ':</span> <b>' + x.thu + ' ' + dm(x.ngay) + ' · ' + x.gio.replace(':', 'h') + '</b>' + (x.chot ? ' <span class="muted">(đã xong)</span>' : '') + '</div>' : '<div><span class="muted">' + nhan + ':</span> chưa chọn</div>'; };
+    var ds = function (a, rong) { return a.length ? '<ol style="margin:4px 0 0;padding-left:20px">' + a.map(function (x) { return '<li>' + esc(x.ten) + ' — <b>' + x.lan + '</b> lần</li>'; }).join('') + '</ol>' : '<div class="muted" style="margin-top:4px">' + rong + '</div>'; };
+    return '<div class="panel"><h2 style="margin:0 0 6px">🧹 Trực vệ sinh</h2><div class="muted" style="margin-bottom:8px">Mỗi tuần 1 buổi; ai có ca trực văn phòng ngày đó cùng trực vệ sinh.' + (v.toi !== null ? ' Bạn đã trực vệ sinh <b>' + v.toi + '</b> lần.' : '') + '</div>' +
+      ngayChu(v.tuanNay, 'Tuần này') + ngayChu(v.tuanSau, 'Tuần sau') +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px">' +
+      '<div><b>🏅 Nhiều lượt nhất</b>' + ds(v.nhieu, 'Chưa có buổi nào được chốt.') + '</div>' +
+      '<div><b>⚠️ Ít lượt nhất</b> <span class="muted">— nên đăng ký trực ngày vệ sinh</span>' + ds(v.it, 'Chưa có dữ liệu.') + '</div></div></div>';
+  }
   function ve() {
     $('reload').style.display = '';
     if (PHU_DE === null) PHU_DE = $('phuDe').innerHTML;
@@ -394,7 +406,7 @@
         '<div class="loc"><label>Bán kính <input type="number" id="bk" min="30" max="2000" step="10" value="' + D.banKinh + '"> m</label>' +
         '<button class="ghost" type="button" id="datvt">Đặt vị trí văn phòng tại chỗ tôi đứng</button></div></div>';
     }
-    $('app').innerHTML = (window.BDV_SHEET ? BDV_SHEET(D.nutSheet) : '') + theDiemDanh() + kpi + '<div class="panel">' + nav + '<div class="banner ' + st.ma + '">' + ban + '</div>' + tuanHtml + '</div>' + ycHtml + ql;
+    $('app').innerHTML = (window.BDV_SHEET ? BDV_SHEET(D.nutSheet) : '') + theDiemDanh() + kpi + '<div class="panel">' + nav + '<div class="banner ' + st.ma + '">' + ban + '</div>' + tuanHtml + '</div>' + veSinhHtml(D.veSinh) + ycHtml + ql;
     var t = new Date();
     $('foot').textContent = 'Cập nhật lúc ' + ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2) + '. Điểm danh dùng vị trí của điện thoại / máy tính, chỉ được ghi nhận khi bạn ở gần văn phòng.';
   }
