@@ -113,7 +113,7 @@
     if (nhom === 'chuong-trinh') {
       app.innerHTML = tabs + '<div id="vct"><div class="panel empty">Đang tải…</div></div>';
       var moCt = function () { BDVCT.gan(T.$('vct'), { che: 'dayDu' }); };
-      if (window.BDVCT) moCt(); else { var sc = document.querySelector('script[src^="/chuong-trinh.js"]'); if (!sc) { sc = document.createElement('script'); sc.src = '/chuong-trinh.js'; document.head.appendChild(sc); } sc.addEventListener('load', moCt); }
+      if (window.BDVCT) moCt(); else { var sc = document.querySelector('script[src^="/chuong-trinh.js"]'); if (!sc) { sc = document.createElement('script'); sc.src = '/chuong-trinh.js?v=2612041730'; document.head.appendChild(sc); } sc.addEventListener('load', moCt); }
       return;
     }
     var n = N();
