@@ -7,6 +7,7 @@
  * 20261014_qldv: mảng "Cập nhật Hệ thống quản lý Đoàn viên" chuyển sang nhóm Nghiệp vụ (Tân phụ trách, đã có dòng
  *   "Phần mềm Quản lý Đoàn viên" ở sheet Nghiệp vụ) → xoá dòng mảng này ở tab Mảng công việc của CSDL - CSVC.
  * 20261116_boLinkNq: bỏ "Bản gốc: <link Doc>" khỏi nội dung mục Nội quy (link chỉ hiện cho quản lý qua nút Mở Google Doc).
+ * 20261204_cot4t: thêm cột Chỉnh hình + Đăng bài vào mọi tab tháng của Timeline (sau cột Chụp hình).
  * 20261116_noiquydoc: mục Nội quy VPĐ lấy nội dung từ Google Doc gốc (cột Nguồn Google Doc).
  * 20261116_noiquy: thêm mục "Nội quy Văn phòng Đoàn" (bản 21/4/2026) vào Cẩm nang, đứng thứ 2 sau Giới thiệu (có rồi thì bỏ qua).
  * 20261113_vitri: đặt vị trí điểm danh văn phòng = 15.975518, 108.252674 (điểm Trâm gửi trên Google Maps), bán kính 80 m.
@@ -23,8 +24,43 @@ const CAP_NHAT = [
       if (moi !== x.noiDung) s.getRange(x.dong, 4).setValue(moi);
     });
   } },
-  { ma: '20261116_noiquydoc', chay: function () { ganNguonCamNang_('Nội quy Văn phòng Đoàn', 'https://docs.google.com/document/d/16Ey2g8RwXdSiQhpesCbzxsHionZ6WcFdbTyeWubTBgE/edit'); } }
+  { ma: '20261116_noiquydoc', chay: function () { ganNguonCamNang_('Nội quy Văn phòng Đoàn', 'https://docs.google.com/document/d/16Ey2g8RwXdSiQhpesCbzxsHionZ6WcFdbTyeWubTBgE/edit'); } },
+  { ma: '20261204_cot4t', chay: function () { themCotViec4t_(); } }
 ];
+
+/** Timeline: thêm cặp cột (ô tick + Người thực hiện) "Chỉnh hình", "Đăng bài" vào MỌI tab tháng, ngay sau cột Chụp hình
+ *  (Trâm nhờ, 04/12/2026). Chép định dạng, gộp ô tiêu đề, ô tick và danh sách chọn người từ cột Chụp hình; không chép dữ liệu.
+ *  Tab đã có cột thì bỏ qua (chạy lại an toàn). Bảng thành viên bên phải tự dịch sang, công thức trong sheet tự đổi tham chiếu. */
+function themCotViec4t_() {
+  const ss = moSheet_(), lam = [];
+  ss.getSheets().forEach(function (s) {
+    if (!laTabThang_(s.getName())) return;
+    const cot = timCot_(s.getRange(1, 1, 1, s.getLastColumn()).getValues()[0]);
+    if (cot.photo === undefined) return;
+    const thieu = VIEC.filter(function (v) { return (v.key === 'chinh' || v.key === 'dang') && cot[v.key] === undefined; });
+    if (!thieu.length) return;
+    const c = cot.photo + 1, h = s.getMaxRows(); // c = cột ô tick Chụp hình (đếm từ 1), c + 1 = Người thực hiện
+    s.insertColumnsAfter(c + 1, thieu.length * 2);
+    const goc = s.getRange(1, c, h, 2), dau2 = s.getRange(2, c, 1, 2).getValues()[0], gop = s.getRange(1, c, 1, 2).isPartOfMerge();
+    thieu.forEach(function (v, i) {
+      const d = c + 2 + i * 2, dich = s.getRange(1, d, h, 2);
+      goc.copyTo(dich, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+      goc.copyTo(dich, SpreadsheetApp.CopyPasteType.PASTE_DATA_VALIDATION, false);
+      if (gop) { try { s.getRange(1, d, 1, 2).merge(); } catch (e) {} }
+      s.getRange(1, d).setValue(v.tieuDe);
+      s.getRange(2, d, 1, 2).setValues([dau2]);
+      s.setColumnWidth(d, s.getColumnWidth(c)); s.setColumnWidth(d + 1, s.getColumnWidth(c + 1));
+    });
+    lam.push(s.getName());
+  });
+  if (lam.length) {
+    const nk = ss.getSheetByName(CONFIG.TAB_NHAT_KY);
+    if (nk) nk.appendRow([new Date(), 'Dashboard (cập nhật một lần)', 'Thêm cột Chỉnh hình, Đăng bài (theo yêu cầu của Trâm)', lam.join(', '), '', '']);
+    try { const c = CacheService.getScriptCache(); c.removeAll(lam.map(function (t) { return 'g4t:tc1:' + t; })); } catch (e) {}
+    layDuLieu(true);
+  }
+  console.log('Thêm cột Chỉnh hình / Đăng bài: ' + (lam.join(', ') || 'không tab nào cần thêm'));
+}
 
 /** Gắn link Google Doc vào cột "Nguồn Google Doc" của mục cẩm nang có tiêu đề này (nội dung tự đồng bộ ở lần mở Cẩm nang sau). */
 function ganNguonCamNang_(tieuDe, link) {
