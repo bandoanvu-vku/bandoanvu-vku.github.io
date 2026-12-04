@@ -28,8 +28,42 @@ const CAP_NHAT = [
   { ma: '20261116_noiquydoc', chay: function () { ganNguonCamNang_('Nội quy Văn phòng Đoàn', 'https://docs.google.com/document/d/16Ey2g8RwXdSiQhpesCbzxsHionZ6WcFdbTyeWubTBgE/edit'); } },
   { ma: '20261204_cot4t', chay: function () { themCotViec4t_(); } },
   { ma: '20261204_bang4t', chay: function () { capNhatBangTv4t_(); } },
-  { ma: '20261204_bang4t_sua', chay: function () { suaDauPhayBang4t_(); } }
+  { ma: '20261204_bang4t_sua', chay: function () { suaDauPhayBang4t_(); } },
+  { ma: '20261204_bang4t_cong', chay: function () { congThucBang4t_(); } }
 ];
+
+/** Ghi lại công thức cho MỌI dòng có tên trong bảng thành viên (bỏ qua dòng trống xen giữa, dừng sau 3 dòng trống liên tiếp).
+ *  Lần 20261204_bang4t dừng ở dòng trống đầu tiên nên tab có dòng trống (vd 11.2026: 2 dòng trống do sửa ngày 27/11) chưa có công thức cho người bên dưới. */
+function congThucBang4t_() {
+  const ss = moSheet_(), lam = [];
+  const chu = function (n) { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+  ss.getSheets().forEach(function (s) {
+    if (!laTabThang_(s.getName())) return;
+    const v = s.getDataRange().getValues(), cot = timCot_(v[0]);
+    if (cot.photo === undefined || cot.chinh === undefined || cot.dang === undefined) return;
+    let r = -1;
+    for (let i = 0; i < Math.min(v.length, 15) && r < 0; i++) for (let j = 0; j < v[i].length; j++) if (chuanHoa_(v[i][j]) === 'khả năng') { r = i; break; }
+    if (r < 0) return;
+    const tim = function (hang, chuoi) { for (let j = 0; j < v[hang].length; j++) if (chuanHoa_(v[hang][j]) === chuoi) return j; return -1; };
+    const ten = tim(r, 'họ và tên'), so = tim(r, 'số việc hoàn thành');
+    const viet = tim(r + 1, 'viết bài'), tk = tim(r + 1, 'thiết kế'), chup = tim(r + 1, 'chụp ảnh'), dang = tim(r + 1, 'đăng bài');
+    if (ten < 0 || chup < 0 || dang < 0) return;
+    const dem = function (k, hang) { const a = chu(cot[k] + 1), b = chu(cot[k] + 2); return 'COUNTIFS($' + a + '$3:$' + a + ';TRUE;$' + b + '$3:$' + b + ';$' + chu(ten + 1) + hang + ')'; };
+    let trong = 0, n = 0;
+    for (let i = r + 2; i < v.length && trong < 3; i++) {
+      if (!chuoi_(v[i][ten])) { trong++; continue; }
+      trong = 0; n++;
+      const hang = i + 1;
+      if (viet > -1) s.getRange(hang, viet + 1).setFormula('=' + dem('ctt', hang) + '+' + dem('cvp', hang));
+      if (tk > -1) s.getRange(hang, tk + 1).setFormula('=' + dem('dtt', hang) + '+' + dem('dvp', hang));
+      s.getRange(hang, chup + 1).setFormula('=' + dem('photo', hang) + '+' + dem('chinh', hang));
+      s.getRange(hang, dang + 1).setFormula('=' + dem('dang', hang));
+      if (so > -1 && viet > -1) s.getRange(hang, so + 1).setFormula('=SUM(' + chu(viet + 1) + hang + ':' + chu(dang + 1) + hang + ')');
+    }
+    if (n) lam.push(s.getName() + ' (' + n + ')');
+  });
+  console.log('Công thức bảng thành viên 4T: ' + (lam.join(', ') || 'không có'));
+}
 
 /** Sửa lần chạy 20261204_bang4t: công thức COUNTIFS ghi dấu phẩy nhưng sheet định dạng Việt Nam (dấu ;) → #ERROR!. Đổi ",TRUE," … sang dấu ; trong bảng thành viên. */
 function suaDauPhayBang4t_() {
