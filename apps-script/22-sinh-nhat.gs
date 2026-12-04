@@ -56,5 +56,8 @@ function sinhNhatSap_(d4t) {
     ds.push({ ten: t.ten, nhom: t.nhom || [], ngay: g.iso, con: g.con, thu: g.thu, tuan: g.tuan, daCo: co ? { tab: co.tab, ten: co.ten, ngay: co.ngay } : null });
   });
   ds.sort(function (a, b) { return a.con - b.con || a.ten.localeCompare(b.ten, 'vi'); });
-  return { ds: ds, soNgaySinh: ns.length, soKhop: khop, soTv: Object.keys(tk).length, theoThang: theoThang, homNay: nay, denNgay: iso(new Date(hom.getFullYear(), hom.getMonth(), hom.getDate() + denCN)) };
+  // đối chiếu: hoạt động "Sinh nhật <tên>" trong Timeline có ngày trùng ngày/tháng sinh đọc được không
+  let dung = 0, soSanh = 0, dao = 0;
+  ns.forEach(function (x) { const t = chuanHoa_(x.ten); hd.forEach(function (h) { if (h.ch.indexOf(t) > -1 && h.ngay) { soSanh++; if (h.ngay.slice(5) === x.dm) dung++; else if (h.ngay.slice(5) === x.dm.slice(3) + '-' + x.dm.slice(0, 2)) dao++; } }); });
+  return { ds: ds, doiChieu: { soSanh: soSanh, dung: dung, dao: dao }, soNgaySinh: ns.length, soKhop: khop, soTv: Object.keys(tk).length, theoThang: theoThang, homNay: nay, denNgay: iso(new Date(hom.getFullYear(), hom.getMonth(), hom.getDate() + denCN)) };
 }
