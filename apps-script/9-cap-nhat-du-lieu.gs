@@ -7,6 +7,7 @@
  * 20261014_qldv: mảng "Cập nhật Hệ thống quản lý Đoàn viên" chuyển sang nhóm Nghiệp vụ (Tân phụ trách, đã có dòng
  *   "Phần mềm Quản lý Đoàn viên" ở sheet Nghiệp vụ) → xoá dòng mảng này ở tab Mảng công việc của CSDL - CSVC.
  * 20261116_boLinkNq: bỏ "Bản gốc: <link Doc>" khỏi nội dung mục Nội quy (link chỉ hiện cho quản lý qua nút Mở Google Doc).
+ * 20261204_bang4t: bảng thành viên mỗi tab tháng: thêm cột Đăng bài, Chụp ảnh đếm cả Chỉnh hình, Số việc hoàn thành cộng cả Đăng bài.
  * 20261204_cot4t: thêm cột Chỉnh hình + Đăng bài vào mọi tab tháng của Timeline (sau cột Chụp hình).
  * 20261116_noiquydoc: mục Nội quy VPĐ lấy nội dung từ Google Doc gốc (cột Nguồn Google Doc).
  * 20261116_noiquy: thêm mục "Nội quy Văn phòng Đoàn" (bản 21/4/2026) vào Cẩm nang, đứng thứ 2 sau Giới thiệu (có rồi thì bỏ qua).
@@ -25,8 +26,56 @@ const CAP_NHAT = [
     });
   } },
   { ma: '20261116_noiquydoc', chay: function () { ganNguonCamNang_('Nội quy Văn phòng Đoàn', 'https://docs.google.com/document/d/16Ey2g8RwXdSiQhpesCbzxsHionZ6WcFdbTyeWubTBgE/edit'); } },
-  { ma: '20261204_cot4t', chay: function () { themCotViec4t_(); } }
+  { ma: '20261204_cot4t', chay: function () { themCotViec4t_(); } },
+  { ma: '20261204_bang4t', chay: function () { capNhatBangTv4t_(); } }
 ];
+
+/** Bảng thành viên bên phải mỗi tab tháng (Họ và Tên | Khả năng: Viết bài, Thiết kế, Chụp ảnh | Số việc hoàn thành):
+ *  thêm cột "Đăng bài" sau "Chụp ảnh" (trong khung Khả năng), Chụp ảnh đếm thêm Chỉnh hình, Số việc hoàn thành cộng cả Đăng bài.
+ *  Công thức viết lại theo đúng kiểu cũ: COUNTIFS(cột tick; TRUE; cột người; tên). Tab đã có "Đăng bài" trong bảng thì bỏ qua. */
+function capNhatBangTv4t_() {
+  const ss = moSheet_(), lam = [];
+  const chu = function (n) { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+  ss.getSheets().forEach(function (s) {
+    if (!laTabThang_(s.getName())) return;
+    let v = s.getDataRange().getValues();
+    const cot = timCot_(v[0]);
+    if (cot.photo === undefined || cot.chinh === undefined || cot.dang === undefined) return;
+    // vị trí ô "Khả năng" (hàng tiêu đề bảng)
+    let r = -1, c = -1;
+    for (let i = 0; i < Math.min(v.length, 15) && r < 0; i++) for (let j = 0; j < v[i].length; j++) if (chuanHoa_(v[i][j]) === 'khả năng') { r = i; c = j; break; }
+    if (r < 0) return;
+    const tim = function (hang, chuoi) { for (let j = 0; j < v[hang].length; j++) if (chuanHoa_(v[hang][j]) === chuoi) return j; return -1; };
+    if (tim(r + 1, 'đăng bài') > -1) return;
+    const chup = tim(r + 1, 'chụp ảnh'), ten = tim(r, 'họ và tên');
+    if (chup < 0 || ten < 0) return;
+    // chèn cột Đăng bài ngay sau Chụp ảnh, chép định dạng, gộp lại ô "Khả năng"
+    const hMax = s.getMaxRows();
+    s.insertColumnAfter(chup + 1);
+    s.getRange(1, chup + 1, hMax, 1).copyTo(s.getRange(1, chup + 2, hMax, 1), SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+    s.setColumnWidth(chup + 2, s.getColumnWidth(chup + 1));
+    try { const kn = s.getRange(r + 1, c + 1); kn.getMergedRanges().forEach(function (m) { m.breakApart(); }); s.getRange(r + 1, c + 1, 1, chup + 2 - c).merge(); } catch (e) {}
+    s.getRange(r + 2, chup + 2).setValue('Đăng bài');
+    v = s.getDataRange().getValues();
+    const viet = tim(r + 1, 'viết bài'), tk = tim(r + 1, 'thiết kế'), so = tim(r, 'số việc hoàn thành');
+    const dem = function (k, hang) { const a = chu(cot[k] + 1), b = chu(cot[k] + 2); return 'COUNTIFS($' + a + '$3:$' + a + ',TRUE,$' + b + '$3:$' + b + ',$' + chu(ten + 1) + hang + ')'; };
+    for (let i = r + 2; i < v.length; i++) {
+      if (!chuoi_(v[i][ten])) { if (i > r + 2) break; else continue; }
+      const hang = i + 1;
+      if (viet > -1) s.getRange(hang, viet + 1).setFormula('=' + dem('ctt', hang) + '+' + dem('cvp', hang));
+      if (tk > -1) s.getRange(hang, tk + 1).setFormula('=' + dem('dtt', hang) + '+' + dem('dvp', hang));
+      s.getRange(hang, chup + 1).setFormula('=' + dem('photo', hang) + '+' + dem('chinh', hang));
+      s.getRange(hang, chup + 2).setFormula('=' + dem('dang', hang));
+      if (so > -1 && viet > -1) s.getRange(hang, so + 1).setFormula('=SUM(' + chu(viet + 1) + hang + ':' + chu(chup + 2) + hang + ')');
+    }
+    lam.push(s.getName());
+  });
+  if (lam.length) {
+    const nk = ss.getSheetByName(CONFIG.TAB_NHAT_KY);
+    if (nk) nk.appendRow([new Date(), 'Dashboard (cập nhật một lần)', 'Bảng thành viên: thêm cột Đăng bài, Chụp ảnh đếm cả Chỉnh hình (theo yêu cầu của Trâm)', lam.join(', '), '', '']);
+  }
+  console.log('Bảng thành viên 4T: ' + (lam.join(', ') || 'không tab nào cần sửa'));
+}
 
 /** Timeline: thêm cặp cột (ô tick + Người thực hiện) "Chỉnh hình", "Đăng bài" vào MỌI tab tháng, ngay sau cột Chụp hình
  *  (Trâm nhờ, 04/12/2026). Chép định dạng, gộp ô tiêu đề, ô tick và danh sách chọn người từ cột Chụp hình; không chép dữ liệu.
