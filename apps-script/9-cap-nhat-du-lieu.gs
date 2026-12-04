@@ -27,8 +27,28 @@ const CAP_NHAT = [
   } },
   { ma: '20261116_noiquydoc', chay: function () { ganNguonCamNang_('Nội quy Văn phòng Đoàn', 'https://docs.google.com/document/d/16Ey2g8RwXdSiQhpesCbzxsHionZ6WcFdbTyeWubTBgE/edit'); } },
   { ma: '20261204_cot4t', chay: function () { themCotViec4t_(); } },
-  { ma: '20261204_bang4t', chay: function () { capNhatBangTv4t_(); } }
+  { ma: '20261204_bang4t', chay: function () { capNhatBangTv4t_(); } },
+  { ma: '20261204_bang4t_sua', chay: function () { suaDauPhayBang4t_(); } }
 ];
+
+/** Sửa lần chạy 20261204_bang4t: công thức COUNTIFS ghi dấu phẩy nhưng sheet định dạng Việt Nam (dấu ;) → #ERROR!. Đổi ",TRUE," … sang dấu ; trong bảng thành viên. */
+function suaDauPhayBang4t_() {
+  const ss = moSheet_(), lam = [];
+  ss.getSheets().forEach(function (s) {
+    if (!laTabThang_(s.getName())) return;
+    const r = s.getDataRange(), f = r.getFormulas();
+    let doi = false;
+    for (let i = 0; i < f.length; i++) for (let j = 0; j < f[i].length; j++) {
+      const x = f[i][j];
+      if (x && /COUNTIFS\(\$[A-Z]+\$3:\$[A-Z]+,TRUE,/.test(x)) {
+        s.getRange(i + 1, j + 1).setFormula(x.replace(/COUNTIFS\((\$[A-Z]+\$3:\$[A-Z]+),TRUE,(\$[A-Z]+\$3:\$[A-Z]+),(\$[A-Z]+\d+)\)/g, 'COUNTIFS($1;TRUE;$2;$3)'));
+        doi = true;
+      }
+    }
+    if (doi) lam.push(s.getName());
+  });
+  console.log('Sửa dấu ngăn cách bảng thành viên: ' + (lam.join(', ') || 'không có'));
+}
 
 /** Bảng thành viên bên phải mỗi tab tháng (Họ và Tên | Khả năng: Viết bài, Thiết kế, Chụp ảnh | Số việc hoàn thành):
  *  thêm cột "Đăng bài" sau "Chụp ảnh" (trong khung Khả năng), Chụp ảnh đếm thêm Chỉnh hình, Số việc hoàn thành cộng cả Đăng bài.
@@ -58,7 +78,7 @@ function capNhatBangTv4t_() {
     s.getRange(r + 2, chup + 2).setValue('Đăng bài');
     v = s.getDataRange().getValues();
     const viet = tim(r + 1, 'viết bài'), tk = tim(r + 1, 'thiết kế'), so = tim(r, 'số việc hoàn thành');
-    const dem = function (k, hang) { const a = chu(cot[k] + 1), b = chu(cot[k] + 2); return 'COUNTIFS($' + a + '$3:$' + a + ',TRUE,$' + b + '$3:$' + b + ',$' + chu(ten + 1) + hang + ')'; };
+    const dem = function (k, hang) { const a = chu(cot[k] + 1), b = chu(cot[k] + 2); return 'COUNTIFS($' + a + '$3:$' + a + ';TRUE;$' + b + '$3:$' + b + ';$' + chu(ten + 1) + hang + ')'; }; // sheet định dạng Việt Nam: ngăn cách bằng ;
     for (let i = r + 2; i < v.length; i++) {
       if (!chuoi_(v[i][ten])) { if (i > r + 2) break; else continue; }
       const hang = i + 1;
