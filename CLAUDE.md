@@ -151,6 +151,14 @@ Sổ cũ SO_NV `lichHoc` (link Google Calendar) không còn hiện trên trang.
 Trong lúc đó mục Nội quy hiện bản chép cột Nội dung, quản lý thấy dòng lỗi đồng bộ; thành viên không thấy lỗi. Cấp xong scope là chạy, không cần sửa mã.
 Lộ trình còn lại: Đơn từ & xin nghỉ → duyệt ở Phê duyệt; Nhắc việc tự động (email, cần cấp quyền).
 
+## Bối cảnh: bộ tiêu chí → chương trình (chỉ để nắm, CHƯA đưa lên dashboard — 04/12/2026)
+
+- Mỗi năm học có **bộ tiêu chí thi đua cấp Đoàn trường** (Nghiệp vụ phụ trách): định hướng kế hoạch hoạt động cả năm, để thi đua giữa các Đoàn trường đại học trực thuộc Đoàn cấp trên.
+- (Chưa chắc) Soạn tháng 8 bám tiêu chí Đoàn cấp trên năm trước; khoảng tháng 2 Đoàn cấp trên ban hành bộ chuẩn → đối chiếu, bổ sung chương trình còn thiếu.
+- Kế hoạch tổ chức chương trình (văn bản trong sheet công văn đi, số hiệu dạng `147-KH/ĐTN`; tờ trình `-TTr/`, thông báo `-TB/`, quyết định `-QĐ/`, TTTT…) gắn chặt với bộ tiêu chí.
+- Trong mỗi chương trình, thành viên các nhóm hỗ trợ: việc theo nhóm (4T truyền thông/chụp/đăng; CSDL khăn khay, bảng tên, hoa, giấy mượn phòng/đồ; Nghiệp vụ thông báo, kế hoạch, tờ trình, GCN/ký nhận; Nội vụ hậu cần), việc chung, hoặc cả hai — khác nhau theo từng chương trình.
+- Vấn đề cần giải: Nội vụ đánh giá thành viên nhóm khác nhưng không nắm được việc. Phạm vi dashboard trước mắt: **bắt đầu từ các kế hoạch tổ chức chương trình trong công văn đi** (chưa làm tầng bộ tiêu chí).
+
 ## Tốc độ (11/2026)
 
 - Mỗi lần gọi Apps Script mất sẵn ~2 giây ngoài mã của mình (khởi động + chuyển hướng) — không bớt được nếu còn dùng Apps Script.
