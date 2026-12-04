@@ -39,10 +39,10 @@ function ngayCt_(v) { return ngayISO_(v, MUI_GIO) || ''; }
 
 /** Văn bản đi (số, ngày, trích yếu, pdf, docs) — nhớ 10 phút. */
 function vanBanDi_() {
-  try { const co = nhoDoc_('ctvb1'); if (co) return JSON.parse(co); } catch (e) {}
+  try { const co = nhoDoc_('ctvb2'); if (co) return JSON.parse(co); } catch (e) {}
   const ds = dongCvDi_().ds.filter(function (x) { return x.so && x.trichYeu; })
     .map(function (x) { return { so: x.so, ngay: x.ngay, trichYeu: x.trichYeu, pdf: x.pdf, docs: x.docs }; });
-  try { nhoDat_('ctvb1', JSON.stringify(ds), 600); } catch (e) {}
+  try { nhoDat_('ctvb2', JSON.stringify(ds), 600); } catch (e) {}
   return ds;
 }
 function docCt_() {

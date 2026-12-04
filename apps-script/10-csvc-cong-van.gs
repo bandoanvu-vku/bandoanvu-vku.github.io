@@ -91,7 +91,7 @@ function luuLienKet_(nd, req) {
       s.getRange(d, 2).setNumberFormat('@').setValue(ten);
     }
     SpreadsheetApp.flush(); xoaCaiDatNho_();
-    try { CacheService.getScriptCache().removeAll(['congvan', 'danhmuc', 'doanvu2']); } catch (e) {}
+    try { CacheService.getScriptCache().removeAll(['congvan2', 'ctvb2', 'danhmuc', 'doanvu2']); } catch (e) {}
     return caiDat_(nd);
   });
 }
@@ -169,7 +169,7 @@ function dongCvDi_() {
   // tab nhiệm kỳ mới nhất: tên dạng "2025-2027"
   const tabs = ss.getSheets().map(function (s) { const m = /(\d{4})\s*-\s*(\d{4})/.exec(s.getName()); return { s: s, a: m ? +m[1] : 0, b: m ? +m[2] : 0 }; });
   tabs.sort(function (x, y) { return y.b - x.b || y.a - x.a; });
-  const s = tabs[0].s, v = s.getDataRange().getValues(), h = hangTieuDe_(v);
+  const s = tabs[0].s, r0 = s.getDataRange(), v = r0.getValues(), hien = r0.getDisplayValues(), h = hangTieuDe_(v); // ngày: đọc đúng chữ đang hiện (sheet định dạng ngày kiểu Mỹ, người nhập theo ngày/tháng)
   if (h < 0) throw new Error('Không thấy dòng tiêu đề (STT) trong tab ' + s.getName() + ' của sheet công văn đi.');
   const dau = v[h].map(chuanHoa_);
   const c = { so: cotTheo_(dau, ['số ký hiệu', 'số kí hiệu']), ngay: cotTheo_(dau, ['ngày']), soan: cotTheo_(dau, ['soạn']), ky: cotTheo_(dau, ['người ký', 'người kí']),
@@ -179,10 +179,18 @@ function dongCvDi_() {
   for (let i = h + 1; i < v.length; i++) {
     const r = v[i], so = chuoi_(lay(r, 'so'));
     if (!so && !chuoi_(lay(r, 'trich'))) continue;
-    ds.push({ dong: i + 1, so: so, ngay: ngayISO_(lay(r, 'ngay'), MUI_GIO) || '', soan: chuoi_(lay(r, 'soan')), ky: chuoi_(lay(r, 'ky')),
+    ds.push({ dong: i + 1, so: so, ngay: ngayHienCv_(hien[i] && c.ngay > -1 ? hien[i][c.ngay] : '') || ngayISO_(lay(r, 'ngay'), MUI_GIO) || '', soan: chuoi_(lay(r, 'soan')), ky: chuoi_(lay(r, 'ky')),
       trichYeu: chuoi_(lay(r, 'trich')), trang: chuoi_(lay(r, 'trang')), docs: chuoi_(lay(r, 'docs')), pdf: chuoi_(lay(r, 'pdf')), gdn: chuoi_(lay(r, 'gdn')), ghiChu: chuoi_(lay(r, 'gc')) });
   }
   return { tab: s.getName(), ds: ds };
+}
+/** "2/12/2026" (chữ đang hiện trên sheet) → "2026-12-02": đọc theo ngày/tháng/năm như người nhập. */
+function ngayHienCv_(t) {
+  const m = String(t || '').trim().match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);
+  if (!m) return '';
+  const d = +m[1], th = +m[2], n = m[3].length === 2 ? 2000 + +m[3] : +m[3];
+  if (d < 1 || d > 31 || th < 1 || th > 12) return '';
+  return n + '-' + ('0' + th).slice(-2) + '-' + ('0' + d).slice(-2);
 }
 function docCvDi_() {
   const x = dongCvDi_(), ds = x.ds, s = { getName: function () { return x.tab; } };
@@ -233,12 +241,12 @@ function congVan_(nd) {
   canNhom_(nd, NHOM_CSVC);
   const lk = lienKet_(), c = CacheService.getScriptCache();
   let d = null;
-  try { const co = nhoDoc_('congvan'); if (co) d = JSON.parse(co); } catch (e) {}
+  try { const co = nhoDoc_('congvan2'); if (co) d = JSON.parse(co); } catch (e) {}
   if (!d) {
     d = {};
     try { d.di = docCvDi_(); } catch (e) { d.di = { loi: String(e.message || e) }; }
     try { d.den = docCvDen_(); } catch (e) { d.den = { loi: String(e.message || e) }; }
-    try { nhoDat_('congvan', JSON.stringify(d), 600); } catch (e) {}
+    try { nhoDat_('congvan2', JSON.stringify(d), 600); } catch (e) {}
   }
   d.lienKet = { cvDi: lk.cvDi, cvDiFolder: lk.cvDiFolder, cvDen: lk.cvDen, cvDenFolder: lk.cvDenFolder };
   try { const now = bayGio_(); d.caTruc = viecCongVan_(themNgay_(now.ngay, -14), themNgay_(now.ngay, 7)); d.toi = nd.ten; d.laQLCv = nd.vaiTro === 'quanLy' || nguoiCongVan_().phuTrach.indexOf(nd.ten) > -1; }
