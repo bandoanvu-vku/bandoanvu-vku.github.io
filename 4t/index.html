@@ -74,6 +74,19 @@
   .ctg .pill.ct { background: #e8f0fd; color: #1F3B6B; text-decoration: none; font-weight: 600; }
   .ctg select { font-size: 12.5px; max-width: 320px; padding: 3px 6px; border-radius: 7px; }
   .lk { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-decoration: underline; font-size: 12.5px; }
+  .sn { background: #fff8ec; border: 1px solid #f3d9a4; border-radius: 12px; padding: 10px 14px; margin: -4px 0 16px; font-size: 14px; }
+  .sn summary { cursor: pointer; list-style: none; display: flex; gap: 6px 10px; align-items: center; flex-wrap: wrap; }
+  .sn summary::-webkit-details-marker { display: none; }
+  .sn-s { color: var(--muted); font-size: 13px; } .sn-canh { color: #9a5b00; } .sn-hn { color: #b3261e; }
+  .sn-giao { margin-left: auto; font-size: 13px; }
+  .sn-cot { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; margin-top: 8px; }
+  .sn-t { font-size: 12px; font-weight: 700; color: #9a5b00; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+  .sn ul { list-style: none; margin: 0; padding: 0; }
+  .sn li { display: flex; gap: 4px 10px; align-items: center; flex-wrap: wrap; padding: 5px 0; border-top: 1px dashed #f0dcb4; }
+  .sn li:first-child { border-top: 0; }
+  .sn-ng { font-weight: 600; min-width: 64px; } .sn-ten { font-weight: 600; flex: 1 1 140px; }
+  .sn .pill.ok { background: rgba(27,175,122,.14); color: #0f7a54; } .sn .pill.sn-chua { background: #fdf0d5; color: #9a5b00; }
+  @media (max-width: 640px) { .sn-cot { grid-template-columns: 1fr; } }
   .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
   .filters button { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; font-size: 13px; color: var(--muted); }
   .filters button[aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
@@ -145,7 +158,7 @@
     th, td { padding: 9px 8px; }
   }
 </style>
-<link rel="stylesheet" href="/giao-dien.css?v=2612041733">
+<link rel="stylesheet" href="/giao-dien.css?v=2612041759">
 </head>
 <body>
 <div class="wrap">
@@ -162,6 +175,7 @@
 
   <div class="months" id="months"></div>
   <div class="kpis" id="kpis"></div>
+  <div id="sinhNhat"></div>
 
   <div class="tabs" role="tablist">
     <button type="button" role="tab" data-view="hd">Hoạt động</button>
@@ -178,7 +192,7 @@
 </div>
 <div id="toast" role="status"></div>
 
-<script src="/dangnhap.js?v=2612041733"></script>
+<script src="/dangnhap.js?v=2612041759"></script>
 <script>
 (function () {
   var NHAN = { ctt: 'Content Tuổi trẻ', cvp: 'Content VPĐ', dtt: 'Thiết kế Tuổi trẻ', dvp: 'Thiết kế VPĐ', photo: 'Chụp hình', chinh: 'Chỉnh hình', dang: 'Đăng bài' };
@@ -274,6 +288,7 @@
   }
   function nhan(d) {
     if (!d.nutSheet && D && D.nutSheet) d.nutSheet = D.nutSheet;
+    if (!d.sinhNhat && D && D.sinhNhat) d.sinhNhat = D.sinhNhat;
     if (!d.ganCt && D && D.ganCt) { d.ganCt = D.ganCt; d.dsCt = D.dsCt; d.ganDuoc = D.ganDuoc; }
     D = d; moKhoa();
     try { localStorage.setItem('bdv4t.data', JSON.stringify(d)); } catch (e) {}
@@ -308,7 +323,7 @@
   function ve() {
     if (!D) return;
     if (!D.cacThang.length) { $('view').innerHTML = '<div class="empty-box">Chưa có tab tháng nào (dạng 08.2026) trong sheet.</div>'; return; }
-    veThang(); veKpi();
+    veThang(); veKpi(); veSinhNhat();
     [].forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.setAttribute('aria-selected', b.dataset.view === view); });
     $('months').style.display = view === 'hop' || view === 'ct' ? 'none' : '';
     if (view === 'hd') veHoatDong(); else if (view === 'toi') veCuaToi();
@@ -329,6 +344,25 @@
       '</div>' +
       (ky.k === 'tuy' ? '<span class="ky-tuy"><input type="date" id="kyTu" value="' + K.r[0] + '" aria-label="Từ ngày"> – <input type="date" id="kyDen" value="' + K.r[1] + '" aria-label="Đến ngày"></span>' : '') +
       (ky.k !== 'thang' && ky.k !== 'tuy' ? '<span class="ky-nhan">' + (K.r[0] === K.r[1] ? dm(K.r[0]) : dm(K.r[0]) + ' – ' + dm(K.r[1])) + ' · ' + K.ds.length + ' hoạt động</span>' : '');
+  }
+  /* Sinh nhật thành viên từ nay đến hết Chủ nhật tuần sau (nguồn: sheet Quản lý Đoàn vụ, chỉ ngày/tháng) */
+  function veSinhNhat() {
+    var el = $('sinhNhat'), sn = D.sinhNhat;
+    if (!sn) { el.innerHTML = ''; return; }
+    if (sn.loi) { el.innerHTML = BDV.laQuanLy() ? '<div class="sn"><b>Sinh nhật sắp tới:</b> <span class="sn-s">chưa đọc được ngày sinh (' + esc(sn.loi) + ')</span></div>' : ''; return; }
+    var THU = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+    var dong = function (x) {
+      var p = x.ngay.split('-'), khi = x.con === 0 ? '<b class="sn-hn">Hôm nay</b>' : x.con === 1 ? 'Ngày mai' : 'Còn ' + x.con + ' ngày';
+      var tt = x.daCo ? '<span class="pill ok" title="' + esc(x.daCo.ten) + '">Đã có trong Timeline · ' + esc(x.daCo.tab) + '</span>' : '<span class="pill sn-chua">Chưa có hoạt động</span>';
+      return '<li><span class="sn-ng">' + THU[x.thu] + ' ' + p[2] + '/' + p[1] + '</span><span class="sn-ten">' + esc(x.ten) + '</span><span class="sn-s">' + khi + '</span>' + tt + '</li>';
+    };
+    var nay = sn.ds.filter(function (x) { return x.tuan === 'nay'; }), sau = sn.ds.filter(function (x) { return x.tuan === 'sau'; });
+    var chua = sn.ds.filter(function (x) { return !x.daCo; }).length;
+    var nhom = function (ten, ds) { return '<div class="sn-nhom"><div class="sn-t">' + ten + '</div>' + (ds.length ? '<ul>' + ds.map(dong).join('') + '</ul>' : '<div class="sn-s">Không có ai.</div>') + '</div>'; };
+    el.innerHTML = '<details class="sn"' + (chua ? ' open' : '') + '><summary><b>🎂 Sinh nhật sắp tới</b> <span class="sn-s">từ nay đến hết CN ' + esc(sn.denNgay.slice(8) + '/' + sn.denNgay.slice(5, 7)) + ' · ' + sn.ds.length + ' người' +
+      (chua ? ' · <b class="sn-canh">' + chua + ' chưa lên plan content</b>' : sn.ds.length ? ' · đã lên plan đủ' : '') + '</span>' +
+      (chua && D.ganDuoc ? ' <a class="sn-giao" href="/giao-viec/#4t">Giao việc 4T →</a>' : '') + '</summary>' +
+      '<div class="sn-cot">' + nhom('Tuần này', nay) + nhom('Tuần sau', sau) + '</div></details>';
   }
   function veKpi() {
     var K = kyHt(), can = 0, xong = 0, chuaNhan = 0, chuaNgay = 0, tre = 0;
@@ -539,7 +573,7 @@
   setInterval(function () { if (!document.hidden && !busy && D) tai(true); }, 180000);
 })();
 </script>
-<script src="/hoat-dong.js?v=2612041733"></script>
-<script src="/menu.js?v=2612041733"></script>
+<script src="/hoat-dong.js?v=2612041759"></script>
+<script src="/menu.js?v=2612041759"></script>
 </body>
 </html>
