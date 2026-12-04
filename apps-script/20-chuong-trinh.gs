@@ -7,7 +7,7 @@
  * Quyền: mọi thành viên xem; Nghiệp vụ + quản lý tạo / sửa chương trình và mọi đầu việc; thành viên nhóm X thêm / sửa / giao việc thuộc X;
  * ai cũng nhận việc chung, thành viên nhóm nhận việc nhóm mình; người làm đổi trạng thái việc của mình.
  * Đóng góp (chưa tính điểm, chỉ liệt kê): Nội vụ + quản lý xem tất cả, thành viên chỉ xem dòng của mình.
- * actions: chuongTrinh, luuChuongTrinh {viec: tao | sua | themViec | suaViec | huyViec | nhan | boNhan | trangThai}; cuaToi gộp việc chương trình của mình (tuDong 'ct').
+ * actions: chuongTrinh, luuChuongTrinh {viec: tao | sua | trangThaiCt | themViec | suaViec | huyViec | nhan | boNhan | trangThai}; cuaToi gộp việc chương trình của mình (tuDong 'ct').
  */
 const CT = {
   TAB: 'Chương trình', TAB_V: 'Chương trình - đầu việc',
@@ -156,6 +156,16 @@ function luuChuongTrinh_(nd, req) {
         a.getRange(c.dong, 2, 1, hang.length).setValues([hang]);
         a.getRange(c.dong, 14, 1, 2).setValues([[ten, now]]);
       }
+    } else if (viec === 'trangThaiCt') {
+      canCt();
+      const c = timCt(req.ma), tt = String(req.trangThai || '');
+      if (CT.TT.indexOf(tt) === -1) throw new Error('Trạng thái không hợp lệ.');
+      if (tt !== 'Đã huỷ' && c.trangThai === 'Đã huỷ') {
+        const trung = d.ct.filter(function (x) { return x.ma !== c.ma && x.trangThai !== 'Đã huỷ' && c.so && x.so === c.so; })[0];
+        if (trung) throw new Error('Kế hoạch ' + c.so + ' đã có chương trình khác "' + trung.ten + '".');
+      }
+      a.getRange(c.dong, 10).setValue(tt);
+      a.getRange(c.dong, 14, 1, 2).setValues([[ten, now]]);
     } else if (viec === 'themViec') {
       const c = timCt(req.ma), thuoc = String(req.thuoc || '');
       if (!quanLyThuoc_(nd, thuoc)) throw loiQuyen_('Bạn chỉ thêm được việc của nhóm mình.');
