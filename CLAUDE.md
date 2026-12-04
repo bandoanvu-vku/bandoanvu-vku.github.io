@@ -163,6 +163,10 @@ Lộ trình còn lại: Đơn từ & xin nghỉ → duyệt ở Phê duyệt; Nh
   Lưu 2 tab sheet lịch trực: "Chương trình" (CTnnn) + "Chương trình - đầu việc" (Vnnn; Thuộc = chung|mã nhóm, Giai đoạn Trước/Trong/Sau, Người làm nhiều tên `; `), cache `ct1` 5 phút. Không xoá dòng (Đã huỷ).
   Trạng thái chương trình (Đang chuẩn bị / Đã tổ chức / Hoàn tất / Đã huỷ) đổi bằng ô chọn dạng viên thuốc trên thẻ + trang chi tiết (Nghiệp vụ + quản lý; action `trangThaiCt`; huỷ có hỏi lại, mở lại kiểm tra trùng số kế hoạch).
   Mẫu đầu việc `MAU_CT` theo nhóm đổ sẵn khi tạo. Quyền: Nghiệp vụ + quản lý tạo/sửa chương trình + mọi việc; thành viên nhóm X thêm/sửa/giao/huỷ việc X; ai cũng nhận việc chung, thành viên nhóm nhận việc nhóm mình; người làm đổi trạng thái.
+  **4T ↔ chương trình** (`21-4t-chuong-trinh.gs`, 04/12/2026): hoạt động Timeline gắn với chương trình (không ghi Timeline; tab "4T - gắn chương trình" sheet lịch trực, khớp tab + tên, dòng sau ghi đè, mã trống = bỏ gắn; cache `gan4t1`);
+  quyền gắn = quản lý + phụ trách chính 4T (`quyen4t_`); action `ganCt4t` {tab, ten, ma}; `data` (trang 4T) trả `ganCt` {'tab|dòng': {ma, ten}}, `dsCt`, `ganDuoc` → nhãn "Chương trình: …" / "Riêng 4T", gợi ý theo tên, lọc "Thuộc chương trình" / "Riêng 4T";
+  Giao việc 4T có ô "Thuộc chương trình" (`giao4t` tao kèm `maCt`). Trang Chương trình: khối 4T hiện hoạt động Timeline đã gắn (`ct.tl`) + đóng góp cột 4T cho chương trình (`tl`) / truyền thông riêng (`rieng4t`); MAU_CT['4t'] rỗng.
+  Việc con 4T: thêm `chinh` (Chỉnh hình, loại Chụp ảnh) + `dang` (Đăng bài) trong VIEC — chỉ hiện khi tab tháng có cột cùng tên (ô tick + Người thực hiện bên phải, tiêu đề dòng 1; nhận cả "Chỉnh ảnh"/"Đăng tin"). Người dùng sẽ tự thêm cột vào Timeline.
   Đóng góp (người dùng chọn: CHƯA tính điểm, KHÔNG nhận xét định tính): Nội vụ + quản lý xem tất cả, thành viên xem dòng mình. Việc chương trình của tôi gộp vào Trang chủ (`cuaToi.viec`, `tuDong:'ct'`, `viecCtCuaToi_`).
 
 ## Tốc độ (11/2026)

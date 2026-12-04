@@ -22,7 +22,7 @@ const CT = {
 };
 /** Mẫu đầu việc theo nhóm: [giai đoạn, tên việc]. Chỉ là gợi ý ban đầu, mỗi chương trình sửa / thêm / huỷ tuỳ ý. */
 const MAU_CT = {
-  '4t': [['Trước', 'Viết content truyền thông'], ['Trước', 'Thiết kế ấn phẩm truyền thông'], ['Trong', 'Chụp ảnh chương trình'], ['Sau', 'Đăng bài sau chương trình']],
+  '4t': [], // 4T: việc truyền thông lấy từ hoạt động Timeline đã gắn chương trình (21-4t-chuong-trinh.gs); vẫn thêm tay được việc ngoài Timeline
   'nghiep-vu': [['Trước', 'Soạn kế hoạch'], ['Trước', 'Soạn tờ trình'], ['Trước', 'Thông báo đến các đơn vị'], ['Sau', 'Giấy chứng nhận (nếu có)'], ['Sau', 'Ký nhận (nếu có)']],
   'csdl-csvc': [['Trước', 'Lấy số, lưu công văn'], ['Trước', 'Giấy đề nghị mượn phòng / vật dụng (nếu cần)'], ['Trước', 'Chuẩn bị khăn khay, lọ hoa'],
     ['Trước', 'Bảng tên đại biểu, khách mời'], ['Sau', 'Thu hồi, trả vật dụng đã mượn']],
@@ -77,8 +77,11 @@ function chuongTrinh_(nd) {
   const theoSo = {}; vb.forEach(function (x) { theoSo[chuanHoa_(x.so)] = x; });
   const conHieuLuc = d.ct.filter(function (c) { return c.trangThai !== 'Đã huỷ'; });
   const daGan = {}; conHieuLuc.forEach(function (c) { [c.so].concat(c.vanBan).forEach(function (s) { if (s) daGan[chuanHoa_(s)] = c.ma; }); });
+  let tl = { theoCt: {}, nguoi: {} }, loiTl = '';
+  try { tl = tl4tTheoCt_(); } catch (e) { loiTl = String(e.message || e); }
   const ds = d.ct.map(function (c) {
     const o = Object.assign({}, c);
+    o.tl = tl.theoCt[c.ma] || [];
     o.viec = d.viec.filter(function (v) { return v.ct === c.ma; });
     o.vb = [c.so].concat(c.vanBan).filter(String).map(function (s) { const x = theoSo[chuanHoa_(s)]; return x ? x : { so: s, ngay: '', trichYeu: '(không thấy trong sheet công văn đi)', pdf: '', docs: '' }; });
     return o;
@@ -96,11 +99,21 @@ function chuongTrinh_(nd) {
       r.viec.push({ ct: c.ma, tenCt: c.ten, ten: v.ten, thuoc: v.thuoc, gd: v.gd, han: v.han, trangThai: v.trangThai });
     });
   });
+  // Việc 4T trên Timeline: gắn chương trình (tl) / truyền thông riêng của nhóm (rieng4t)
+  Object.keys(tl.nguoi).forEach(function (ten) {
+    const x = tl.nguoi[ten], r = dong[ten] || (dong[ten] = { ten: ten, nhom: ['4t'], ct: {}, chung: [0, 0], nhomV: [0, 0], viec: [], ngoai: true });
+    r.tl = [0, 0]; r.rieng4t = x.rieng.slice();
+    x.ds.forEach(function (v) {
+      const c = ctMa[v.ma]; if (!c) return;
+      r.tl[1]++; if (v.xong) r.tl[0]++; r.ct[c.ma] = 1;
+      r.viec.push({ ct: c.ma, tenCt: c.ten, ten: v.viec + ' · ' + v.hd, thuoc: '4t', gd: 'Timeline', han: v.han, trangThai: v.xong ? 'Hoàn thành' : 'Đã nhận' });
+    });
+  });
   let dongGop = Object.keys(dong).map(function (k) { const r = dong[k]; r.soCt = Object.keys(r.ct).length; delete r.ct; return r; })
-    .sort(function (a, b) { return (b.chung[1] + b.nhomV[1]) - (a.chung[1] + a.nhomV[1]) || a.ten.localeCompare(b.ten, 'vi'); });
+    .sort(function (a, b) { const n = function (r) { return r.chung[1] + r.nhomV[1] + (r.tl ? r.tl[1] : 0); }; return n(b) - n(a) || a.ten.localeCompare(b.ten, 'vi'); });
   if (!noiVu) dongGop = dongGop.filter(function (r) { return r.ten === nd.ten; });
   return {
-    ds: ds, dongGop: dongGop, xemTatCa: noiVu, toi: nd.ten, homNay: bayGio_().ngay, loiVb: loiVb,
+    ds: ds, dongGop: dongGop, loiTl: loiTl, xemTatCa: noiVu, toi: nd.ten, homNay: bayGio_().ngay, loiVb: loiVb,
     quyen: { taoCt: taoCt, nhom: nd.xemThu ? [] : (laNvQl_(nd) ? CT.THUOC.slice() : (nd.nhom || []).slice()), cuaToi: nd.nhom || [], xemThu: !!nd.xemThu },
     keHoach: taoCt ? vb.filter(function (x) { return laKeHoach_(x) && !daGan[chuanHoa_(x.so)]; }).slice(-40).reverse().map(function (x) { return Object.assign({ goiY: tenTuKeHoach_(x.trichYeu) }, x); }) : [],
     tatVb: taoCt ? vb.slice(-200).reverse().map(function (x) { return { so: x.so, ngay: x.ngay, trichYeu: x.trichYeu }; }) : [],

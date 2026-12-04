@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Giao việc · Ban Đoàn vụ</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="/chung.css?v=2612041402">
+<link rel="stylesheet" href="/chung.css?v=2612041722">
 <style>
   .tabs { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--line); margin: 0 0 14px; }
   .tabs a { flex: none; padding: 9px 14px 8px; font-size: 14.5px; color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; }
@@ -46,15 +46,15 @@
   .canh { background: var(--warn-soft); color: var(--warn); border-radius: 10px; padding: 10px 14px; font-size: 13.5px; margin-bottom: 14px; }
   @media (max-width: 860px) { .bo { grid-template-columns: 1fr; } }
 </style>
-<link rel="stylesheet" href="/giao-dien.css?v=2612041402">
+<link rel="stylesheet" href="/giao-dien.css?v=2612041722">
 </head>
 <body>
 <div class="wrap">
   <div class="top"><div><h1>Giao việc</h1><div class="sub">Tạo nhiệm vụ và giao người thực hiện · ghi thẳng vào sheet của nhóm (Truyền thông - Thông tin: sheet Timeline)</div></div></div>
   <div id="app"><div class="panel empty">Đang tải…</div></div>
 </div>
-<script src="/dangnhap.js?v=2612041402"></script>
-<script src="/chung.js?v=2612041402"></script>
+<script src="/dangnhap.js?v=2612041722"></script>
+<script src="/chung.js?v=2612041722"></script>
 <script>
 (function () {
   var app = T.$('app'), esc = T.esc, D = null, nhom = '', sua = null, loc = 'mo', tim = '';
@@ -152,6 +152,8 @@
           nguoiDs.map(function (n) { return '<option' + (n === c ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></div>';
       }).join('') + '</div>') +
       '<label for="g4Gc">Ghi chú</label><input id="g4Gc" maxlength="500" value="' + esc(v.ghiChu || '') + '">' +
+      (!sua4 ? '<label for="g4Ct">Thuộc chương trình <span class="note">(để trống = truyền thông riêng của 4T)</span></label><select id="g4Ct"><option value="">— Riêng 4T —</option>' +
+        (G.dsCt || []).map(function (c) { return '<option value="' + esc(c.ma) + '"' + (v.maCt === c.ma ? ' selected' : '') + '>' + esc(c.ten) + (c.so ? ' · ' + esc(c.so) : '') + '</option>'; }).join('') + '</select>' : '') +
       (loi4 ? '<div class="err">' + esc(loi4) + '</div>' : '') +
       '<div class="acts">' + (sua4 ? '<button type="button" class="ghost" id="huy4">Huỷ sửa</button><button class="btn" type="submit">Lưu thay đổi</button>' : '<button class="btn" type="submit">Giao việc</button>') + '</div></form>';
     var ds = t.hoatDong.slice().sort(function (a, b) { return (a.ngay || '9999') < (b.ngay || '9999') ? -1 : (a.ngay || '9999') > (b.ngay || '9999') ? 1 : a.dong - b.dong; });
@@ -182,7 +184,7 @@
   }
   function docForm4() {
     var o = { tab: tab4, ngay: T.$('g4Ngay').value, ten: T.$('g4Ten').value.trim(), mucDo: T.$('g4Muc').value.trim(), viTri: T.$('g4Vt').value.trim(),
-      thuMuc: T.$('g4Tm').value.trim(), moTa: T.$('g4MoTa').value, ghiChu: T.$('g4Gc').value.trim(), nguoi: {} };
+      thuMuc: T.$('g4Tm').value.trim(), moTa: T.$('g4MoTa').value, ghiChu: T.$('g4Gc').value.trim(), maCt: T.$('g4Ct') ? T.$('g4Ct').value : '', nguoi: {} };
     [].forEach.call(document.querySelectorAll('[data-g4]'), function (x) { o.nguoi[x.dataset.g4] = x.value; });
     return o;
   }
@@ -252,6 +254,6 @@
   T.khoi(app, tai);
 })();
 </script>
-<script src="/menu.js?v=2612041402"></script>
+<script src="/menu.js?v=2612041722"></script>
 </body>
 </html>

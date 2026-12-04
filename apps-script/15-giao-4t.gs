@@ -130,7 +130,7 @@ function giao4tDs_(nd, req) {
     nkDebug = { nk: nk && nk.getLastRow() > 1 ? nk.getRange(Math.max(2, nk.getLastRow() - 5), 1, Math.min(6, nk.getLastRow() - 1), 6).getValues().map(function (r) { return r.map(function (x) { return [Object.prototype.toString.call(x).slice(8, -1), String(x)]; }); }) : [], g4: g4 };
   }
   return { nkDebug: nkDebug, homNay: bayGio_().ngay, tab: tab, thanhVien: d.thanhVien, cacThang: d.cacThang, tieuChi: tc, daDung: daDung, dash: dash, daXoa: daXoa,
-    quyen: q, phuTrach: phuTrach4t_(), tenViec: VIEC.map(function (v) { return { key: v.key, ten: v.tieuDe, loai: v.loai }; }) };
+    dsCt: (function () { try { return dsCtGon_(); } catch (e) { return []; } })(), quyen: q, phuTrach: phuTrach4t_(), tenViec: VIEC.map(function (v) { return { key: v.key, ten: v.tieuDe, loai: v.loai }; }) };
 }
 
 /** Kiểm tra + làm sạch nội dung một hoạt động (dùng khi tạo / sửa / khôi phục). */
@@ -211,12 +211,15 @@ function giao4t_(nd, req) {
       };
 
       if (req.viec === 'tao') {
+        const maCt = chuoi_(req.maCt);
+        if (maCt && !dsCtGon_().some(function (c) { return c.ma === maCt; })) throw new Error('Không thấy chương trình đã chọn (hoặc đã huỷ).');
         const f = sachHoatDong4t_(req, tn), nguoi = {};
         VIEC.forEach(function (v) { nguoi[v.key] = kiemNguoi((req.nguoi || {})[v.key]); });
         const dong = ghiHangMoi4t_(s, cot, f, nguoi);
         sg.appendRow([maMoi_('HD'), "'" + tab, f.ten, f.ngay || '', 'Đang có', nd.ten, bay, '', '', '']);
         const ai = VIEC.filter(function (v) { return nguoi[v.key]; }).map(function (v) { return v.tieuDe + ': ' + nguoi[v.key]; }).join('; ');
         ghiNk = [bay, nd.ten, 'Giao việc: tạo hoạt động (hàng ' + dong + ')', tab, f.ten, ai || 'Chưa giao người'];
+        if (maCt) ghiGan4t_(nd, tab, f.ten, maCt);
       } else if (req.viec === 'nguoi') {
         const h = hangCu(false), viec = VIEC.filter(function (v) { return v.key === req.key; })[0];
         if (!viec || cot[viec.key] === undefined) throw new Error('Việc không hợp lệ.');

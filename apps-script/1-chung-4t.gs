@@ -27,7 +27,10 @@ const VIEC = [
   { key: 'cvp', tieuDe: 'Content VPĐ', loai: 'Viết bài' },
   { key: 'dtt', tieuDe: 'Des Tuổi trẻ', loai: 'Thiết kế' },
   { key: 'dvp', tieuDe: 'Des VPĐ', loai: 'Thiết kế' },
-  { key: 'photo', tieuDe: 'Chụp hình', loai: 'Chụp ảnh' }
+  { key: 'photo', tieuDe: 'Chụp hình', loai: 'Chụp ảnh' },
+  // 2 cột thêm sau (12/2026): chỉ hiện khi tab tháng có cột cùng tên (ô tick + "Người thực hiện" ngay bên phải, như các cột trên)
+  { key: 'chinh', tieuDe: 'Chỉnh hình', loai: 'Chụp ảnh', khac: ['chỉnh ảnh', 'chỉnh sửa hình', 'chỉnh sửa ảnh'] },
+  { key: 'dang', tieuDe: 'Đăng bài', loai: 'Đăng bài', khac: ['đăng tin'] }
 ];
 
 const DONG_DU_LIEU_DAU = 3; // dòng 1-2 là tiêu đề
@@ -115,7 +118,8 @@ function doPost(e) {
     }
     const doc = {
       toi: function () { return nd; },
-      data: function () { canNhom_(nd, '4t'); const d = Object.assign({}, layDuLieu(req.moi === true)); d.nutSheet = nutSheet_(nd, '4t'); return d; },
+      data: function () { canNhom_(nd, '4t'); const d = Object.assign({}, layDuLieu(req.moi === true)); d.nutSheet = nutSheet_(nd, '4t'); try { ganCtChoData_(nd, d); } catch (e) { d.loiGanCt = String(e.message || e); } return d; },
+      ganCt4t: function () { return ganCt4t_(nd, req); },
       nhom: function () { const n = String(req.n || ''); canNhom_(nd, n); const d = layNhom(n, req.moi === true); if (n === NHOM_CSVC) { try { d.viecTuDong = viecCongVanNhiemVu_(nd.ten); } catch (e) { d.viecTuDong = []; } } d.nutSheet = nutSheet_(nd, n); return d; },
       tongquan: function () { const d = locTongQuan_(layTongQuan(req.moi === true), nd); if (nd.vaiTro === 'quanLy') d.nutSheet = nutSheet_(nd, 'chung'); return d; },
       cuaToi: function () { const o = cuaToi_(nd, req.moi === true); o.truc = trucTuanNay_(nd); try { if (nd.nhom.indexOf(NHOM_CSVC) > -1) o.viec = o.viec.concat(viecCongVanNhiemVu_(nd.ten)); } catch (e) {} try { o.viec = o.viec.concat(viecCtCuaToi_(nd.ten)); } catch (e) {} return o; },
@@ -435,16 +439,16 @@ function docTab_(giaTri, muiGio) {
 
 /** Tìm vị trí cột theo tiêu đề dòng 1 (nên chèn thêm cột vào sheet vẫn không hỏng). */
 function timCot_(dongTieuDe) {
-  const tim = function (ten) {
-    const can = chuanHoa_(ten);
-    for (let c = 0; c < dongTieuDe.length; c++) if (chuanHoa_(dongTieuDe[c]) === can) return c;
+  const tim = function (ten, khac) {
+    const can = [ten].concat(khac || []).map(chuanHoa_);
+    for (let c = 0; c < dongTieuDe.length; c++) if (can.indexOf(chuanHoa_(dongTieuDe[c])) > -1) return c;
     return undefined;
   };
   const cot = {
     tienDo: tim('Tiến độ'), mucDo: tim('Mức độ'), thuMuc: tim('Thư mục'), ngay: tim('Thời gian'),
     ten: tim('Tên hoạt động'), moTa: tim('Mô tả'), viTri: tim('Vị trí đăng'), ghiChu: tim('Ghi chú')
   };
-  VIEC.forEach(function (v) { cot[v.key] = tim(v.tieuDe); });
+  VIEC.forEach(function (v) { cot[v.key] = tim(v.tieuDe, v.khac); });
   return cot;
 }
 
