@@ -90,6 +90,9 @@
   .han { font-size: 11.5px; color: var(--muted); margin-left: 4px; white-space: nowrap; }
   .han.sap { color: #9a5b00; } .han.gan { color: #9a5b00; font-weight: 700; } .han.tre { color: #b3261e; font-weight: 700; }
   .ctg .pill.in { background: #efe7fb; color: #5b3a9a; }
+  .may { font-size: 13px; margin: 6px 0 2px; display: flex; gap: 6px 8px; align-items: center; flex-wrap: wrap; }
+  .may select { font-size: 12.5px; padding: 3px 6px; border-radius: 7px; }
+  .may-tt { display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: 13px; background: #eef3fb; border: 1px solid #d6e2f5; border-radius: 12px; padding: 8px 14px; margin: -6px 0 16px; }
   .quytac { font-size: 12.5px; color: var(--muted); margin: -4px 0 12px; }
   .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
   .filters button { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; font-size: 13px; color: var(--muted); }
@@ -162,7 +165,7 @@
     th, td { padding: 9px 8px; }
   }
 </style>
-<link rel="stylesheet" href="/giao-dien.css?v=2612041810">
+<link rel="stylesheet" href="/giao-dien.css?v=2612041817">
 </head>
 <body>
 <div class="wrap">
@@ -180,6 +183,7 @@
   <div class="months" id="months"></div>
   <div class="kpis" id="kpis"></div>
   <div id="sinhNhat"></div>
+  <div id="mayAnh"></div>
 
   <div class="tabs" role="tablist">
     <button type="button" role="tab" data-view="hd">Hoạt động</button>
@@ -196,7 +200,7 @@
 </div>
 <div id="toast" role="status"></div>
 
-<script src="/dangnhap.js?v=2612041810"></script>
+<script src="/dangnhap.js?v=2612041817"></script>
 <script>
 (function () {
   var NHAN = { ctt: 'Content Tuổi trẻ', cvp: 'Content VPĐ', dtt: 'Thiết kế Tuổi trẻ', dvp: 'Thiết kế VPĐ', photo: 'Chụp hình', chinh: 'Chỉnh hình', dang: 'Đăng bài' };
@@ -293,6 +297,7 @@
   function nhan(d) {
     if (!d.nutSheet && D && D.nutSheet) d.nutSheet = D.nutSheet;
     if (!d.sinhNhat && D && D.sinhNhat) d.sinhNhat = D.sinhNhat;
+    if (!d.mayAnh && D && D.mayAnh) { d.mayAnh = D.mayAnh; d.mayTrangThai = D.mayTrangThai; }
     if (!d.inAn && D && D.inAn) { d.inAn = D.inAn; d.inAnTay = D.inAnTay; d.hanQuyTac = D.hanQuyTac; }
     if (!d.ganCt && D && D.ganCt) { d.ganCt = D.ganCt; d.dsCt = D.dsCt; d.ganDuoc = D.ganDuoc; }
     D = d; moKhoa();
@@ -328,7 +333,7 @@
   function ve() {
     if (!D) return;
     if (!D.cacThang.length) { $('view').innerHTML = '<div class="empty-box">Chưa có tab tháng nào (dạng 08.2026) trong sheet.</div>'; return; }
-    veThang(); veKpi(); veSinhNhat();
+    veThang(); veKpi(); veSinhNhat(); veMay();
     [].forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.setAttribute('aria-selected', b.dataset.view === view); });
     $('months').style.display = view === 'hop' || view === 'ct' ? 'none' : '';
     if (view === 'hd') veHoatDong(); else if (view === 'toi') veCuaToi();
@@ -429,6 +434,40 @@
     return '<div class="ctg">' + nhan + (gy ? ' <button type="button" class="lk" data-act="ganGoiY" data-ma="' + esc(gy.ma) + '" ' + id + '>Gắn với "' + esc(gy.ten) + '"?</button>' : '') +
       ' <button type="button" class="lk" data-act="moGan" ' + id + '>' + (g ? 'Đổi' : 'Gắn chương trình') + '</button></div>';
   }
+  /* Máy ảnh của việc Chụp hình: chọn Máy 1 / Máy 2, người chụp bấm Nhận máy / Trả máy */
+  function dongMay(t, h) {
+    var p = h.viec.filter(function (v) { return v.key === 'photo'; })[0];
+    if (!p || !D.mayTrangThai) return '';
+    var m = (D.mayAnh || {})[t.tab + '|' + h.dong] || {}, laNguoi = toi && p.nguoi === toi, duoc = laNguoi || D.ganDuoc;
+    if (!p.nguoi && !m.may && !D.ganDuoc) return '';
+    var id = 'data-tab="' + esc(t.tab) + '" data-dong="' + h.dong + '"', dangNhan = m.nhan && !m.tra;
+    var chon = duoc && !dangNhan ? '<select data-act="chonMay" ' + id + ' aria-label="Chọn máy ảnh"><option value="">— Chọn máy —</option>' +
+      D.mayTrangThai.ds.map(function (x) { var g = D.mayTrangThai.dangGiu[x], ban = g && !(g.tab === t.tab && g.hd === h.ten);
+        return '<option value="' + esc(x) + '"' + (m.may === x ? ' selected' : '') + '>' + esc(x) + (ban ? ' (đang ở ' + esc(tenNgan(g.nguoi)) + ')' : '') + '</option>'; }).join('') + '</select>'
+      : '<b>' + esc(m.may || 'chưa chọn máy') + '</b>';
+    var tt = dangNhan ? '<span class="pill doing">Đang giữ máy · nhận ' + esc(m.nhan) + (m.nguoiNhan ? ' (' + esc(tenNgan(m.nguoiNhan)) + ')' : '') + '</span>'
+      : m.tra ? '<span class="pill ok">Đã trả máy · ' + esc(m.tra) + '</span>' : '';
+    var nut = '';
+    if (duoc && m.may && !dangNhan && !m.tra) nut = '<button type="button" class="lk" data-act="mayNhan" ' + id + '>Nhận máy</button>';
+    if (duoc && dangNhan) nut = '<button type="button" class="lk" data-act="mayTra" ' + id + '>Trả máy</button>';
+    if (D.ganDuoc && (m.nhan || m.tra)) nut += ' <button type="button" class="lk" data-act="mayMo" ' + id + ' title="Xoá ghi nhận nhận / trả (khi bấm nhầm)">Huỷ ghi nhận</button>';
+    return '<div class="may">📷 Máy ảnh: ' + chon + ' ' + tt + ' ' + nut + (p.nguoi ? '' : ' <span class="sn-s">(chưa có người chụp)</span>') + '</div>';
+  }
+  function mayAnh(tab, dong, viec, may, el) {
+    var t = D.cacThang.filter(function (x) { return x.tab === tab; })[0], h = t && t.hoatDong.filter(function (x) { return x.dong === +dong; })[0]; if (!h) return;
+    if (el) el.disabled = true;
+    BDV.goi('mayAnh4t', { tab: tab, ten: h.ten, viec: viec, may: may }).then(function (r) {
+      D.mayAnh = r.mayAnh; D.mayTrangThai = r.mayTrangThai;
+      try { localStorage.setItem('bdv4t.data', JSON.stringify(D)); } catch (e) {}
+      ve(); toast(viec === 'chon' ? (may ? 'Đã chọn ' + may : 'Đã bỏ chọn máy') : viec === 'nhan' ? 'Đã ghi nhận nhận máy' : viec === 'tra' ? 'Đã ghi nhận trả máy' : 'Đã huỷ ghi nhận');
+    }).catch(function (e) { if (el) el.disabled = false; toast(e.message || String(e), true); ve(); });
+  }
+  function veMay() {
+    var el = $('mayAnh'), m = D.mayTrangThai; if (!el) return;
+    if (!m) { el.innerHTML = ''; return; }
+    el.innerHTML = '<div class="may-tt">📷 ' + m.ds.map(function (x) { var g = m.dangGiu[x];
+      return '<span><b>' + esc(x) + ':</b> ' + (g ? 'đang ở <b>' + esc(g.nguoi) + '</b> từ ' + esc(g.tu) + ' · ' + esc(g.hd) : 'trong tủ') + '</span>'; }).join('') + '</div>';
+  }
   function nhanIn(t, h) {
     var co = coIn(t, h), tay = (D.inAnTay || {})[t.tab + '|' + h.dong], id = 'data-tab="' + esc(t.tab) + '" data-dong="' + h.dong + '"';
     var nhan = co ? '<span class="pill in">🖨 Có in ấn · design xong trước 4 ngày</span>' : '';
@@ -478,6 +517,7 @@
           if (!nut || s.ma === 'idle') return nut;
           return '<details class="more"><summary>+ Nhận thêm việc</summary><div>' + nut + '</div></details>';
         })() + '</div>' +
+      dongMay(t, h) +
       (h.thuMuc || h.ghiChu ? '<div class="note">' + (h.thuMuc ? 'Thư mục: ' + link(h.thuMuc) + ' ' : '') + (h.ghiChu ? 'Ghi chú: ' + link(h.ghiChu) : '') + '</div>' : '') +
       '</div>';
   }
@@ -568,6 +608,8 @@
   document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { view = b.dataset.view; ve(); } });
   $('view').addEventListener('click', function (e) {
     var f = e.target.closest('[data-loc]'); if (f) { loc = f.dataset.loc; ve(); return; }
+    var mb = e.target.closest('[data-act=mayNhan],[data-act=mayTra],[data-act=mayMo]');
+    if (mb) { if (mb.dataset.act !== 'mayMo' || confirm('Xoá ghi nhận nhận / trả máy của hoạt động này?')) mayAnh(mb.dataset.tab, mb.dataset.dong, mb.dataset.act === 'mayNhan' ? 'nhan' : mb.dataset.act === 'mayTra' ? 'tra' : 'mo', '', mb); return; }
     var di = e.target.closest('[data-act=datIn]'); if (di) { datIn(di.dataset.tab, di.dataset.dong, di.dataset.co, di); return; }
     var g = e.target.closest('[data-act=moGan],[data-act=dongGan],[data-act=ganGoiY]');
     if (g) { if (g.dataset.act === 'moGan') moGan = g.dataset.tab + '|' + g.dataset.dong; else if (g.dataset.act === 'dongGan') moGan = ''; else ganCt(g.dataset.tab, g.dataset.dong, g.dataset.ma, g); if (g.dataset.act !== 'ganGoiY') ve(); return; }
@@ -576,6 +618,7 @@
     thaoTac(a.dataset.act === 'nhan' ? 'nhanViec' : 'boNhan', o.t, o.h, o.v, {}, o.n);
   });
   $('view').addEventListener('change', function (e) {
+    if (e.target.dataset.act === 'chonMay') { mayAnh(e.target.dataset.tab, e.target.dataset.dong, 'chon', e.target.value, e.target); return; }
     if (e.target.dataset.act === 'ganCt') { ganCt(e.target.dataset.tab, e.target.dataset.dong, e.target.value, e.target); return; }
     if (e.target.dataset.act !== 'tick') return;
     var o = timViec(e.target); if (!o) return;
@@ -614,7 +657,7 @@
   setInterval(function () { if (!document.hidden && !busy && D) tai(true); }, 180000);
 })();
 </script>
-<script src="/hoat-dong.js?v=2612041810"></script>
-<script src="/menu.js?v=2612041810"></script>
+<script src="/hoat-dong.js?v=2612041817"></script>
+<script src="/menu.js?v=2612041817"></script>
 </body>
 </html>
