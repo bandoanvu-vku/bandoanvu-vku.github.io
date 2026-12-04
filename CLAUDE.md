@@ -158,6 +158,11 @@ Lộ trình còn lại: Đơn từ & xin nghỉ → duyệt ở Phê duyệt; Nh
 - Kế hoạch tổ chức chương trình (văn bản trong sheet công văn đi, số hiệu dạng `147-KH/ĐTN`; tờ trình `-TTr/`, thông báo `-TB/`, quyết định `-QĐ/`, TTTT…) gắn chặt với bộ tiêu chí.
 - Trong mỗi chương trình, thành viên các nhóm hỗ trợ: việc theo nhóm (4T truyền thông/chụp/đăng; CSDL khăn khay, bảng tên, hoa, giấy mượn phòng/đồ; Nghiệp vụ thông báo, kế hoạch, tờ trình, GCN/ký nhận; Nội vụ hậu cần), việc chung, hoặc cả hai — khác nhau theo từng chương trình.
 - Vấn đề cần giải: Nội vụ đánh giá thành viên nhóm khác nhưng không nắm được việc. Phạm vi dashboard trước mắt: **bắt đầu từ các kế hoạch tổ chức chương trình trong công văn đi** (chưa làm tầng bộ tiêu chí).
+- **Đã làm (04/12/2026): mục Chương trình** `/chuong-trinh/` (menu mọi vai trò), máy chủ `20-chuong-trinh.gs` (actions `chuongTrinh` / `luuChuongTrinh` {viec: tao|sua|themViec|suaViec|huyViec|nhan|boNhan|trangThai}).
+  Kế hoạch = dòng sổ công văn đi có số `-KH/` hoặc trích yếu bắt đầu "KH / Kế hoạch" (`dongCvDi_` dùng chung với tab Công văn; cache `ctvb1` 10 phút); tab "Kế hoạch chưa tạo" → Tạo chương trình (gắn thêm văn bản liên quan theo số).
+  Lưu 2 tab sheet lịch trực: "Chương trình" (CTnnn) + "Chương trình - đầu việc" (Vnnn; Thuộc = chung|mã nhóm, Giai đoạn Trước/Trong/Sau, Người làm nhiều tên `; `), cache `ct1` 5 phút. Không xoá dòng (Đã huỷ).
+  Mẫu đầu việc `MAU_CT` theo nhóm đổ sẵn khi tạo. Quyền: Nghiệp vụ + quản lý tạo/sửa chương trình + mọi việc; thành viên nhóm X thêm/sửa/giao/huỷ việc X; ai cũng nhận việc chung, thành viên nhóm nhận việc nhóm mình; người làm đổi trạng thái.
+  Đóng góp (người dùng chọn: CHƯA tính điểm, KHÔNG nhận xét định tính): Nội vụ + quản lý xem tất cả, thành viên xem dòng mình. Việc chương trình của tôi gộp vào Trang chủ (`cuaToi.viec`, `tuDong:'ct'`, `viecCtCuaToi_`).
 
 ## Tốc độ (11/2026)
 

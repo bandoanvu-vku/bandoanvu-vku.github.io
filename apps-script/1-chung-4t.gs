@@ -109,7 +109,7 @@ function doPost(e) {
     // Quản lý xem thử bằng giao diện thành viên của một nhóm: chỉ các thao tác đọc, dữ liệu lọc như thành viên nhóm đó
     if (req.xemNhu) {
       if (nd.vaiTro !== 'quanLy' || !Object.prototype.hasOwnProperty.call(TEN_NHOM, req.xemNhu)) throw loiQuyen_('Không dùng được chế độ xem như thành viên.');
-      const chiXem = ['data', 'nhom', 'tongquan', 'cuaToi', 'lichTruc', 'thongKe', 'hoSo', 'taiLieu', 'camNang', 'cnXanh', 'kiemKe', 'hopNhom', 'congVan', 'muonTra', 'phanHoi', 'hienTrang', 'doanVu', 'nghiepVu', 'lichThanhVien', 'quanLyTruc', 'hoanCanh', 'vppKiemKe', 'vppGdn', 'veSinh'];
+      const chiXem = ['data', 'nhom', 'tongquan', 'cuaToi', 'lichTruc', 'thongKe', 'hoSo', 'taiLieu', 'camNang', 'cnXanh', 'kiemKe', 'hopNhom', 'congVan', 'muonTra', 'phanHoi', 'hienTrang', 'doanVu', 'nghiepVu', 'lichThanhVien', 'quanLyTruc', 'hoanCanh', 'vppKiemKe', 'vppGdn', 'veSinh', 'chuongTrinh'];
       if (chiXem.indexOf(body.action) === -1) throw new Error('Đang xem bằng giao diện thành viên (chỉ xem). Chuyển về "Giao diện quản lý" ở thanh trên cùng để thao tác.');
       nd = Object.assign({}, nd, { vaiTro: 'thanhVien', nhom: [req.xemNhu], xemThu: true });
     }
@@ -118,7 +118,7 @@ function doPost(e) {
       data: function () { canNhom_(nd, '4t'); const d = Object.assign({}, layDuLieu(req.moi === true)); d.nutSheet = nutSheet_(nd, '4t'); return d; },
       nhom: function () { const n = String(req.n || ''); canNhom_(nd, n); const d = layNhom(n, req.moi === true); if (n === NHOM_CSVC) { try { d.viecTuDong = viecCongVanNhiemVu_(nd.ten); } catch (e) { d.viecTuDong = []; } } d.nutSheet = nutSheet_(nd, n); return d; },
       tongquan: function () { const d = locTongQuan_(layTongQuan(req.moi === true), nd); if (nd.vaiTro === 'quanLy') d.nutSheet = nutSheet_(nd, 'chung'); return d; },
-      cuaToi: function () { const o = cuaToi_(nd, req.moi === true); o.truc = trucTuanNay_(nd); try { if (nd.nhom.indexOf(NHOM_CSVC) > -1) o.viec = o.viec.concat(viecCongVanNhiemVu_(nd.ten)); } catch (e) {} return o; },
+      cuaToi: function () { const o = cuaToi_(nd, req.moi === true); o.truc = trucTuanNay_(nd); try { if (nd.nhom.indexOf(NHOM_CSVC) > -1) o.viec = o.viec.concat(viecCongVanNhiemVu_(nd.ten)); } catch (e) {} try { o.viec = o.viec.concat(viecCtCuaToi_(nd.ten)); } catch (e) {} return o; },
       lichTruc: function () { const d = lichTruc_(nd, req.tuan); d.nutSheet = nutSheet_(nd, 'truc'); try { d.veSinh = tomTatVeSinh_(nd); } catch (e) { d.veSinh = null; } return d; },
       dangKyTruc: function () { return dangKyTruc_(nd, req); },
       huyTruc: function () { return huyTruc_(nd, req); },
@@ -137,6 +137,8 @@ function doPost(e) {
       quanLyTruc: function () { return quanLyTruc_(nd, req); },
       hoanCanh: function () { return hoanCanh_(nd); },
       veSinh: function () { return veSinh_(nd, req); },
+      chuongTrinh: function () { return chuongTrinh_(nd); },
+      luuChuongTrinh: function () { return luuChuongTrinh_(nd, req); },
       luuVeSinh: function () { return luuVeSinh_(nd, req); },
       vppKiemKe: function () { return vppKiemKe_(nd, req); },
       vppGdn: function () { return vppGdn_(nd); },

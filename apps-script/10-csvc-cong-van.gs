@@ -163,7 +163,8 @@ function hangTieuDe_(v) {
 function cotTheo_(dau, khoa) { for (let i = 0; i < dau.length; i++) if (khoa.some(function (k) { return dau[i].indexOf(k) > -1; })) return i; return -1; }
 function soDau_(so) { const m = /^\s*0*(\d{1,4})/.exec(chuoi_(so)); return m ? Number(m[1]) : 0; }
 
-function docCvDi_() {
+/** Mọi dòng của tab nhiệm kỳ mới nhất trong sheet công văn đi (CHỈ ĐỌC). Dùng chung cho tab Công văn và mục Chương trình. */
+function dongCvDi_() {
   const ss = moSheetLienKet_('cvDi', 'sheet công văn đi');
   // tab nhiệm kỳ mới nhất: tên dạng "2025-2027"
   const tabs = ss.getSheets().map(function (s) { const m = /(\d{4})\s*-\s*(\d{4})/.exec(s.getName()); return { s: s, a: m ? +m[1] : 0, b: m ? +m[2] : 0 }; });
@@ -181,6 +182,10 @@ function docCvDi_() {
     ds.push({ dong: i + 1, so: so, ngay: ngayISO_(lay(r, 'ngay'), MUI_GIO) || '', soan: chuoi_(lay(r, 'soan')), ky: chuoi_(lay(r, 'ky')),
       trichYeu: chuoi_(lay(r, 'trich')), trang: chuoi_(lay(r, 'trang')), docs: chuoi_(lay(r, 'docs')), pdf: chuoi_(lay(r, 'pdf')), gdn: chuoi_(lay(r, 'gdn')), ghiChu: chuoi_(lay(r, 'gc')) });
   }
+  return { tab: s.getName(), ds: ds };
+}
+function docCvDi_() {
+  const x = dongCvDi_(), ds = x.ds, s = { getName: function () { return x.tab; } };
   const now = bayGio_(), thang = now.ngay.slice(0, 7);
   const soMax = ds.reduce(function (m, x) { return Math.max(m, soDau_(x.so)); }, 0);
   const daLuu = ds.filter(function (x) { return x.trichYeu; });

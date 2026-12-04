@@ -93,7 +93,7 @@
   #toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); max-width: calc(100vw - 32px); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 14px; display: none; z-index: 10; }
   #toast.err { background: var(--bad); color: #fff; }
 </style>
-<link rel="stylesheet" href="/giao-dien.css?v=2611271947">
+<link rel="stylesheet" href="/giao-dien.css?v=2612041150">
 </head>
 <body>
 <div class="wrap">
@@ -108,8 +108,8 @@
   <div class="foot" id="foot"></div>
 </div>
 
-<script src="/dangnhap.js?v=2611271947"></script>
-<script src="/xep-hang.js?v=2611271947"></script>
+<script src="/dangnhap.js?v=2612041150"></script>
+<script src="/xep-hang.js?v=2612041150"></script>
 <script>
 (function () {
   var TEN = { '4t': 'Truyền thông - Thông tin', 'nghiep-vu': 'Nghiệp vụ', 'csdl-csvc': 'CSDL - CSVC', 'noi-vu': 'Nội vụ' };
@@ -175,10 +175,10 @@
       : con < 0 ? '<span class="pill bad">Quá ' + (-con) + ' ngày</span>'
       : con <= 7 ? '<span class="pill soon">' + (con === 0 ? 'Hôm nay' : 'Còn ' + con + ' ngày') + '</span>' : '';
     return '<div class="due"><div class="d">' + (d ? '<b>' + ('0' + d.getDate()).slice(-2) + '</b><span>Th' + (d.getMonth() + 1) + '</span>' : '<span>Chưa có hạn</span>') + '</div>' +
-      '<div><div class="t">' + esc(v.ten) + '</div><div class="s">' + esc(TEN[v.nhom] || v.nhom) + ' · ' + esc(v.vaiTro) +
+      '<div><div class="t">' + esc(v.ten) + '</div><div class="s">' + esc(v.tuDong === 'ct' ? 'Chương trình' : (TEN[v.nhom] || v.nhom)) + ' · ' + esc(v.vaiTro) +
       (v.xong ? '' : ' · ' + esc(v.trangThai)) + (v.mang ? ' · ' + esc(v.mang) : '') +
       (v.link && /^https?:\/\//i.test(v.link) ? ' · <a href="' + esc(v.link) + '" target="_blank" rel="noopener">Link sản phẩm</a>' : '') + '</div></div>' +
-      '<div class="r">' + pill + (v.tuDong === 'cv' ? nutCv(v) : '<a class="mo" href="/' + v.nhom + '/">Mở nhóm →</a>') + '</div></div>';
+      '<div class="r">' + pill + (v.tuDong === 'cv' ? nutCv(v) : v.tuDong === 'ct' ? '<a class="mo" href="/chuong-trinh/#' + encodeURIComponent(v.ct) + '">Mở chương trình →</a>' : '<a class="mo" href="/' + v.nhom + '/">Mở nhóm →</a>') + '</div></div>';
   }
   // Việc tự động: lưu công văn theo ngày trực — đánh dấu ngay tại đây (đến ngày trực mới bấm được)
   function nutCv(v) {
@@ -250,6 +250,6 @@
   setInterval(function () { if (!document.hidden && D) { tai(false); taiTQ(false); } }, 180000);
 })();
 </script>
-<script src="/menu.js?v=2611271947"></script>
+<script src="/menu.js?v=2612041150"></script>
 </body>
 </html>
