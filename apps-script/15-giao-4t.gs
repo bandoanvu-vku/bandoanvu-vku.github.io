@@ -220,6 +220,7 @@ function giao4t_(nd, req) {
         const ai = VIEC.filter(function (v) { return nguoi[v.key]; }).map(function (v) { return v.tieuDe + ': ' + nguoi[v.key]; }).join('; ');
         ghiNk = [bay, nd.ten, 'Giao việc: tạo hoạt động (hàng ' + dong + ')', tab, f.ten, ai || 'Chưa giao người'];
         if (maCt) ghiGan4t_(nd, tab, f.ten, maCt);
+        if (req.inAn === true) ghiInAn4t_(nd, tab, f.ten, true);
       } else if (req.viec === 'nguoi') {
         const h = hangCu(false), viec = VIEC.filter(function (v) { return v.key === req.key; })[0];
         if (!viec || cot[viec.key] === undefined) throw new Error('Việc không hợp lệ.');

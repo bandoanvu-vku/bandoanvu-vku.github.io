@@ -118,8 +118,9 @@ function doPost(e) {
     }
     const doc = {
       toi: function () { return nd; },
-      data: function () { canNhom_(nd, '4t'); const d = Object.assign({}, layDuLieu(req.moi === true)); d.nutSheet = nutSheet_(nd, '4t'); try { ganCtChoData_(nd, d); } catch (e) { d.loiGanCt = String(e.message || e); } try { d.sinhNhat = sinhNhatSap_(d); } catch (e) { d.sinhNhat = { ds: [], loi: String(e.message || e) }; } return d; },
+      data: function () { canNhom_(nd, '4t'); const d = Object.assign({}, layDuLieu(req.moi === true)); d.nutSheet = nutSheet_(nd, '4t'); try { ganCtChoData_(nd, d); } catch (e) { d.loiGanCt = String(e.message || e); } try { inAnChoData_(d); } catch (e) {} try { d.sinhNhat = sinhNhatSap_(d); } catch (e) { d.sinhNhat = { ds: [], loi: String(e.message || e) }; } return d; },
       ganCt4t: function () { return ganCt4t_(nd, req); },
+      datInAn4t: function () { return datInAn4t_(nd, req); },
       nhom: function () { const n = String(req.n || ''); canNhom_(nd, n); const d = layNhom(n, req.moi === true); if (n === NHOM_CSVC) { try { d.viecTuDong = viecCongVanNhiemVu_(nd.ten); } catch (e) { d.viecTuDong = []; } } d.nutSheet = nutSheet_(nd, n); return d; },
       tongquan: function () { const d = locTongQuan_(layTongQuan(req.moi === true), nd); if (nd.vaiTro === 'quanLy') d.nutSheet = nutSheet_(nd, 'chung'); return d; },
       cuaToi: function () { const o = cuaToi_(nd, req.moi === true); o.truc = trucTuanNay_(nd); try { if (nd.nhom.indexOf(NHOM_CSVC) > -1) o.viec = o.viec.concat(viecCongVanNhiemVu_(nd.ten)); } catch (e) {} try { o.viec = o.viec.concat(viecCtCuaToi_(nd.ten)); } catch (e) {} return o; },

@@ -74,3 +74,63 @@ function tl4tTheoCt_() {
   }); });
   return { theoCt: theoCt, nguoi: nguoi };
 }
+
+/* ------------------------------------------------ 4T: hạn từng việc con + đánh dấu in ấn (Trâm, 04/12/2026) */
+/*
+ * Content / Design phải xong trước sự kiện 1–2 ngày → hạn nên xong = ngày − 2, muộn nhất = ngày − 1.
+ * Design có in ấn: trước 3–4 ngày → hạn = ngày − 4, muộn nhất = ngày − 3. Việc khác (chụp, chỉnh hình, đăng bài): hạn = ngày diễn ra.
+ * "Có in ấn": tự nhận theo chữ trong tên / mô tả / ghi chú (IN_AN_TU), hoặc phụ trách chính 4T / quản lý đánh dấu (tab "4T - in ấn" sheet lịch trực,
+ * Tab | Tên hoạt động | In ấn (Có/Không) | Người | Lúc; dòng sau ghi đè; ô trống = theo tự nhận). Không ghi gì vào Timeline.
+ */
+const HAN4T = { cd: [2, 1], in: [4, 3], VIEC_CD: ['ctt', 'cvp', 'dtt', 'dvp'], DES: ['dtt', 'dvp'], TAB: '4T - in ấn', NHO: 'inan4t1' };
+const IN_AN_TU = /in ấn|bản in|\bin\b.*(poster|standee|backdrop|banner)|standee|backdrop|băng rôn|banner|poster|pano|tờ rơi|thiệp|bảng tên|in màu/i;
+
+function docInAn4t_() {
+  try { const co = CacheService.getScriptCache().get(HAN4T.NHO); if (co) return JSON.parse(co); } catch (e) {}
+  const s = sheetTruc_().getSheetByName(HAN4T.TAB), o = {};
+  if (s && s.getLastRow() > 1) s.getRange(2, 1, s.getLastRow() - 1, 3).getValues().forEach(function (r) {
+    if (!chuoi_(r[1])) return; const k = khoaGan4t_(r[0], r[1]), v = chuoi_(r[2]);
+    if (v === 'Có') o[k] = true; else if (v === 'Không') o[k] = false; else delete o[k];
+  });
+  try { CacheService.getScriptCache().put(HAN4T.NHO, JSON.stringify(o), 300); } catch (e) {}
+  return o;
+}
+function coInAn4t_(tab, h, dsDat) {
+  const k = khoaGan4t_(tab, h.ten);
+  if (dsDat && Object.prototype.hasOwnProperty.call(dsDat, k)) return dsDat[k];
+  return IN_AN_TU.test([h.ten, h.moTa, h.ghiChu].join(' '));
+}
+function truNgay4t_(iso, n) { const p = iso.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2] - n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+/** Hạn nên xong của một việc con (chuỗi yyyy-MM-dd) hoặc '' khi hoạt động chưa có ngày. */
+function hanViec4t_(ngay, key, inAn) {
+  if (!ngay) return '';
+  if (HAN4T.VIEC_CD.indexOf(key) === -1) return ngay;
+  return truNgay4t_(ngay, inAn && HAN4T.DES.indexOf(key) > -1 ? HAN4T.in[0] : HAN4T.cd[0]);
+}
+/** Cho trang 4T: d.inAn { 'tab|dòng': true } + d.hanQuyTac. */
+function inAnChoData_(d) {
+  const dat = docInAn4t_();
+  d.inAn = {}; d.inAnTay = {};
+  (d.cacThang || []).forEach(function (t) { t.hoatDong.forEach(function (h) {
+    const k = khoaGan4t_(t.tab, h.ten);
+    if (coInAn4t_(t.tab, h, dat)) d.inAn[t.tab + '|' + h.dong] = true;
+    if (Object.prototype.hasOwnProperty.call(dat, k)) d.inAnTay[t.tab + '|' + h.dong] = dat[k];
+  }); });
+  d.hanQuyTac = { cd: HAN4T.cd, inAn: HAN4T.in, viecCd: HAN4T.VIEC_CD, des: HAN4T.DES };
+}
+function ghiInAn4t_(nd, tab, ten, gt) {
+  const s = damBaoTab_(sheetTruc_(), HAN4T.TAB, ['Tab', 'Tên hoạt động', 'In ấn', 'Người', 'Lúc'], [80, 320, 80, 160, 140]);
+  s.getRange('A:A').setNumberFormat('@');
+  s.appendRow([tab, ten, gt === true ? 'Có' : gt === false ? 'Không' : '', nd.ten, new Date()]);
+  try { CacheService.getScriptCache().remove(HAN4T.NHO); } catch (e) {}
+}
+/** action datInAn4t {tab, ten, co: true | false | null (= theo tự nhận)} — quản lý + phụ trách chính 4T. */
+function datInAn4t_(nd, req) {
+  quyen4t_(nd);
+  const tab = chuoi_(req.tab), ten = chuoi_(req.ten);
+  const d = layDuLieu(false), t = d.cacThang.filter(function (x) { return x.tab === tab; })[0];
+  if (!t || !t.hoatDong.some(function (h) { return h.ten === ten; })) throw new Error('Không thấy hoạt động này (sheet vừa đổi?). Tải lại trang rồi thử lại.');
+  voiKhoa_(function () { ghiInAn4t_(nd, tab, ten, req.co === true ? true : req.co === false ? false : null); });
+  const o = { cacThang: d.cacThang }; inAnChoData_(o); delete o.cacThang;
+  return o;
+}

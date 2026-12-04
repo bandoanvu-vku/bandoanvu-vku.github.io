@@ -200,12 +200,15 @@ function cuaToi_(nd, moi) {
   if (nd.nhom.indexOf('4t') > -1) {
     const d = layDuLieu(moi);
     tuoi = Math.max(tuoi, d.tuoi || 0);
+    let inAnDat = {}; try { inAnDat = docInAn4t_(); } catch (e) {}
     d.cacThang.forEach(function (t) {
       t.hoatDong.forEach(function (h) {
+        const inAn = coInAn4t_(t.tab, h, inAnDat);
         h.viec.forEach(function (v) {
           if (v.nguoi !== ten) return;
           const loai = VIEC.filter(function (x) { return x.key === v.key; })[0];
-          viec.push({ nhom: '4t', ten: h.ten, vaiTro: loai ? loai.tieuDe : v.key, han: h.ngay || '', xong: !!v.xong, trangThai: v.xong ? 'Hoàn thành' : 'Đã nhận' });
+          viec.push({ nhom: '4t', ten: h.ten, vaiTro: (loai ? loai.tieuDe : v.key) + (h.ngay && hanViec4t_(h.ngay, v.key, inAn) !== h.ngay ? ' · sự kiện ' + h.ngay.slice(8) + '/' + h.ngay.slice(5, 7) : ''),
+            han: hanViec4t_(h.ngay || '', v.key, inAn), xong: !!v.xong, trangThai: v.xong ? 'Hoàn thành' : 'Đã nhận' });
         });
       });
     });
