@@ -112,8 +112,13 @@ Xem như thành viên: quản lý chọn "Giao diện" trên header (Quản lý 
 Nguồn phân công: Google Sheet "BẢNG PHÂN CÔNG NHIỆM VỤ BĐV" (tab theo nhóm: Họ tên | Chi tiết công việc, ghi "(Phụ trách chính)/(Hỗ trợ chính)").
 Dashboard không đọc trực tiếp; nội dung được chép vào tab Thành viên + Mảng công việc của sheet nhóm. Tab "Mảng và thành viên" hiện phân công từng người.
 Sửa dữ liệu sheet một lần: thêm mục vào `CAP_NHAT` trong `9-cap-nhat-du-lieu.gs` (tự chạy ở lần gọi web app đầu tiên sau triển khai, đánh dấu Script Property).
-Trang **Nghiệp vụ** (MANG_RIENG 'nghiep-vu' trong nhom.js): 4 tab theo quy trình Đoàn trường (10/2025) — Sổ Đoàn (Thu sổ · Phê sổ · Rút sổ / Chuyển sinh hoạt) ·
-SV5T · TNTT (nhận + xét hồ sơ) · Thư mời · Giấy khen · GCN (Canva tạo hàng loạt) · Ký nhận. Máy chủ `14-nghiep-vu.gs` (actions `nghiepVu` {so:[...]} / `luuNghiepVu`):
+Trang **Nghiệp vụ** (MANG_RIENG 'nghiep-vu' trong nhom.js; cập nhật theo danh sách công việc Trâm gửi 04/12/2026): Chương trình · Sổ Đoàn (Thu sổ — đầu năm học đầu tiên của khoá mới · Phê sổ — cuối năm học · Rút sổ cuối khoá `rutKhoa` — viết chuyển SH + đóng dấu, trước tốt nghiệp vài tháng · Rút sổ cá nhân `chuyenSH`) ·
+Đoàn viên · Chi đoàn (`heThongDv`: hệ thống QL đoàn viên là hệ thống riêng, dashboard chỉ theo dõi việc — tiếp nhận, tạo chi đoàn, xếp chi đoàn, DSSV mới → đoàn phí, số liệu, đánh giá cuối năm; `phatDong`: phát động TW / app Thanh Niên VN — đôn đốc, kiểm tra, thống kê) ·
+SV5T · TNTT (`dotSv5t` theo đợt: form → thông báo Đầu mối → kiểm tra → nộp cấp trên → quyết định → GCN, hạn xét cấp trường; `sv5t` từng hồ sơ, "Đạt" chỉ phụ trách chính / quản lý, thêm Đã nộp cấp trên / Cấp trên công nhận) ·
+Cảm tình Đoàn · Đảng (`camTinh`) · LCĐ · CLB · Đại hội (`daiHoi` → quyết định chuẩn y; `canBo` form thông tin BCH / Ban Cán sự / BĐV / cán bộ, CSDL quản lý) ·
+Văn bản · Thư mời · GCN (`vanBan`: kế hoạch, thông tri triệu tập, tờ trình, thông báo, quyết định, giấy mời + số hiệu công văn đi; `thietKe`) ·
+Ký nhận (Đang lập danh sách → Chờ cấp trên duyệt (Nghiệp vụ lập thì phải có duyệt) → Đang ký nhận → Đủ chữ ký → Đã nộp cấp trên) · Báo cáo · PL3 · Khen thưởng (`baoCao`: PL3 hằng tháng, khen thưởng, báo cáo tháng Đoàn ĐHĐN, số liệu, tổng hợp điểm danh, bảng điểm, chỉ đạo cấp trên).
+Link mới ở Cài đặt (Nghiệp vụ): heThongDv, dssvMoi, mauCamTinh, sheetLcdClb, sheetPl3, sheetKhenThuong, folderBaoCao. MAU_CT['nghiep-vu'] = kế hoạch, thông tri, giấy mời, tờ trình, thông báo, form điểm danh, tổng hợp điểm danh, bảng điểm, GCN, ký nhận. Máy chủ `14-nghiep-vu.gs` (actions `nghiepVu` {so:[...]} / `luuNghiepVu`):
 mỗi "sổ" = cấu hình trong `SO_NV` (trường + kiểu, trạng thái theo quy trình, `can` = trường phải có để chuyển trạng thái, `chot` = trạng thái chỉ phụ trách chính mảng / quản lý chốt,
 `buoc` = các bước quy trình hiện ở mục "Quy trình", `lienKet`), lưu ở tab "NV - …" của sheet lịch trực (tự tạo, đọc theo tên cột nên thêm cột được). Giao diện chung `nvSo()` trong hoat-dong.js
 (bảng, cột "Kiểm tra" gom các ô đánh dấu, nút "→ trạng thái tiếp", form sửa). Thêm quy trình mới: thêm mục vào `SO_NV` + một tab trong MANG_RIENG gọi `nvSo(el, [khoá], ...)`.

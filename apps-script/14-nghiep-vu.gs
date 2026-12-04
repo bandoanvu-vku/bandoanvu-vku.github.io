@@ -3,6 +3,8 @@
  * Mỗi "sổ" là một tab trong sheet lịch trực (tự tạo), mô tả bằng cấu hình SO_NV: các trường, trạng thái theo quy trình,
  * điều kiện để chuyển trạng thái (trường bắt buộc đã đánh dấu / có link), trạng thái chỉ phụ trách chính của mảng (hoặc quản lý) chốt được,
  * và các bước của quy trình (hiện thành hướng dẫn trên trang).
+ * Cập nhật công việc Nghiệp vụ (Trâm, 04/12/2026): rút sổ cuối khoá, đợt xét SV5T, văn bản hành chính, ký nhận 2 bước, hệ thống đoàn viên, phát động cấp trên,
+ * cảm tình Đoàn · Đảng, đại hội, thông tin cán bộ, báo cáo · PL3 · khen thưởng.
  * Quy trình gốc (Đoàn trường, 10/2025): thu sổ Đoàn · phê duyệt sổ Đoàn · nhận + xét hồ sơ SV5T/TNTT · thư mời, giấy khen, GCN (Canva) · ký nhận.
  * Thành viên nhóm Nghiệp vụ + quản lý xem và ghi. Không xoá dòng: huỷ = trạng thái "Đã huỷ".
  * Không lưu số tài khoản, CCCD của người ký nhận / người nộp hồ sơ (ghi trên giấy theo quy trình).
@@ -24,10 +26,11 @@ const SO_NV = {
       ['ghiChu', 'Ghi chú', 'area']
     ],
     trangThai: ['Đã nộp – chờ kiểm tra', 'Trả lại bổ sung', 'Đã nhận – đặt lên kệ', 'Đã nhập dữ liệu'],
+    // Thu sổ: đầu năm học đầu tiên của khoá mới (Trâm, 04/12/2026)
     can: { 'Đã nhận – đặt lên kệ': ['banCung', 'banMem', 'khop', 'soTheoDoi'], 'Đã nhập dữ liệu': ['banCung', 'banMem', 'khop', 'nhapSheet'] },
     lienKet: ['qlSoDoan', 'folderSoDoan', 'mauDsSoDoan'],
     buoc: [
-      ['Chi đoàn', 'Bí thư nhận thông tin → thu sổ toàn bộ đoàn viên (năm 2) → lập danh sách theo mẫu → gửi file .xlsx về vanphongdoan@vku.udn.vn → nộp sổ + bản cứng tại K.E101 (8h–11h, 14h–17h). Bổ sung thì nộp lại toàn bộ danh sách (cả bản cứng và bản mềm).'],
+      ['Chi đoàn', 'Bí thư nhận thông tin → thu sổ toàn bộ đoàn viên khoá mới (đầu năm học đầu tiên của khoá) → lập danh sách theo mẫu → gửi file .xlsx về vanphongdoan@vku.udn.vn → nộp sổ + bản cứng tại K.E101 (8h–11h, 14h–17h). Bổ sung thì nộp lại toàn bộ danh sách (cả bản cứng và bản mềm).'],
       ['Ban Đoàn vụ nhận sổ', '1. Tiếp nhận đại diện chi đoàn. 2. Kiểm tra đủ sổ, bản cứng, bản mềm (folder Thông tin Sổ Đoàn hoặc mail). 3. Đối chiếu số lượng, xếp sổ đúng thứ tự danh sách (chưa xếp thì nhờ đại diện xếp tại chỗ). 4. Thiếu / sai → trả lại chi đoàn bổ sung. 5. Đủ và khớp → bỏ sổ + danh sách vào hộp tên chi đoàn, đặt lên kệ. 6. Ghi "Sổ theo dõi sổ Đoàn": nội dung, người giao, người nhận, số sổ, ký tên.'],
       ['Nhóm Nghiệp vụ nhập dữ liệu', '1. Tải file .xlsx của chi đoàn từ mail Văn phòng Đoàn. 2. Tạo folder "Danh sách K.. đã nộp" trong folder Thông tin Sổ Đoàn, upload file. 3. Mở sheet 1_QUẢN LÝ SỔ ĐOÀN - ĐOÀN PHÍ, vào trang tính của chi đoàn (dùng mail VKU cá nhân). 4. VLOOKUP (+ IMPORTRANGE) theo mã sinh viên lấy Ngày vào Đoàn, Nơi vào Đoàn, Ngày nộp sổ (tham số cuối FALSE). 5. Kiểm tra lại với bản cứng.']
     ]
@@ -44,14 +47,14 @@ const SO_NV = {
     can: { 'Đã phê – chờ ký, đóng dấu': ['dungTrang'], 'Hoàn thành': ['dungTrang', 'kyDau'] },
     lienKet: ['qlSoDoan'],
     buoc: [
-      ['Thời điểm', 'Tháng 5 học kỳ II hằng năm, sau thông báo của Đoàn trường, BCH các chi đoàn đến Văn phòng Đoàn phê sổ cho chi đoàn mình.'],
+      ['Thời điểm', 'Hằng năm, cuối năm học (thường tháng 5 học kỳ II), sau thông báo của Đoàn trường, BCH các chi đoàn đến Văn phòng Đoàn phê sổ cho chi đoàn mình.'],
       ['Vị trí phê (chi đoàn)', 'Trang "Nhận xét ưu, khuyết điểm từng năm", sau toàn bộ các trang đã có nội dung; bắt đầu ở trang trống phía sau. Trang có dấu đỏ ở giữa không thuộc Đoàn trường CNTT&TT Việt - Hàn thì lật sang trang bên cạnh.'],
       ['Gợi ý nhận xét', 'Tích cực tham gia các hoạt động của lớp, trường · Hoàn thành tốt trách nhiệm của đoàn viên · Đóng đoàn phí đầy đủ.'],
       ['Lưu ý', 'Bút mực xanh, rõ ràng, không tẩy xoá hay ghi chèn; kiểm tra lại toàn bộ trước khi nộp lại cho Đoàn trường ký, đóng dấu.']
     ]
   },
   chuyenSH: {
-    ten: 'Rút sổ / Chuyển sinh hoạt', tab: 'NV - Chuyển sinh hoạt Đoàn', mang: ['sổ đoàn'], donVi: 'sổ',
+    ten: 'Rút sổ cá nhân', tab: 'NV - Chuyển sinh hoạt Đoàn', mang: ['sổ đoàn'], donVi: 'sổ',
     truong: [
       ['hoTen', 'Họ tên đoàn viên', 'text', { bb: 1, bang: 1 }], ['mssv', 'MSSV', 'text', { bang: 1 }], ['chiDoan', 'Chi đoàn', 'text', { bang: 1 }],
       ['lyDo', 'Lý do', 'select', { ds: ['Tốt nghiệp', 'Chuyển trường', 'Chuyển sinh hoạt nơi cư trú', 'Khác'], bang: 1 }], ['ngayYC', 'Ngày tiếp nhận', 'date', { bang: 1 }],
@@ -63,10 +66,46 @@ const SO_NV = {
     can: { 'Đã phê – chờ ký, đóng dấu': ['daPhe', 'doanPhi'], 'Đã trả sổ': ['daPhe', 'doanPhi', 'kyDau', 'ngayTra'] },
     lienKet: ['qlSoDoan'],
     buoc: [
+      ['Khi nào', 'Rút sổ có 2 trường hợp: (1) rút cá nhân — ghi ở sổ này, từng đoàn viên; (2) rút cuối khoá — cả khoá trước khi tốt nghiệp, ghi ở sổ "Rút sổ cuối khoá".'],
       ['Vị trí phê (Đoàn cơ sở)', 'Trang "GIỚI THIỆU SINH HOẠT ĐOÀN" còn trống gần nhất; ghi ở phần cuối trang bên trái.'],
       ['Nội dung', '"Kính gửi BCH Đoàn": ghi "Cơ sở mới" · "Đề nghị tiếp nhận… cho đồng chí": họ tên đầy đủ (bìa trước sổ) · Thời gian đóng đoàn phí theo thông tin Đoàn trường / Đoàn cơ sở (vd: đến hết tháng 5 năm 2020).'],
       ['Ký, đóng dấu', 'BCH Đoàn trường ký xác nhận; dấu đặt ở ghi chú "dấu của Đoàn cơ sở chuyển đi".'],
       ['Lưu ý', 'Bút mực xanh, không tẩy xoá; kiểm tra lại trước khi nộp cho Đoàn trường.']
+    ]
+  },
+  rutKhoa: {
+    ten: 'Rút sổ cuối khoá', tab: 'NV - Rút sổ cuối khoá', mang: ['sổ đoàn'], donVi: 'chi đoàn',
+    truong: [
+      ['khoa', 'Khoá', 'text', { bb: 1, goiY: 'K22', bang: 1 }], ['chiDoan', 'Chi đoàn', 'text', { bb: 1, bang: 1 }], ['soSo', 'Số sổ', 'num', { bang: 1 }],
+      ['ngayTn', 'Ngày tốt nghiệp dự kiến', 'date', { bang: 1 }], ['han', 'Hạn hoàn thành (trước tốt nghiệp)', 'date', { bang: 1 }], ['nguoiLam', 'Người làm', 'tv', { bang: 1 }],
+      ['doiChieu', 'Đã lấy sổ khỏi kệ, đối chiếu danh sách', 'check', { bang: 1 }], ['vietCsh', 'Đã viết chuyển sinh hoạt', 'check', { bang: 1 }],
+      ['kyDau', 'Đoàn trường đã ký, đóng dấu', 'check', { bang: 1 }], ['daTra', 'Đã trả sổ cho chi đoàn / đoàn viên', 'check', { bang: 1 }], ['ghiChu', 'Ghi chú', 'area']
+    ],
+    trangThai: ['Lên kế hoạch', 'Đang viết chuyển sinh hoạt', 'Chờ ký, đóng dấu', 'Đã trả sổ'],
+    can: { 'Đang viết chuyển sinh hoạt': ['doiChieu'], 'Chờ ký, đóng dấu': ['doiChieu', 'vietCsh'], 'Đã trả sổ': ['vietCsh', 'kyDau', 'daTra'] },
+    lienKet: ['qlSoDoan'],
+    buoc: [
+      ['Thời điểm', 'Năm cuối của khoá, trước khi khoá tốt nghiệp vài tháng. Mỗi chi đoàn của khoá một dòng.'],
+      ['Các bước', '1. Lấy sổ của chi đoàn trên kệ, đối chiếu danh sách. 2. Nghiệp vụ viết chuyển sinh hoạt trên trang "Giới thiệu sinh hoạt Đoàn" (cách ghi như rút sổ cá nhân). 3. Trình Đoàn trường ký, đóng dấu. 4. Trả sổ cho chi đoàn / đoàn viên.'],
+      ['Lưu ý', 'Bút mực xanh, không tẩy xoá; thời gian đóng đoàn phí theo thông tin Đoàn trường cung cấp.']
+    ]
+  },
+  dotSv5t: {
+    ten: 'Đợt xét SV5T · TNTT', tab: 'NV - Đợt xét SV5T TNTT', mang: ['sinh viên 5 tốt', 'sv5t', 'thanh niên tiên tiến'], donVi: 'đợt',
+    truong: [
+      ['namHoc', 'Năm học', 'text', { bb: 1, goiY: '2026 - 2027', bang: 1 }], ['loai', 'Danh hiệu', 'select', { ds: ['Sinh viên 5 tốt', 'Thanh niên tiên tiến làm theo lời Bác', 'Cả hai'], bb: 1, bang: 1 }],
+      ['hanXet', 'Hạn xét cấp trường', 'date', { bb: 1, bang: 1 }], ['hanNop', 'Hạn nộp hồ sơ', 'date', { bang: 1 }], ['nguoiPT', 'Người phụ trách', 'tv', { bang: 1 }],
+      ['form', 'Link form đăng ký', 'link', { bang: 1 }], ['thongBao', 'Đã thông báo nhóm Đầu mối liên lạc', 'check', { bang: 1 }],
+      ['soHoSo', 'Số hồ sơ nhận', 'num', { bang: 1 }], ['kiemTra', 'Đã kiểm tra bản mềm + minh chứng', 'check', { bang: 1 }],
+      ['nopCapTren', 'Đã nộp hồ sơ đạt cho cấp trên duyệt', 'check', { bang: 1 }], ['soDat', 'Số hồ sơ đạt', 'num', { bang: 1 }],
+      ['quyetDinh', 'Link quyết định', 'link', { bang: 1 }], ['gcn', 'Đã làm giấy chứng nhận', 'check', { bang: 1 }], ['ghiChu', 'Ghi chú', 'area']
+    ],
+    trangThai: ['Tạo form đăng ký', 'Chờ nộp hồ sơ', 'Kiểm tra hồ sơ', 'Đã nộp cấp trên', 'Đã có quyết định', 'Đã làm GCN'],
+    can: { 'Chờ nộp hồ sơ': ['form', 'thongBao'], 'Đã nộp cấp trên': ['kiemTra', 'nopCapTren'], 'Đã có quyết định': ['quyetDinh'], 'Đã làm GCN': ['quyetDinh', 'gcn'] },
+    lienKet: ['sheetSv5t', 'formSv5t', 'folderSv5t'],
+    buoc: [
+      ['Mốc', 'Phải xong trước thời gian xét cấp trường (ô "Hạn xét cấp trường").'],
+      ['Các bước', '1. Tạo form đăng ký. 2. Thông báo nhóm Đầu mối liên lạc, chờ nộp hồ sơ. 3. Có hồ sơ thì kiểm tra bản mềm trước + minh chứng (từng hồ sơ ghi ở sổ "Hồ sơ SV5T · TNTT"). 4. Hồ sơ đạt nộp cấp trên duyệt lại. 5. Xét xong làm quyết định. 6. Làm giấy chứng nhận (có thể tạo việc ở tab Văn bản · Thư mời · GCN).']
     ]
   },
   sv5t: {
@@ -81,14 +120,31 @@ const SO_NV = {
       ['tieuChiTntt', 'TNTT: đoàn viên xuất sắc / ưu tú, hoạt động Đoàn được khen, học lực khá 2 HK liên tiếp', 'check'],
       ['hanBoSung', 'Hạn bổ sung minh chứng', 'date', { bang: 1 }], ['ghiChu', 'Ghi chú (minh chứng còn thiếu…)', 'area']
     ],
-    trangThai: ['Đã nhận', 'Đang xét', 'Thiếu minh chứng – chờ bổ sung', 'Đạt', 'Không đạt'],
-    chot: ['Đạt', 'Không đạt'],
+    trangThai: ['Đã nhận', 'Đang xét', 'Thiếu minh chứng – chờ bổ sung', 'Đạt', 'Đã nộp cấp trên', 'Cấp trên công nhận', 'Không đạt'],
+    chot: ['Cấp trên công nhận', 'Không đạt'], // "Đạt" (cấp trường) cũng chỉ phụ trách chính / quản lý: kiemRiengNv_
     can: { 'Đang xét': ['banMem', 'banCung'], 'Thiếu minh chứng – chờ bổ sung': ['hanBoSung', 'ghiChu'] },
     lienKet: ['sheetSv5t', 'formSv5t', 'folderSv5t'],
     buoc: [
+      ['Thứ tự', 'Kiểm tra bản mềm trước + minh chứng → Đạt (cấp trường) → nộp cấp trên duyệt lại → cấp trên công nhận → quyết định, giấy chứng nhận (theo đợt).'],
       ['Nhận hồ sơ (mọi thành viên)', 'Bản mềm nộp qua form trên bài đăng; bản cứng nộp tại Văn phòng Đoàn: kiểm tra đúng người nộp, đủ giấy tờ (SV5T: báo cáo thành tích đúng mẫu, minh chứng theo thứ tự mục, ảnh thẻ · TNTT: báo cáo thành tích, trích ngang, ảnh thẻ), thiếu thì đề nghị bổ sung. Cất bản cứng ô tủ 142 và báo người phụ trách.'],
       ['Xét hồ sơ (phụ trách chính, hỗ trợ)', '1. Gom bản mềm vào sheet tổng hợp. 2. Lập nhóm Zalo, thêm tất cả người nộp (SĐT từ form). 3. Kiểm tra đủ bản cứng + bản mềm, báo bổ sung qua nhóm. 4. Xét theo tiêu chí trong folder [SV5T] của năm học; đặt tên file [Cấp xét] + [Họ tên]. 5. Thông báo kết quả lần 1, cho thời gian phản hồi minh chứng thiếu; không phản hồi = không đạt. 6. Lưu hồ sơ bản mềm. 7. Soạn quyết định công nhận cấp trường trình cán bộ ký.'],
       ['5 tiêu chí SV5T', 'Đạo đức: ĐRL ≥ 80 · Học tập: GPA ≥ 3.0/4 · Thể lực: thi đấu từ cấp Đoàn khoa hoặc GCN phong trào thể thao · Tình nguyện: 1 chương trình (hè, cộng đồng, quốc tế) hoặc ≥ 2 GCN tình nguyện tại chỗ · Hội nhập: ngoại ngữ B / tương đương, hoặc GCN giao lưu quốc tế cấp trường, hoặc giải cuộc thi có dùng ngoại ngữ.']
+    ]
+  },
+  vanBan: {
+    ten: 'Văn bản hành chính', tab: 'NV - Văn bản', mang: ['văn bản', 'tờ trình', 'quyết định', 'thông báo', 'kế hoạch'], donVi: 'văn bản',
+    truong: [
+      ['loai', 'Loại', 'select', { ds: ['Kế hoạch', 'Thông tri triệu tập', 'Tờ trình', 'Thông báo', 'Quyết định', 'Giấy mời', 'Khác'], bb: 1, bang: 1 }],
+      ['trichYeu', 'Trích yếu / nội dung', 'text', { bb: 1, bang: 1 }], ['chuongTrinh', 'Chương trình / việc liên quan', 'text', { bang: 1 }],
+      ['nguoiSoan', 'Người soạn', 'tv', { bang: 1 }], ['han', 'Hạn', 'date', { bang: 1 }], ['file', 'Link file', 'link', { bang: 1 }],
+      ['daKy', 'Đã trình ký, đóng dấu', 'check', { bang: 1 }], ['soHieu', 'Số hiệu (sổ công văn đi)', 'text', { goiY: '147-KH/ĐTN', bang: 1 }], ['ghiChu', 'Ghi chú', 'area']
+    ],
+    trangThai: ['Đang soạn', 'Chờ duyệt nội dung', 'Đã ký – có số', 'Đã phát hành'],
+    can: { 'Chờ duyệt nội dung': ['file'], 'Đã ký – có số': ['file', 'daKy', 'soHieu'], 'Đã phát hành': ['daKy', 'soHieu'] },
+    lienKet: ['cvDi'],
+    buoc: [
+      ['Văn bản cho hoạt động Đoàn trường', 'Kế hoạch chương trình · thông tri triệu tập · giấy mời · tờ trình · thông báo (dạng hành chính) · quyết định (công nhận, chuẩn y, kết nạp…).'],
+      ['Số hiệu', 'Lấy số ở sổ công văn đi (CSDL quản lý) rồi ghi vào ô "Số hiệu". Kế hoạch có số -KH/ hiện ở tab Chương trình để tạo chương trình.']
     ]
   },
   thietKe: {
@@ -113,18 +169,117 @@ const SO_NV = {
   kyNhan: {
     ten: 'Ký nhận', tab: 'NV - Ký nhận', mang: ['danh sách nhận', 'soạn thảo', 'ký nhận'], donVi: 'danh sách',
     truong: [
-      ['tenDs', 'Danh sách ký nhận', 'text', { bb: 1, bang: 1 }], ['phuTrach', 'Người chịu trách nhiệm chính', 'tv', { bb: 1, bang: 1 }],
+      ['tenDs', 'Danh sách ký nhận (chương trình)', 'text', { bb: 1, bang: 1 }],
+      ['nguoiLap', 'Ai lập danh sách', 'select', { ds: ['Nghiệp vụ (phụ trách / thành viên)', 'Cấp trên'], bb: 1, bang: 1 }],
+      ['daDuyet', 'Cấp trên đã duyệt danh sách', 'check', { bang: 1 }], ['phuTrach', 'Người chịu trách nhiệm chính', 'tv', { bb: 1, bang: 1 }],
       ['dsLink', 'Link danh sách', 'link'], ['tongNguoi', 'Số người trong danh sách', 'num', { bb: 1, bang: 1 }], ['daKy', 'Đã ký', 'num', { bang: 1 }],
       ['coStk', 'Danh sách có ghi số tài khoản (chuyển khoản)', 'check', { bang: 1 }], ['daChuyen', 'Đã chuyển tiền xong', 'check', { bang: 1 }],
-      ['anh', 'Link folder ảnh minh chứng (chữ ký + thẻ SV)', 'link', { bang: 1 }], ['han', 'Hạn ký nhận', 'date', { bang: 1 }], ['ghiChu', 'Ghi chú', 'area']
+      ['anh', 'Link folder ảnh minh chứng (chữ ký + thẻ SV / CCCD)', 'link', { bang: 1 }], ['han', 'Hạn ký nhận', 'date', { bang: 1 }],
+      ['nopLai', 'Đã nộp lại cấp trên', 'check', { bang: 1 }], ['ghiChu', 'Ghi chú', 'area']
     ],
-    trangThai: ['Đang ký nhận', 'Đủ chữ ký', 'Hoàn tất (đã chuyển tiền, lưu trữ)'],
-    can: { 'Đủ chữ ký': ['anh'], 'Hoàn tất (đã chuyển tiền, lưu trữ)': ['anh'] },
+    trangThai: ['Đang lập danh sách', 'Chờ cấp trên duyệt', 'Đang ký nhận', 'Đủ chữ ký', 'Đã nộp cấp trên'],
+    can: { 'Chờ cấp trên duyệt': ['dsLink'], 'Đủ chữ ký': ['anh'], 'Đã nộp cấp trên': ['anh', 'nopLai'] },
     lienKet: [],
     buoc: [
+      ['Lập danh sách', 'Hoạt động sau chương trình (nếu có). Phụ trách / thành viên Nghiệp vụ hoặc cấp trên lập danh sách. Nghiệp vụ lập thì gửi cấp trên duyệt trước khi cho ký; cấp trên lập thì chọn "Cấp trên" và chuyển thẳng sang Đang ký nhận.'],
       ['Người cho ký nhận', '1. Hỏi họ tên, tìm đúng dòng trong danh sách. 2. Cho ký bằng bút xanh, ghi rõ họ tên. 3. Mượn thẻ sinh viên / CCCD đặt dưới chữ ký, chụp rõ. 4. Gửi ảnh cho người chịu trách nhiệm chính. 5. Danh sách có cột STK thì hướng dẫn ghi rõ STK (nhận tiền mặt thì bỏ qua). 6. Kiểm tra lại chữ ký, họ tên, ảnh trước khi xong.'],
-      ['Người chịu trách nhiệm chính', 'Kiểm tra thông tin ký nhận · chuyển tiền cho người có STK · lưu ảnh minh chứng để đối chiếu.'],
+      ['Người chịu trách nhiệm chính', 'Kiểm tra thông tin ký nhận · đính kèm ảnh thẻ SV / CCCD vào danh sách · chuyển tiền cho người có STK (nếu có) · cuối cùng nộp lại cấp trên.'],
       ['Lưu ý', 'Dashboard không lưu STK hay ảnh thẻ: STK ghi trên danh sách giấy, ảnh lưu trong folder minh chứng.']
+    ]
+  },
+  heThongDv: {
+    ten: 'Hệ thống QL đoàn viên', tab: 'NV - Hệ thống đoàn viên', mang: ['hệ thống', 'đoàn viên', 'đoàn phí'], donVi: 'việc',
+    truong: [
+      ['loai', 'Việc', 'select', { ds: ['Tiếp nhận đoàn viên chuyển sinh hoạt (khoá mới)', 'Tạo chi đoàn mới / đổi lớp sinh hoạt', 'Đưa đoàn viên vào đúng chi đoàn',
+        'Lọc chi đoàn + danh sách đoàn phí (DSSV mới)', 'Báo cáo số liệu đoàn viên', 'Đánh giá cuối năm (Đoàn ĐHĐN)', 'Khác'], bb: 1, bang: 1 }],
+      ['namHoc', 'Năm học', 'text', { bb: 1, goiY: '2026 - 2027', bang: 1 }], ['phamVi', 'Khoá / chi đoàn liên quan', 'text', { bang: 1 }],
+      ['soLuong', 'Số lượng (đoàn viên / chi đoàn)', 'num', { bang: 1 }], ['han', 'Hạn', 'date', { bang: 1 }], ['nguoiLam', 'Người làm', 'tv', { bang: 1 }],
+      ['doiChieu', 'Đã đối chiếu dữ liệu CSDL', 'check', { bang: 1 }], ['ketQua', 'Link kết quả / danh sách', 'link', { bang: 1 }], ['ghiChu', 'Ghi chú', 'area']
+    ],
+    trangThai: ['Chưa làm', 'Đang làm', 'Đã kiểm tra', 'Hoàn thành'],
+    can: { 'Đang làm': ['nguoiLam'] },
+    lienKet: ['heThongDv', 'dssvMoi', 'qlSoDoan'],
+    buoc: [
+      ['Hệ thống riêng', 'Hệ thống quản lý đoàn viên là hệ thống riêng, không nối vào dashboard: dashboard chỉ theo dõi việc đã làm.'],
+      ['Đầu năm (khoá mới)', 'Nhận DSSV mới (CSDL quản lý) → lọc chi đoàn + lập danh sách đoàn phí · tiếp nhận đoàn viên chuyển sinh hoạt · tạo chi đoàn mới (hoặc khi đổi lớp sinh hoạt) · đưa đoàn viên vào đúng chi đoàn.'],
+      ['Cuối năm', 'Đánh giá theo yêu cầu Đoàn ĐHĐN · báo cáo số liệu đoàn viên (kết hợp dữ liệu đoàn viên của CSDL).']
+    ]
+  },
+  phatDong: {
+    ten: 'Phát động cấp trên', tab: 'NV - Phát động cấp trên', mang: ['hệ thống', 'đoàn viên', 'phát động'], donVi: 'đợt',
+    truong: [
+      ['tenPd', 'Cuộc thi / phát động', 'text', { bb: 1, bang: 1 }], ['capTren', 'Cấp phát động', 'select', { ds: ['TW Đoàn', 'Thành Đoàn', 'Đoàn ĐHĐN', 'Khác'], bang: 1 }],
+      ['kenh', 'Thực hiện trên', 'text', { goiY: 'App Thanh Niên Việt Nam', bang: 1 }], ['han', 'Hạn', 'date', { bb: 1, bang: 1 }], ['nguoiLam', 'Người phụ trách', 'tv', { bang: 1 }],
+      ['chiTieu', 'Số cần tham gia', 'num', { bang: 1 }], ['daThamGia', 'Đã tham gia', 'num', { bang: 1 }],
+      ['donDoc', 'Đã thông báo, đôn đốc các chi đoàn', 'check', { bang: 1 }], ['kiemTra', 'Đã kiểm tra đủ, đúng hạn', 'check', { bang: 1 }],
+      ['thongKe', 'Link thống kê', 'link', { bang: 1 }], ['ghiChu', 'Ghi chú', 'area']
+    ],
+    trangThai: ['Đã nhận phát động', 'Đang đôn đốc', 'Đang kiểm tra', 'Đã thống kê'],
+    can: { 'Đang đôn đốc': ['donDoc'], 'Đang kiểm tra': ['donDoc'], 'Đã thống kê': ['kiemTra', 'thongKe'] },
+    lienKet: ['heThongDv'],
+    buoc: [['Nhiệm vụ Nghiệp vụ', 'Khi TW Đoàn / cấp trên phát động (thường cuộc thi trên app Thanh Niên Việt Nam): đôn đốc thực hiện đủ, đúng hạn → kiểm tra → thống kê.']]
+  },
+  camTinh: {
+    ten: 'Cảm tình Đoàn · Đảng', tab: 'NV - Cảm tình Đoàn Đảng', mang: ['cảm tình'], donVi: 'đợt',
+    truong: [
+      ['loai', 'Lớp', 'select', { ds: ['Cảm tình Đoàn', 'Cảm tình Đảng'], bb: 1, bang: 1 }], ['dot', 'Đợt', 'text', { bb: 1, goiY: 'Đợt 1 - 2026-2027', bang: 1 }],
+      ['nguoiPT', 'Người phụ trách', 'tv', { bang: 1 }], ['thongBao', 'Đã thông báo', 'check', { bang: 1 }], ['formDk', 'Link đăng ký', 'link', { bang: 1 }],
+      ['soDk', 'Số đăng ký', 'num', { bang: 1 }], ['danhSach', 'Link danh sách', 'link', { bang: 1 }], ['ngayHoc', 'Ngày học (theo kế hoạch)', 'date', { bang: 1 }],
+      ['slide', 'Đã làm slide (Cảm tình Đoàn)', 'check', { bang: 1 }], ['soMoi', 'Đã chuẩn bị sổ Đoàn mới (Cảm tình Đoàn)', 'check', { bang: 1 }],
+      ['qdKetNap', 'Đã làm tờ quyết định kết nạp (Cảm tình Đoàn)', 'check', { bang: 1 }], ['ghiSo', 'Đã ghi quyết định vào sổ + đóng dấu (Cảm tình Đoàn)', 'check', { bang: 1 }],
+      ['ghiChu', 'Ghi chú', 'area']
+    ],
+    trangThai: ['Chuẩn bị thông báo', 'Đang nhận đăng ký', 'Đã lập danh sách', 'Hoàn thành'],
+    can: { 'Đang nhận đăng ký': ['thongBao', 'formDk'], 'Đã lập danh sách': ['danhSach'], 'Hoàn thành': ['danhSach'] },
+    lienKet: ['mauCamTinh'],
+    buoc: [
+      ['Cảm tình Đảng', 'Thông báo → tạo link đăng ký → lập danh sách.'],
+      ['Cảm tình Đoàn', 'Thông báo → tạo link đăng ký → lập danh sách → làm slide + chuẩn bị sổ Đoàn mới cho buổi học (lịch theo kế hoạch) → làm tờ quyết định kết nạp → ghi quyết định trong sổ + đóng dấu.']
+    ]
+  },
+  daiHoi: {
+    ten: 'Đại hội', tab: 'NV - Đại hội', mang: ['đại hội', 'liên chi', 'clb'], donVi: 'đơn vị',
+    truong: [
+      ['loaiDv', 'Loại đơn vị', 'select', { ds: ['Chi đoàn', 'Liên chi Đoàn', 'CLB / Đội / Nhóm'], bb: 1, bang: 1 }], ['tenDv', 'Tên đơn vị', 'text', { bb: 1, bang: 1 }],
+      ['namHoc', 'Năm học', 'text', { bb: 1, goiY: '2026 - 2027', bang: 1 }], ['thongBao', 'Đã gửi thông báo', 'check', { bang: 1 }], ['ngayDh', 'Ngày đại hội', 'date', { bang: 1 }],
+      ['hoSo', 'Đã nhận hồ sơ / biên bản đại hội', 'check', { bang: 1 }], ['qdChuanY', 'Đã làm quyết định chuẩn y', 'check', { bang: 1 }], ['soQd', 'Số quyết định', 'text', { bang: 1 }],
+      ['nguoiPT', 'Người phụ trách', 'tv', { bang: 1 }], ['ghiChu', 'Ghi chú', 'area']
+    ],
+    trangThai: ['Đã thông báo', 'Đã đại hội', 'Đã có quyết định chuẩn y'],
+    can: { 'Đã thông báo': ['thongBao'], 'Đã đại hội': ['thongBao', 'ngayDh'], 'Đã có quyết định chuẩn y': ['hoSo', 'qdChuanY'] },
+    lienKet: ['sheetLcdClb'],
+    buoc: [['Hằng năm', 'Đại hội chi Đoàn, Liên chi Đoàn, CLB Đội Nhóm: Nghiệp vụ gửi thông báo → đơn vị tổ chức đại hội → sau đại hội làm quyết định chuẩn y.']]
+  },
+  canBo: {
+    ten: 'Thông tin cán bộ', tab: 'NV - Thông tin cán bộ', mang: ['liên chi', 'clb', 'cán bộ', 'ban chấp hành'], donVi: 'đợt',
+    truong: [
+      ['doiTuong', 'Đối tượng', 'select', { ds: ['Ban Chấp hành', 'Ban Cán sự', 'Ban Đoàn vụ', 'Cán bộ Đoàn - Hội', 'Liên chi Đoàn / CLB Đội Nhóm'], bb: 1, bang: 1 }],
+      ['dot', 'Năm học / đợt', 'text', { bb: 1, goiY: '2026 - 2027', bang: 1 }], ['form', 'Link form', 'link', { bang: 1 }], ['han', 'Hạn điền', 'date', { bang: 1 }],
+      ['soCan', 'Số người cần điền', 'num', { bang: 1 }], ['daDien', 'Đã điền', 'num', { bang: 1 }], ['chuyenCsdl', 'Đã chuyển CSDL quản lý', 'check', { bang: 1 }],
+      ['nguoiPT', 'Người phụ trách', 'tv', { bang: 1 }], ['ghiChu', 'Ghi chú', 'area']
+    ],
+    trangThai: ['Tạo form', 'Đang thu thập', 'Đã chuyển CSDL'],
+    can: { 'Đang thu thập': ['form'], 'Đã chuyển CSDL': ['chuyenCsdl'] },
+    lienKet: ['sheetLcdClb'],
+    buoc: [['Phân công', 'Nghiệp vụ tạo form để điền thông tin (BCH, Ban Cán sự, Ban Đoàn vụ, cán bộ Đoàn - Hội, LCĐ / CLB); CSDL quản lý thông tin sau khi thu.']]
+  },
+  baoCao: {
+    ten: 'Báo cáo · PL3 · Khen thưởng', tab: 'NV - Báo cáo định kỳ', mang: ['pl3', 'khen thưởng', 'báo cáo', 'điểm danh'], donVi: 'việc',
+    truong: [
+      ['loai', 'Loại', 'select', { ds: ['PL3 (hoạt động Đoàn trường, LCĐ, CLB Đội Nhóm)', 'Khen thưởng (cán bộ Đoàn - Hội, BĐV, LCĐ, CLB)', 'Báo cáo tháng gửi Đoàn ĐHĐN',
+        'Báo cáo số liệu đoàn viên', 'Tổng hợp điểm danh (hoạt động Đoàn trường)', 'Lưu bảng điểm (tổ thư ký)', 'Chỉ đạo riêng của cấp trên', 'Khác'], bb: 1, bang: 1 }],
+      ['ky', 'Kỳ / tháng', 'text', { bb: 1, goiY: '12/2026', bang: 1 }], ['noiDung', 'Nội dung', 'text', { bang: 1 }], ['han', 'Hạn', 'date', { bang: 1 }],
+      ['nguoiLam', 'Người làm', 'tv', { bang: 1 }], ['link', 'Link file / sheet', 'link', { bang: 1 }], ['daNop', 'Đã cập nhật / nộp', 'check', { bang: 1 }], ['ghiChu', 'Ghi chú', 'area']
+    ],
+    trangThai: ['Chưa làm', 'Đang làm', 'Đã cập nhật / nộp'],
+    can: { 'Đang làm': ['nguoiLam'], 'Đã cập nhật / nộp': ['daNop'] },
+    lienKet: ['sheetPl3', 'sheetKhenThuong', 'folderBaoCao'],
+    buoc: [
+      ['PL3 (hằng tháng)', 'Cập nhật liên tục hoạt động Đoàn trường + hoạt động của Liên chi Đoàn và CLB, Đội, Nhóm vào sheet PL3.'],
+      ['Khen thưởng', 'Cập nhật liên tục khen thưởng của cán bộ Đoàn - Hội, thành viên Ban Đoàn vụ, Liên chi Đoàn, CLB Đội Nhóm vào sheet Khen thưởng.'],
+      ['Báo cáo tháng Đoàn ĐHĐN', 'Quy trình đang cập nhật.'],
+      ['Điểm danh / bảng điểm', 'Tổng hợp điểm danh phục vụ hoạt động Đoàn trường; bảng điểm (nếu có) do tổ thư ký chương trình làm, Nghiệp vụ theo dõi + lưu trữ.'],
+      ['Chỉ đạo riêng', 'Việc cấp trên đưa về: quản lý giao ở mục Giao việc (vào Nhiệm vụ nhóm) hoặc ghi một dòng ở đây để theo dõi.']
     ]
   },
   /* ---------- nhóm Nội vụ (quy trình Nội vụ: nhân sự, văn phòng phẩm, hoạt động, lịch trực - lịch học) ---------- */
@@ -366,7 +521,7 @@ function luuNghiepVu_(nd, req) {
       const thieu = ((so.can || {})[tt] || []).filter(function (k) { return sau[k] === '' || sau[k] === false || sau[k] === null; })
         .map(function (k) { return so.truong.filter(function (t) { return t[0] === k; })[0][1]; });
       if (thieu.length) throw new Error('Để chuyển sang "' + tt + '" cần: ' + thieu.join('; ') + '.');
-      kiemRiengNv_(req.so, tt, sau);
+      kiemRiengNv_(req.so, tt, sau, nd, NH, so);
     }
     if (x) {
       Object.keys(moi).forEach(function (k) { const t = so.truong.filter(function (y) { return y[0] === k; })[0], c = ci(t[1]); if (c > -1) s.getRange(x.dong, c + 1).setValue(moi[k]); });
@@ -383,14 +538,17 @@ function luuNghiepVu_(nd, req) {
   });
 }
 /** Điều kiện riêng không diễn tả được bằng danh sách trường. */
-function kiemRiengNv_(k, tt, f) {
-  if (k === 'sv5t' && tt === 'Đạt') {
+function kiemRiengNv_(k, tt, f, nd, NH, so) {
+  if (k === 'sv5t' && tt === 'Đạt' && nd && !laPhuTrach_(nd, mangNhom_(NH, so.mang)))
+    throw loiQuyen_('Chỉ phụ trách chính của mảng hoặc quản lý mới chốt "Đạt".');
+  if (k === 'sv5t' && ['Đạt', 'Đã nộp cấp trên', 'Cấp trên công nhận'].indexOf(tt) > -1) {
     if (!f.banMem || !f.banCung || !f.dayDu) throw new Error('Để "Đạt" cần đủ bản mềm, bản cứng và giấy tờ.');
     if (f.loai === 'Sinh viên 5 tốt' && !(f.daoDuc && f.hocTap && f.theLuc && f.tinhNguyen && f.hoiNhap)) throw new Error('Sinh viên 5 tốt cần đạt đủ 5 tiêu chí: đạo đức, học tập, thể lực, tình nguyện, hội nhập.');
     if (f.loai !== 'Sinh viên 5 tốt' && !f.tieuChiTntt) throw new Error('Thanh niên tiên tiến làm theo lời Bác cần đánh dấu đạt tiêu chí TNTT.');
   }
-  if (k === 'kyNhan' && tt !== 'Đang ký nhận') {
+  if (k === 'kyNhan' && tt === 'Đang ký nhận' && f.nguoiLap !== 'Cấp trên' && !f.daDuyet) throw new Error('Danh sách do Nghiệp vụ lập: cần cấp trên duyệt trước khi cho ký nhận.');
+  if (k === 'kyNhan' && (tt === 'Đủ chữ ký' || tt === 'Đã nộp cấp trên' || tt.indexOf('Hoàn tất') === 0)) {
     if (!(f.tongNguoi > 0) || !(f.daKy >= f.tongNguoi)) throw new Error('Chưa đủ chữ ký (' + (f.daKy || 0) + '/' + (f.tongNguoi || 0) + ').');
-    if (tt.indexOf('Hoàn tất') === 0 && f.coStk && !f.daChuyen) throw new Error('Danh sách có chuyển khoản: đánh dấu "Đã chuyển tiền xong" trước.');
+    if (tt !== 'Đủ chữ ký' && f.coStk && !f.daChuyen) throw new Error('Danh sách có chuyển khoản: đánh dấu "Đã chuyển tiền xong" trước.');
   }
 }

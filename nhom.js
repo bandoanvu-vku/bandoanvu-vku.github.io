@@ -18,10 +18,14 @@
     'nghiep-vu': [
       // 4 tab theo quy trình Đoàn trường (10/2025); sổ theo dõi cấu hình ở máy chủ (14-nghiep-vu.gs, SO_NV)
       ['chuong-trinh', 'Chương trình', [], 'chuongTrinh', ['Nhận việc chung / việc của nhóm trong chương trình Đoàn trường tổ chức']],
-      ['so-doan', 'Sổ Đoàn', ['sổ đoàn'], 'nvSoDoan', ['Thu sổ Đoàn (năm 2)', 'Phê sổ Đoàn (tháng 5)', 'Rút sổ / chuyển sinh hoạt']],
-      ['sv5t', 'SV5T · TNTT', ['sinh viên 5 tốt', 'sv5t'], 'nvSv5t', ['Nhận hồ sơ bản mềm, bản cứng', 'Xét hồ sơ theo tiêu chí', 'Thông báo kết quả, quyết định']],
-      ['thiet-ke', 'Thư mời · Giấy khen · GCN', ['thiết kế', 'thư mời', 'giấy chứng nhận'], 'nvThietKe', ['Làm trên Canva (tạo hàng loạt)', 'Gửi người phụ trách xem']],
-      ['ky-nhan', 'Ký nhận', ['danh sách nhận', 'soạn thảo'], 'nvKyNhan', ['Cho ký nhận, chụp minh chứng', 'Chuyển tiền / lưu trữ']]
+      ['so-doan', 'Sổ Đoàn', ['sổ đoàn'], 'nvSoDoan', ['Thu sổ: đầu năm học đầu tiên của khoá mới', 'Phê sổ: hằng năm, cuối năm học', 'Rút sổ: cá nhân / cuối khoá (viết chuyển sinh hoạt, đóng dấu)']],
+      ['doan-vien', 'Đoàn viên · Chi đoàn', ['hệ thống', 'đoàn viên', 'đoàn phí'], 'nvDoanVien', ['Hệ thống QL đoàn viên (riêng): tiếp nhận, tạo chi đoàn, xếp chi đoàn, đánh giá cuối năm', 'DSSV mới → lọc chi đoàn + danh sách đoàn phí', 'Phát động cấp trên: đôn đốc, kiểm tra, thống kê']],
+      ['sv5t', 'SV5T · TNTT', ['sinh viên 5 tốt', 'sv5t', 'thanh niên tiên tiến'], 'nvSv5t', ['Tạo form → thông báo Đầu mối → nhận hồ sơ', 'Kiểm tra bản mềm + minh chứng → nộp cấp trên', 'Quyết định + giấy chứng nhận (trước hạn xét cấp trường)']],
+      ['cam-tinh', 'Cảm tình Đoàn · Đảng', ['cảm tình'], 'nvCamTinh', ['Thông báo, link đăng ký, danh sách', 'Cảm tình Đoàn: slide, sổ Đoàn mới, quyết định kết nạp, ghi sổ + đóng dấu']],
+      ['lcd-clb', 'LCĐ · CLB · Đại hội', ['liên chi', 'clb', 'đại hội', 'cán bộ'], 'nvLcdClb', ['Đại hội hằng năm: thông báo → quyết định chuẩn y', 'Form thông tin BCH, Ban Cán sự, BĐV, cán bộ Đoàn - Hội']],
+      ['thiet-ke', 'Văn bản · Thư mời · GCN', ['thiết kế', 'thư mời', 'giấy chứng nhận', 'văn bản', 'tờ trình'], 'nvThietKe', ['Kế hoạch, thông tri, tờ trình, thông báo, quyết định', 'Thư mời, giấy khen, GCN trên Canva']],
+      ['ky-nhan', 'Ký nhận', ['danh sách nhận', 'soạn thảo', 'ký nhận'], 'nvKyNhan', ['Lập danh sách → cấp trên duyệt', 'Ký nhận + ảnh thẻ SV / CCCD → nộp lại cấp trên']],
+      ['bao-cao', 'Báo cáo · PL3 · Khen thưởng', ['pl3', 'khen thưởng', 'báo cáo', 'điểm danh'], 'nvBaoCao', ['PL3 hằng tháng', 'Khen thưởng, báo cáo tháng Đoàn ĐHĐN', 'Tổng hợp điểm danh, chỉ đạo cấp trên']]
     ],
     'noi-vu': [
       // 4 tab theo quy trình nhóm Nội vụ; sổ theo dõi dùng chung engine SO_NV (14-nghiep-vu.gs)
@@ -40,7 +44,7 @@
   var TABS = [['nv', 'Nhiệm vụ nhóm'], ['toi', 'Việc của tôi']].concat(DS_MANG.map(function (m) { return [m[0], m[1]]; }))
     .concat([['mang', 'Mảng và thành viên']]);
   if (!window.BDVHD && !document.querySelector('script[src^="/hoat-dong.js"]')) {
-    var hd = document.createElement('script'); hd.src = '/hoat-dong.js?v=2612041817'; hd.onload = function () { if (typeof ve === 'function') ve(); }; document.head.appendChild(hd);
+    var hd = document.createElement('script'); hd.src = '/hoat-dong.js?v=2612041950'; hd.onload = function () { if (typeof ve === 'function') ve(); }; document.head.appendChild(hd);
   }
 
   var css = [
@@ -432,8 +436,8 @@
       tai(true);
     }
     setInterval(function () { if (!document.hidden && !busy && !dangGo() && D) tai(true); }, 180000);
-    var mn = document.createElement('script'); mn.src = '/menu.js?v=2612041817'; document.body.appendChild(mn);
+    var mn = document.createElement('script'); mn.src = '/menu.js?v=2612041950'; document.body.appendChild(mn);
   }
   if (window.BDV) batDau();
-  else { var dn = document.createElement('script'); dn.src = '/dangnhap.js?v=2612041817'; dn.onload = batDau; document.body.appendChild(dn); }
+  else { var dn = document.createElement('script'); dn.src = '/dangnhap.js?v=2612041950'; dn.onload = batDau; document.body.appendChild(dn); }
 })();

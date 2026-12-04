@@ -23,11 +23,13 @@ const CT = {
 /** Mẫu đầu việc theo nhóm: [giai đoạn, tên việc]. Chỉ là gợi ý ban đầu, mỗi chương trình sửa / thêm / huỷ tuỳ ý. */
 const MAU_CT = {
   '4t': [], // 4T: việc truyền thông lấy từ hoạt động Timeline đã gắn chương trình (21-4t-chuong-trinh.gs); vẫn thêm tay được việc ngoài Timeline
-  'nghiep-vu': [['Trước', 'Soạn kế hoạch'], ['Trước', 'Soạn tờ trình'], ['Trước', 'Thông báo đến các đơn vị'], ['Sau', 'Giấy chứng nhận (nếu có)'], ['Sau', 'Ký nhận (nếu có)']],
+  'nghiep-vu': [['Trước', 'Lập kế hoạch chương trình'], ['Trước', 'Thông tri triệu tập (số công văn đi)'], ['Trước', 'Giấy mời'], ['Trước', 'Tờ trình'],
+    ['Trước', 'Thông báo (văn bản hành chính)'], ['Trước', 'Tạo form điểm danh'], ['Sau', 'Tổng hợp điểm danh'], ['Sau', 'Theo dõi, lưu trữ bảng điểm (nếu có)'],
+    ['Sau', 'Giấy chứng nhận (nếu có)'], ['Sau', 'Ký nhận (nếu có)']],
   'csdl-csvc': [['Trước', 'Lấy số, lưu công văn'], ['Trước', 'Giấy đề nghị mượn phòng / vật dụng (nếu cần)'], ['Trước', 'Chuẩn bị khăn khay, lọ hoa'],
     ['Trước', 'Bảng tên đại biểu, khách mời'], ['Sau', 'Thu hồi, trả vật dụng đã mượn']],
   'noi-vu': [['Trước', 'Chuẩn bị hậu cần'], ['Trong', 'Hậu cần trong chương trình'], ['Sau', 'Dọn dẹp, tổng kết hậu cần']],
-  'chung': [['Trong', 'Hỗ trợ tổ chức (setup, đón đại biểu)']]
+  'chung': [['Trong', 'Hỗ trợ tổ chức (setup, đón đại biểu)'], ['Trong', 'Tổ thư ký: bảng điểm (nếu có)']]
 };
 
 function laKeHoach_(x) { return /-\s*KH\s*\//i.test(x.so) || /^\s*(KH|kế hoạch)\b/i.test(x.trichYeu); }

@@ -742,9 +742,13 @@
       return gui(o, 'luuNghiepVu', req, fm, fm.dataset.id ? 'Đã lưu' : 'Đã thêm').catch(function () {});
     }
   }
-  function nvSoDoan(el) { nvSo(el, ['thuSo', 'pheSo', 'chuyenSH'], 'nvSoDoan'); }
-  function nvSv5t(el) { nvSo(el, ['sv5t'], 'nvSv5t'); }
-  function nvThietKe(el) { nvSo(el, ['thietKe'], 'nvThietKe'); }
+  function nvSoDoan(el) { nvSo(el, ['thuSo', 'pheSo', 'rutKhoa', 'chuyenSH'], 'nvSoDoan'); }
+  function nvSv5t(el) { nvSo(el, ['dotSv5t', 'sv5t'], 'nvSv5t'); }
+  function nvThietKe(el) { nvSo(el, ['vanBan', 'thietKe'], 'nvThietKe'); }
+  function nvDoanVien(el) { nvSo(el, ['heThongDv', 'phatDong'], 'nvDoanVien'); }
+  function nvCamTinh(el) { nvSo(el, ['camTinh'], 'nvCamTinh'); }
+  function nvLcdClb(el) { nvSo(el, ['daiHoi', 'canBo'], 'nvLcdClb'); }
+  function nvBaoCao(el) { nvSo(el, ['baoCao'], 'nvBaoCao'); }
   function nvKyNhan(el) { nvSo(el, ['kyNhan'], 'nvKyNhan'); }
   /* Nhân sự = theo dõi đã cập nhật hoàn cảnh gia đình chưa (17-hoan-canh.gs). Chỉ tên + trạng thái, không có nội dung hoàn cảnh. */
   function novNhanSu(el) {
@@ -1016,7 +1020,7 @@
   function novLich(el) { nvSo(el, ['lichHoc'], 'novLich'); }
 
   /* ================= Nội vụ: đợt đăng ký trực · lịch học · lịch thi (16-lich-hoc-thi.gs) ================= */
-  if (!window.BDVLH && !document.querySelector('script[src^="/lich-hoc.js"]')) { var lhs = document.createElement('script'); lhs.src = '/lich-hoc.js?v=2612041817'; document.head.appendChild(lhs); }
+  if (!window.BDVLH && !document.querySelector('script[src^="/lich-hoc.js"]')) { var lhs = document.createElement('script'); lhs.src = '/lich-hoc.js?v=2612041950'; document.head.appendChild(lhs); }
   var THU_DAI = ['chủ nhật', 'thứ 2', 'thứ 3', 'thứ 4', 'thứ 5', 'thứ 6', 'thứ 7'];
   function mocChu(m) { var p = String(m).split(' '); return p[1] + ' ' + THU_DAI[thu(p[0])] + ' ' + dm(p[0]); }
   function gioSo(g) { return (Math.round(g * 10) / 10).toString().replace('.', ','); }
@@ -1603,12 +1607,12 @@
   function napCt(cb) {
     if (window.BDVCT) { cb(); return; }
     var s = document.querySelector('script[src^="/chuong-trinh.js"]');
-    if (!s) { s = document.createElement('script'); s.src = '/chuong-trinh.js?v=2612041817'; document.head.appendChild(s); }
+    if (!s) { s = document.createElement('script'); s.src = '/chuong-trinh.js?v=2612041950'; document.head.appendChild(s); }
     s.addEventListener('load', cb);
   }
   function nhomTrang() { var m = location.pathname.match(/^\/(4t|nghiep-vu|csdl-csvc|noi-vu)\//); return m ? m[1] : ''; }
   function chuongTrinh(el) { el.innerHTML = '<div class="empty-box">Đang tải…</div>'; napCt(function () { BDVCT.gan(el, { che: 'nhom', nhom: nhomTrang() }); }); }
   function danhGia(el) { el.innerHTML = '<div class="empty-box">Đang tải…</div>'; napCt(function () { BDVCT.gan(el, { che: 'danhGia' }); }); }
 
-  window.BDVHD = { chuongTrinh: chuongTrinh, danhGia: danhGia, cnXanh: cnXanh, kiemKe: kiemKe, csvc: csvc, congVan: congVan, hopNhom: hopNhom, doanVu: doanVu, nvSoDoan: nvSoDoan, nvSv5t: nvSv5t, nvThietKe: nvThietKe, nvKyNhan: nvKyNhan, novNhanSu: novNhanSu, novVpp: novVpp, novHoatDong: novHoatDong, novLich: novLich, novTruc: novTruc, novLichHoc: novLichHoc, novLichThi: novLichThi, novVeSinh: novVeSinh };
+  window.BDVHD = { chuongTrinh: chuongTrinh, danhGia: danhGia, cnXanh: cnXanh, kiemKe: kiemKe, csvc: csvc, congVan: congVan, hopNhom: hopNhom, doanVu: doanVu, nvSoDoan: nvSoDoan, nvSv5t: nvSv5t, nvThietKe: nvThietKe, nvKyNhan: nvKyNhan, nvDoanVien: nvDoanVien, nvCamTinh: nvCamTinh, nvLcdClb: nvLcdClb, nvBaoCao: nvBaoCao, novNhanSu: novNhanSu, novVpp: novVpp, novHoatDong: novHoatDong, novLich: novLich, novTruc: novTruc, novLichHoc: novLichHoc, novLichThi: novLichThi, novVeSinh: novVeSinh };
 })();
