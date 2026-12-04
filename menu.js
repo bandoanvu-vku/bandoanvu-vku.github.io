@@ -36,14 +36,14 @@
         { muc: null, ds: [{ href: '/', ten: 'Tổng quan', icon: 'home' }] },
         { muc: 'Điều hành', ds: [{ href: '/giao-viec/', ten: 'Giao việc', icon: 'send' }, { href: '/duyet-viec/', ten: 'Duyệt việc', icon: 'check', demViec: true },
           { href: '/phe-duyet/', ten: 'Phê duyệt', icon: 'inbox', dem: true }, { href: '/lich-truc/', ten: 'Lịch trực', icon: 'cal' }, muc] },
-        { muc: 'Theo dõi', ds: [{ href: '/chuong-trinh/', ten: 'Chương trình', icon: 'flag' }, { href: '/hop-nhom/', ten: 'Họp nhóm', icon: 'meet' }, { href: '/thong-ke/', ten: 'Thống kê', icon: 'chart' }] },
+        { muc: 'Theo dõi', ds: [{ href: '/hop-nhom/', ten: 'Họp nhóm', icon: 'meet' }, { href: '/thong-ke/', ten: 'Thống kê', icon: 'chart' }] },
         { muc: 'Cá nhân', ds: [{ href: '/ho-so/', ten: 'Hồ sơ của tôi', icon: 'user' }] },
         { muc: 'Quản trị', ds: [{ href: '/tai-lieu/', ten: 'Tài liệu & biểu mẫu', icon: 'file' }, { href: '/cam-nang/', ten: 'Cẩm nang', icon: 'book' }, { href: '/cai-dat/', ten: 'Cài đặt', icon: 'gear' }, { href: '/phan-hoi/', ten: 'Phản hồi hệ thống', icon: 'chat' }] }
       ];
     }
     return [
       { muc: null, ds: [{ href: '/cua-toi/', ten: 'Trang chủ', icon: 'home' }] },
-      { muc: 'Hằng ngày', ds: [{ href: '/lich-truc/#diem-danh', ten: 'Điểm danh', icon: 'clock' }, { href: '/lich-truc/', ten: 'Đăng ký ca trực', icon: 'cal' }].concat(dsNhom.length ? [muc] : []).concat([{ href: '/chuong-trinh/', ten: 'Chương trình', icon: 'flag' }]).concat(dsNhom.length ? [{ href: '/hop-nhom/', ten: 'Họp nhóm', icon: 'meet' }] : [])
+      { muc: 'Hằng ngày', ds: [{ href: '/lich-truc/#diem-danh', ten: 'Điểm danh', icon: 'clock' }, { href: '/lich-truc/', ten: 'Đăng ký ca trực', icon: 'cal' }].concat(dsNhom.length ? [muc, { href: '/hop-nhom/', ten: 'Họp nhóm', icon: 'meet' }] : [])
         .concat(n.pt4t ? [{ href: '/giao-viec/', ten: 'Giao việc 4T', icon: 'send' }] : []) },
       { muc: 'Của tôi', ds: [{ href: '/ho-so/', ten: 'Hồ sơ của tôi', icon: 'user' }, { href: '/thong-ke/', ten: 'Thống kê của tôi', icon: 'chart' },
         { href: '/tai-lieu/', ten: 'Tài liệu & biểu mẫu', icon: 'file' }, { href: '/cam-nang/', ten: 'Cẩm nang', icon: 'book' }] },
@@ -382,6 +382,6 @@
   };
 
   if (!window.BDV && !document.querySelector('script[src^="/dangnhap.js"]')) {
-    var dn = document.createElement('script'); dn.src = '/dangnhap.js?v=2612041722'; dn.onload = ve; document.body.appendChild(dn);
+    var dn = document.createElement('script'); dn.src = '/dangnhap.js?v=2612041730'; dn.onload = ve; document.body.appendChild(dn);
   }
 })();

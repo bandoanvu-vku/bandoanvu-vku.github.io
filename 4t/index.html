@@ -145,7 +145,7 @@
     th, td { padding: 9px 8px; }
   }
 </style>
-<link rel="stylesheet" href="/giao-dien.css?v=2612041722">
+<link rel="stylesheet" href="/giao-dien.css?v=2612041730">
 </head>
 <body>
 <div class="wrap">
@@ -166,6 +166,7 @@
   <div class="tabs" role="tablist">
     <button type="button" role="tab" data-view="hd">Hoạt động</button>
     <button type="button" role="tab" data-view="toi">Việc của tôi</button>
+    <button type="button" role="tab" data-view="ct">Chương trình</button>
     <button type="button" role="tab" data-view="tv">Thành viên</button>
   </div>
   <div id="view"><div class="empty-box">Đang tải dữ liệu từ sheet…</div></div>
@@ -177,7 +178,7 @@
 </div>
 <div id="toast" role="status"></div>
 
-<script src="/dangnhap.js?v=2612041722"></script>
+<script src="/dangnhap.js?v=2612041730"></script>
 <script>
 (function () {
   var NHAN = { ctt: 'Content Tuổi trẻ', cvp: 'Content VPĐ', dtt: 'Thiết kế Tuổi trẻ', dvp: 'Thiết kế VPĐ', photo: 'Chụp hình', chinh: 'Chỉnh hình', dang: 'Đăng bài' };
@@ -309,8 +310,9 @@
     if (!D.cacThang.length) { $('view').innerHTML = '<div class="empty-box">Chưa có tab tháng nào (dạng 08.2026) trong sheet.</div>'; return; }
     veThang(); veKpi();
     [].forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.setAttribute('aria-selected', b.dataset.view === view); });
-    $('months').style.display = view === 'hop' ? 'none' : '';
+    $('months').style.display = view === 'hop' || view === 'ct' ? 'none' : '';
     if (view === 'hd') veHoatDong(); else if (view === 'toi') veCuaToi();
+    else if (view === 'ct') { $('view').innerHTML = '<div id="modHd"></div>'; if (window.BDVHD) BDVHD.chuongTrinh($('modHd')); else $('modHd').innerHTML = '<div class="empty-box">Đang tải…</div>'; }
     else if (view === 'hop') { $('view').innerHTML = '<div id="modHd"></div>'; if (window.BDVHD) BDVHD.hopNhom($('modHd'), '4t'); else $('modHd').innerHTML = '<div class="empty-box">Đang tải…</div>'; }
     else veThanhVien();
     var nutSh = window.BDV_SHEET ? BDV_SHEET(D.nutSheet, view) : '';
@@ -537,7 +539,7 @@
   setInterval(function () { if (!document.hidden && !busy && D) tai(true); }, 180000);
 })();
 </script>
-<script src="/hoat-dong.js?v=2612041722"></script>
-<script src="/menu.js?v=2612041722"></script>
+<script src="/hoat-dong.js?v=2612041730"></script>
+<script src="/menu.js?v=2612041730"></script>
 </body>
 </html>

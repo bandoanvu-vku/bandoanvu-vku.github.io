@@ -7,6 +7,7 @@
   var MANG_RIENG = {
     'csdl-csvc': [
       // 5 tab theo đầu việc nhóm tự chia (14/10/2026); tab Mảng công việc trong sheet vẫn giữ 7 dòng, khớp theo từ khoá
+      ['chuong-trinh', 'Chương trình', [], 'chuongTrinh', ['Nhận việc chung / việc của nhóm trong chương trình Đoàn trường tổ chức']],
       // [mã tab, tên tab, từ khoá tên mảng, khối hoạt động, đầu việc]
       ['cong-van', 'Công văn', ['công văn'], 'congVan', ['Lưu công văn đi', 'Lưu công văn đến']],
       ['csvc', 'Cơ sở vật chất', ['csvc', 'cơ sở vật chất'], 'csvc', ['Hiện trạng tài sản', 'Kiểm kê hằng tuần / hằng tháng / giữa năm - cuối năm', 'Mượn về', 'Cho mượn']],
@@ -16,6 +17,7 @@
     ],
     'nghiep-vu': [
       // 4 tab theo quy trình Đoàn trường (10/2025); sổ theo dõi cấu hình ở máy chủ (14-nghiep-vu.gs, SO_NV)
+      ['chuong-trinh', 'Chương trình', [], 'chuongTrinh', ['Nhận việc chung / việc của nhóm trong chương trình Đoàn trường tổ chức']],
       ['so-doan', 'Sổ Đoàn', ['sổ đoàn'], 'nvSoDoan', ['Thu sổ Đoàn (năm 2)', 'Phê sổ Đoàn (tháng 5)', 'Rút sổ / chuyển sinh hoạt']],
       ['sv5t', 'SV5T · TNTT', ['sinh viên 5 tốt', 'sv5t'], 'nvSv5t', ['Nhận hồ sơ bản mềm, bản cứng', 'Xét hồ sơ theo tiêu chí', 'Thông báo kết quả, quyết định']],
       ['thiet-ke', 'Thư mời · Giấy khen · GCN', ['thiết kế', 'thư mời', 'giấy chứng nhận'], 'nvThietKe', ['Làm trên Canva (tạo hàng loạt)', 'Gửi người phụ trách xem']],
@@ -23,6 +25,8 @@
     ],
     'noi-vu': [
       // 4 tab theo quy trình nhóm Nội vụ; sổ theo dõi dùng chung engine SO_NV (14-nghiep-vu.gs)
+      ['chuong-trinh', 'Chương trình', [], 'chuongTrinh', ['Nhận việc chung / việc của nhóm trong chương trình Đoàn trường tổ chức']],
+      ['danh-gia', 'Đánh giá', [], 'danhGia', ['Xem đóng góp của thành viên trong các chương trình (việc chung, việc của nhóm, truyền thông 4T)']],
       ['nhan-su', 'Hoàn cảnh', ['hoàn cảnh', 'nhân sự'], 'novNhanSu', ['Quản lý hoàn cảnh gia đình thành viên (trên sheet gốc)', 'Nhắc người chưa có thông tin']],
       ['vpp', 'Văn phòng phẩm', ['văn phòng phẩm', 'vpp'], 'novVpp', ['Kiểm kê (theo sheet tồn kho)', 'Lập giấy đề nghị VPP theo quý', 'Ghi nhận sử dụng / mượn']],
       ['hoat-dong', 'Hoạt động', ['hoạt động'], 'novHoatDong', ['Theo dõi, điểm danh, chấm điểm hoạt động']],
@@ -36,7 +40,7 @@
   var TABS = [['nv', 'Nhiệm vụ nhóm'], ['toi', 'Việc của tôi']].concat(DS_MANG.map(function (m) { return [m[0], m[1]]; }))
     .concat([['mang', 'Mảng và thành viên']]);
   if (!window.BDVHD && !document.querySelector('script[src^="/hoat-dong.js"]')) {
-    var hd = document.createElement('script'); hd.src = '/hoat-dong.js?v=2612041722'; hd.onload = function () { if (typeof ve === 'function') ve(); }; document.head.appendChild(hd);
+    var hd = document.createElement('script'); hd.src = '/hoat-dong.js?v=2612041730'; hd.onload = function () { if (typeof ve === 'function') ve(); }; document.head.appendChild(hd);
   }
 
   var css = [
@@ -211,6 +215,11 @@
   }
   function veMangRieng(m) {
     if (!m) { view = 'nv'; ve(); return; }
+    if (!m[2].length) { // tab chỉ có khối hoạt động (Chương trình, Đánh giá): không gắn mảng / nhiệm vụ trong sheet nhóm
+      $('view').innerHTML = '<div id="modHd"></div>';
+      if (window.BDVHD) BDVHD[m[3]]($('modHd')); else $('modHd').innerHTML = '<div class="empty-box">Đang tải…</div>';
+      return;
+    }
     var rows = D.mang.filter(function (x) { return khopMang(x.ten, m[2]); });
     var ds = D.nhiemVu.filter(function (v) { return khopMang(v.mang, m[2]); }).sort(function (a, b) {
       if (xong(a) !== xong(b)) return xong(a) ? 1 : -1;
@@ -423,8 +432,8 @@
       tai(true);
     }
     setInterval(function () { if (!document.hidden && !busy && !dangGo() && D) tai(true); }, 180000);
-    var mn = document.createElement('script'); mn.src = '/menu.js?v=2612041722'; document.body.appendChild(mn);
+    var mn = document.createElement('script'); mn.src = '/menu.js?v=2612041730'; document.body.appendChild(mn);
   }
   if (window.BDV) batDau();
-  else { var dn = document.createElement('script'); dn.src = '/dangnhap.js?v=2612041722'; dn.onload = batDau; document.body.appendChild(dn); }
+  else { var dn = document.createElement('script'); dn.src = '/dangnhap.js?v=2612041730'; dn.onload = batDau; document.body.appendChild(dn); }
 })();
