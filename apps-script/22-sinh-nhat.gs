@@ -44,8 +44,10 @@ function sinhNhatSap_(d4t) {
   // hoạt động "sinh nhật" trong Timeline
   const hd = [];
   ((d4t && d4t.cacThang) || []).forEach(function (t) { t.hoatDong.forEach(function (h) { if (/sinh nhật/i.test(h.ten)) hd.push({ tab: t.tab, ten: h.ten, ngay: h.ngay || '', ch: chuanHoa_(h.ten) }); }); });
-  const ds = [];
-  docNgaySinh_().forEach(function (x) {
+  const ds = [], ns = docNgaySinh_(), theoThang = {};
+  let khop = 0;
+  ns.forEach(function (x) { if (tk[chuanHoa_(x.ten)]) { khop++; const m = x.dm.slice(0, 2); theoThang[m] = (theoThang[m] || 0) + 1; } });
+  ns.forEach(function (x) {
     const g = ngay[x.dm]; if (!g) return;
     const t = tk[chuanHoa_(x.ten)]; if (!t) return;
     const ten = chuanHoa_(x.ten), ngan = ten.split(' ').slice(-2).join(' ');
@@ -54,5 +56,5 @@ function sinhNhatSap_(d4t) {
     ds.push({ ten: t.ten, nhom: t.nhom || [], ngay: g.iso, con: g.con, thu: g.thu, tuan: g.tuan, daCo: co ? { tab: co.tab, ten: co.ten, ngay: co.ngay } : null });
   });
   ds.sort(function (a, b) { return a.con - b.con || a.ten.localeCompare(b.ten, 'vi'); });
-  return { ds: ds, homNay: nay, denNgay: iso(new Date(hom.getFullYear(), hom.getMonth(), hom.getDate() + denCN)) };
+  return { ds: ds, soNgaySinh: ns.length, soKhop: khop, soTv: Object.keys(tk).length, theoThang: theoThang, homNay: nay, denNgay: iso(new Date(hom.getFullYear(), hom.getMonth(), hom.getDate() + denCN)) };
 }
