@@ -673,7 +673,7 @@
     // Quy trình: sơ đồ các bước ngắn (soDo; không có thì theo trạng thái) + chi tiết thu gọn; nút "📋 Quy trình" trên hàng Mở nhanh nhảy tới đây
     var sd = c.soDo && c.soDo.length ? c.soDo : c.trangThai.map(function (t) { return ['', t]; });
     var thieuLk = c.lienKet.filter(function (x) { return !x.url; });
-    h += '<details class="nv-qt" id="nvQt"' + (qtAn() ? '' : ' open') + '><summary>📋 Quy trình: ' + esc(c.ten) + '</summary><div class="nv-sodo">' + sd.map(function (b, i) {
+    h += '<details class="nv-qt" id="nvQt"' + (o.qtMo ? ' open' : '') + '><summary>📋 Quy trình: ' + esc(c.ten) + '</summary><div class="nv-sodo">' + sd.map(function (b, i) {
       return (i ? '<span class="nv-mui" aria-hidden="true">→</span>' : '') + '<div class="nv-bc"><em>' + (i + 1) + '</em>' + (b[0] ? '<i>' + esc(b[0]) + '</i>' : '') + '<span>' + esc(b[1]) + '</span></div>'; }).join('') + '</div>' +
       (c.buoc && c.buoc.length ? '<details class="nv-ct"><summary>Chi tiết từng bước</summary>' + c.buoc.map(function (b) { return '<div class="nv-b"><b>' + esc(b[0]) + '</b><p>' + esc(b[1]) + '</p></div>'; }).join('') + '</details>' : '') +
       (thieuLk.length ? '<div class="nv-lk"><span class="vt">Chưa có link (quản lý dán ở Cài đặt): ' + thieuLk.map(function (x) { return esc(x.ten); }).join(', ') + '</span></div>' : '') + '</details></div>';
@@ -683,10 +683,9 @@
       '<select data-nvl="tt" aria-label="Lọc trạng thái"><option value="dang"' + (l.tt === 'dang' ? ' selected' : '') + '>Đang xử lý</option><option value=""' + (!l.tt ? ' selected' : '') + '>Tất cả (trừ đã huỷ)</option>' +
       c.trangThai.concat(['Đã huỷ']).map(function (t) { return '<option' + (l.tt === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></div><div class="ht-bang nv-bang">' + bangNv(o) + '</div></div>';
     o.el.innerHTML = h + '</div>';
-    var qd = o.el.querySelector('#nvQt'); if (qd) qd.addEventListener('toggle', function () { try { localStorage.setItem('bdv.qtAn', qd.open ? '' : '1'); } catch (e) {} });
+    var qd = o.el.querySelector('#nvQt'); if (qd) qd.addEventListener('toggle', function () { o.qtMo = qd.open; }); // mặc định ẩn, mở khi cần (giữ trong lúc xem trang)
     setTimeout(function () { nutQt(o.el, c.ten); }, 0);
   }
-  function qtAn() { try { return localStorage.getItem('bdv.qtAn') === '1'; } catch (e) { return false; } }
   /* Nút "📋 Quy trình: <sổ đang xem>" đứng đầu hàng Mở nhanh của tab (tạo hàng nếu tab chưa có link) → mở + cuộn tới sơ đồ quy trình */
   function nutQt(el, ten) {
     if (!el.isConnected) return;
@@ -1051,7 +1050,7 @@
   function novLich(el) { nvSo(el, ['lichHoc'], 'novLich'); }
 
   /* ================= Nội vụ: đợt đăng ký trực · lịch học · lịch thi (16-lich-hoc-thi.gs) ================= */
-  if (!window.BDVLH && !document.querySelector('script[src^="/lich-hoc.js"]')) { var lhs = document.createElement('script'); lhs.src = '/lich-hoc.js?v=2612111147'; document.head.appendChild(lhs); }
+  if (!window.BDVLH && !document.querySelector('script[src^="/lich-hoc.js"]')) { var lhs = document.createElement('script'); lhs.src = '/lich-hoc.js?v=2612111149'; document.head.appendChild(lhs); }
   var THU_DAI = ['chủ nhật', 'thứ 2', 'thứ 3', 'thứ 4', 'thứ 5', 'thứ 6', 'thứ 7'];
   function mocChu(m) { var p = String(m).split(' '); return p[1] + ' ' + THU_DAI[thu(p[0])] + ' ' + dm(p[0]); }
   function gioSo(g) { return (Math.round(g * 10) / 10).toString().replace('.', ','); }
@@ -1638,7 +1637,7 @@
   function napCt(cb) {
     if (window.BDVCT) { cb(); return; }
     var s = document.querySelector('script[src^="/chuong-trinh.js"]');
-    if (!s) { s = document.createElement('script'); s.src = '/chuong-trinh.js?v=2612111147'; document.head.appendChild(s); }
+    if (!s) { s = document.createElement('script'); s.src = '/chuong-trinh.js?v=2612111149'; document.head.appendChild(s); }
     s.addEventListener('load', cb);
   }
   function nhomTrang() { var m = location.pathname.match(/^\/(4t|nghiep-vu|csdl-csvc|noi-vu)\//); return m ? m[1] : ''; }

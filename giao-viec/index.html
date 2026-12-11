@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Giao việc · Ban Đoàn vụ</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="/chung.css?v=2612111147">
+<link rel="stylesheet" href="/chung.css?v=2612111149">
 <style>
   .tabs { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--line); margin: 0 0 14px; }
   .tabs a { flex: none; padding: 9px 14px 8px; font-size: 14.5px; color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; }
@@ -46,15 +46,15 @@
   .canh { background: var(--warn-soft); color: var(--warn); border-radius: 10px; padding: 10px 14px; font-size: 13.5px; margin-bottom: 14px; }
   @media (max-width: 860px) { .bo { grid-template-columns: 1fr; } }
 </style>
-<link rel="stylesheet" href="/giao-dien.css?v=2612111147">
+<link rel="stylesheet" href="/giao-dien.css?v=2612111149">
 </head>
 <body>
 <div class="wrap">
   <div class="top"><div><h1>Giao việc</h1><div class="sub">Tạo nhiệm vụ và giao người thực hiện · ghi thẳng vào sheet của nhóm (Truyền thông - Thông tin: sheet Timeline)</div></div></div>
   <div id="app"><div class="panel empty">Đang tải…</div></div>
 </div>
-<script src="/dangnhap.js?v=2612111147"></script>
-<script src="/chung.js?v=2612111147"></script>
+<script src="/dangnhap.js?v=2612111149"></script>
+<script src="/chung.js?v=2612111149"></script>
 <script>
 (function () {
   var app = T.$('app'), esc = T.esc, D = null, nhom = '', sua = null, loc = 'mo', tim = '';
@@ -113,7 +113,7 @@
     if (nhom === 'chuong-trinh') {
       app.innerHTML = tabs + '<div id="vct"><div class="panel empty">Đang tải…</div></div>';
       var moCt = function () { BDVCT.gan(T.$('vct'), { che: 'dayDu' }); };
-      if (window.BDVCT) moCt(); else { var sc = document.querySelector('script[src^="/chuong-trinh.js"]'); if (!sc) { sc = document.createElement('script'); sc.src = '/chuong-trinh.js?v=2612111147'; document.head.appendChild(sc); } sc.addEventListener('load', moCt); }
+      if (window.BDVCT) moCt(); else { var sc = document.querySelector('script[src^="/chuong-trinh.js"]'); if (!sc) { sc = document.createElement('script'); sc.src = '/chuong-trinh.js?v=2612111149'; document.head.appendChild(sc); } sc.addEventListener('load', moCt); }
       return;
     }
     var n = N();
@@ -262,6 +262,6 @@
   T.khoi(app, tai);
 })();
 </script>
-<script src="/menu.js?v=2612111147"></script>
+<script src="/menu.js?v=2612111149"></script>
 </body>
 </html>
