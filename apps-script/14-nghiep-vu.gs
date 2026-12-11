@@ -16,6 +16,7 @@ const NV_COT_DAU = ['Mã', 'Trạng thái'], NV_COT_CUOI = ['Người tạo', 'T
 const SO_NV = {
   thuSo: {
     ten: 'Thu sổ Đoàn', tab: 'NV - Thu sổ Đoàn', mang: ['sổ đoàn'], donVi: 'chi đoàn',
+    soDo: [['Chi đoàn', 'Thu sổ, lập danh sách theo mẫu'], ['Chi đoàn', 'Gửi file .xlsx, nộp sổ tại K.E101'], ['BĐV trực', 'Kiểm tra đủ, đối chiếu số lượng'], ['BĐV trực', 'Đặt lên kệ, ghi sổ theo dõi'], ['Nghiệp vụ', 'Nhập sheet Quản lý sổ Đoàn']],
     truong: [
       ['dot', 'Đợt thu', 'text', { bb: 1, goiY: 'K25 - HK1 2026-2027', bang: 1 }], ['chiDoan', 'Chi đoàn', 'text', { bb: 1, bang: 1 }],
       ['daiDien', 'Đại diện nộp', 'text', { bang: 1 }], ['sdt', 'SĐT đại diện', 'text'], ['soSo', 'Số sổ', 'num', { bb: 1, bang: 1 }],
@@ -37,6 +38,7 @@ const SO_NV = {
   },
   pheSo: {
     ten: 'Phê sổ Đoàn', tab: 'NV - Phê sổ Đoàn', mang: ['sổ đoàn'], donVi: 'chi đoàn',
+    soDo: [['Đoàn trường', 'Thông báo cuối năm học'], ['BCH chi đoàn', 'Đến VPĐ phê sổ'], ['BĐV', 'Hướng dẫn, kiểm tra đúng trang'], ['Đoàn trường', 'Ký, đóng dấu']],
     truong: [
       ['namHoc', 'Năm học', 'text', { bb: 1, goiY: '2025 - 2026', bang: 1 }], ['chiDoan', 'Chi đoàn', 'text', { bb: 1, bang: 1 }],
       ['daiDien', 'BCH chi đoàn đến phê', 'text', { bang: 1 }], ['soSo', 'Số sổ', 'num', { bang: 1 }], ['ngay', 'Ngày phê', 'date', { bang: 1 }],
@@ -55,6 +57,7 @@ const SO_NV = {
   },
   chuyenSH: {
     ten: 'Rút sổ cá nhân', tab: 'NV - Chuyển sinh hoạt Đoàn', mang: ['sổ đoàn'], donVi: 'sổ',
+    soDo: [['Đoàn viên', 'Đề nghị rút sổ'], ['Nghiệp vụ', 'Ghi trang Giới thiệu sinh hoạt'], ['Đoàn trường', 'Ký, đóng dấu'], ['Nghiệp vụ', 'Trả sổ']],
     truong: [
       ['hoTen', 'Họ tên đoàn viên', 'text', { bb: 1, bang: 1 }], ['mssv', 'MSSV', 'text', { bang: 1 }], ['chiDoan', 'Chi đoàn', 'text', { bang: 1 }],
       ['lyDo', 'Lý do', 'select', { ds: ['Tốt nghiệp', 'Chuyển trường', 'Chuyển sinh hoạt nơi cư trú', 'Khác'], bang: 1 }], ['ngayYC', 'Ngày tiếp nhận', 'date', { bang: 1 }],
@@ -75,6 +78,7 @@ const SO_NV = {
   },
   rutKhoa: {
     ten: 'Rút sổ cuối khoá', tab: 'NV - Rút sổ cuối khoá', mang: ['sổ đoàn'], donVi: 'chi đoàn',
+    soDo: [['Nghiệp vụ', 'Lấy sổ, đối chiếu danh sách'], ['Nghiệp vụ', 'Viết chuyển sinh hoạt'], ['Đoàn trường', 'Ký, đóng dấu'], ['Nghiệp vụ', 'Trả sổ trước tốt nghiệp']],
     truong: [
       ['khoa', 'Khoá', 'text', { bb: 1, goiY: 'K22', bang: 1 }], ['chiDoan', 'Chi đoàn', 'text', { bb: 1, bang: 1 }], ['soSo', 'Số sổ', 'num', { bang: 1 }],
       ['ngayTn', 'Ngày tốt nghiệp dự kiến', 'date', { bang: 1 }], ['han', 'Hạn hoàn thành (trước tốt nghiệp)', 'date', { bang: 1 }], ['nguoiLam', 'Người làm', 'tv', { bang: 1 }],
@@ -92,6 +96,7 @@ const SO_NV = {
   },
   dotSv5t: {
     ten: 'Đợt xét SV5T · TNTT', tab: 'NV - Đợt xét SV5T TNTT', mang: ['sinh viên 5 tốt', 'sv5t', 'thanh niên tiên tiến'], donVi: 'đợt',
+    soDo: [['Nghiệp vụ', 'Tạo form đăng ký'], ['Nghiệp vụ', 'Báo nhóm Đầu mối'], ['Sinh viên', 'Nộp hồ sơ'], ['Nghiệp vụ', 'Kiểm tra bản mềm + minh chứng'], ['Cấp trên', 'Duyệt hồ sơ đạt'], ['Nghiệp vụ', 'Quyết định + GCN']],
     truong: [
       ['namHoc', 'Năm học', 'text', { bb: 1, goiY: '2026 - 2027', bang: 1 }], ['loai', 'Danh hiệu', 'select', { ds: ['Sinh viên 5 tốt', 'Thanh niên tiên tiến làm theo lời Bác', 'Cả hai'], bb: 1, bang: 1 }],
       ['hanXet', 'Hạn xét cấp trường', 'date', { bb: 1, bang: 1 }], ['hanNop', 'Hạn nộp hồ sơ', 'date', { bang: 1 }], ['nguoiPT', 'Người phụ trách', 'tv', { bang: 1 }],
@@ -110,6 +115,7 @@ const SO_NV = {
   },
   sv5t: {
     ten: 'Hồ sơ SV5T · TNTT', tab: 'NV - Hồ sơ SV5T TNTT', mang: ['sinh viên 5 tốt', 'sv5t'], donVi: 'hồ sơ',
+    soDo: [['Thành viên', 'Nhận hồ sơ'], ['Phụ trách', 'Xét theo tiêu chí'], ['Sinh viên', 'Bổ sung nếu thiếu'], ['Phụ trách', 'Chốt Đạt, nộp cấp trên'], ['Cấp trên', 'Công nhận']],
     truong: [
       ['namHoc', 'Năm học', 'text', { bb: 1, goiY: '2025 - 2026' }], ['loai', 'Danh hiệu', 'select', { ds: ['Sinh viên 5 tốt', 'Thanh niên tiên tiến làm theo lời Bác'], bb: 1, bang: 1 }],
       ['hoTen', 'Họ tên', 'text', { bb: 1, bang: 1 }], ['mssv', 'MSSV', 'text', { bang: 1 }], ['chiDoan', 'Chi đoàn', 'text', { bang: 1 }],
@@ -133,6 +139,7 @@ const SO_NV = {
   },
   vanBan: {
     ten: 'Văn bản hành chính', tab: 'NV - Văn bản', mang: ['văn bản', 'tờ trình', 'quyết định', 'thông báo', 'kế hoạch'], donVi: 'văn bản',
+    soDo: [['Người soạn', 'Soạn văn bản'], ['Phụ trách / QL', 'Duyệt nội dung'], ['Đoàn trường', 'Ký, lấy số công văn đi'], ['Nghiệp vụ', 'Phát hành']],
     truong: [
       ['loai', 'Loại', 'select', { ds: ['Kế hoạch', 'Thông tri triệu tập', 'Tờ trình', 'Thông báo', 'Quyết định', 'Giấy mời', 'Khác'], bb: 1, bang: 1 }],
       ['trichYeu', 'Trích yếu / nội dung', 'text', { bb: 1, bang: 1 }], ['chuongTrinh', 'Chương trình / việc liên quan', 'text', { bang: 1 }],
@@ -149,6 +156,7 @@ const SO_NV = {
   },
   thietKe: {
     ten: 'Thư mời · Giấy khen · GCN', tab: 'NV - Thư mời Giấy khen GCN', mang: ['thiết kế', 'thư mời', 'giấy chứng nhận', 'giấy khen'], donVi: 'yêu cầu',
+    soDo: [['Phụ trách CT', 'Gửi kế hoạch + danh sách'], ['Người làm', 'Canva: tạo hàng loạt'], ['Người làm', 'Xuất PDF'], ['Phụ trách CT', 'Xem, góp ý sửa'], ['Người làm', 'Hoàn thành']],
     truong: [
       ['chuongTrinh', 'Chương trình', 'text', { bb: 1, bang: 1 }], ['loai', 'Loại', 'select', { ds: ['Thư mời', 'Giấy khen', 'Giấy chứng nhận'], bb: 1, bang: 1 }],
       ['soLuong', 'Số lượng', 'num', { bang: 1 }], ['nguoiYC', 'Người phụ trách chương trình', 'text', { bang: 1 }], ['han', 'Hạn gửi bản xem', 'date', { bang: 1 }],
@@ -168,6 +176,7 @@ const SO_NV = {
   },
   kyNhan: {
     ten: 'Ký nhận', tab: 'NV - Ký nhận', mang: ['danh sách nhận', 'soạn thảo', 'ký nhận'], donVi: 'danh sách',
+    soDo: [['NV / cấp trên', 'Lập danh sách'], ['Cấp trên', 'Duyệt (nếu NV lập)'], ['Thành viên', 'Cho ký + chụp thẻ SV / CCCD'], ['Phụ trách', 'Kiểm tra đủ chữ ký'], ['Phụ trách', 'Nộp lại cấp trên']],
     truong: [
       ['tenDs', 'Danh sách ký nhận (chương trình)', 'text', { bb: 1, bang: 1 }],
       ['nguoiLap', 'Ai lập danh sách', 'select', { ds: ['Nghiệp vụ (phụ trách / thành viên)', 'Cấp trên'], bb: 1, bang: 1 }],
@@ -189,6 +198,7 @@ const SO_NV = {
   },
   heThongDv: {
     ten: 'Hệ thống QL đoàn viên', tab: 'NV - Hệ thống đoàn viên', mang: ['hệ thống', 'đoàn viên', 'đoàn phí'], donVi: 'việc',
+    soDo: [['Đầu năm', 'Nhận DSSV mới từ CSDL'], ['Nghiệp vụ', 'Lọc chi đoàn + DS đoàn phí'], ['Nghiệp vụ', 'Tiếp nhận, tạo chi đoàn, xếp đoàn viên'], ['Cuối năm', 'Đánh giá + số liệu đoàn viên']],
     truong: [
       ['loai', 'Việc', 'select', { ds: ['Tiếp nhận đoàn viên chuyển sinh hoạt (khoá mới)', 'Tạo chi đoàn mới / đổi lớp sinh hoạt', 'Đưa đoàn viên vào đúng chi đoàn',
         'Lọc chi đoàn + danh sách đoàn phí (DSSV mới)', 'Báo cáo số liệu đoàn viên', 'Đánh giá cuối năm (Đoàn ĐHĐN)', 'Khác'], bb: 1, bang: 1 }],
@@ -207,6 +217,7 @@ const SO_NV = {
   },
   phatDong: {
     ten: 'Phát động cấp trên', tab: 'NV - Phát động cấp trên', mang: ['hệ thống', 'đoàn viên', 'phát động'], donVi: 'đợt',
+    soDo: [['Cấp trên', 'Phát động (app TNVN)'], ['Nghiệp vụ', 'Thông báo, đôn đốc'], ['Nghiệp vụ', 'Kiểm tra đủ, đúng hạn'], ['Nghiệp vụ', 'Thống kê, báo cáo']],
     truong: [
       ['tenPd', 'Cuộc thi / phát động', 'text', { bb: 1, bang: 1 }], ['capTren', 'Cấp phát động', 'select', { ds: ['TW Đoàn', 'Thành Đoàn', 'Đoàn ĐHĐN', 'Khác'], bang: 1 }],
       ['kenh', 'Thực hiện trên', 'text', { goiY: 'App Thanh Niên Việt Nam', bang: 1 }], ['han', 'Hạn', 'date', { bb: 1, bang: 1 }], ['nguoiLam', 'Người phụ trách', 'tv', { bang: 1 }],
@@ -221,6 +232,7 @@ const SO_NV = {
   },
   camTinh: {
     ten: 'Cảm tình Đoàn · Đảng', tab: 'NV - Cảm tình Đoàn Đảng', mang: ['cảm tình'], donVi: 'đợt',
+    soDo: [['Nghiệp vụ', 'Thông báo'], ['Nghiệp vụ', 'Tạo link đăng ký'], ['Nghiệp vụ', 'Lập danh sách'], ['Cảm tình Đoàn', 'Slide + sổ mới → buổi học'], ['Cảm tình Đoàn', 'QĐ kết nạp → ghi sổ, đóng dấu']],
     truong: [
       ['loai', 'Lớp', 'select', { ds: ['Cảm tình Đoàn', 'Cảm tình Đảng'], bb: 1, bang: 1 }], ['dot', 'Đợt', 'text', { bb: 1, goiY: 'Đợt 1 - 2026-2027', bang: 1 }],
       ['nguoiPT', 'Người phụ trách', 'tv', { bang: 1 }], ['thongBao', 'Đã thông báo', 'check', { bang: 1 }], ['formDk', 'Link đăng ký', 'link', { bang: 1 }],
@@ -239,6 +251,7 @@ const SO_NV = {
   },
   daiHoi: {
     ten: 'Đại hội', tab: 'NV - Đại hội', mang: ['đại hội', 'liên chi', 'clb'], donVi: 'đơn vị',
+    soDo: [['Nghiệp vụ', 'Gửi thông báo'], ['Đơn vị', 'Tổ chức đại hội'], ['Đơn vị', 'Nộp hồ sơ, biên bản'], ['Nghiệp vụ', 'Quyết định chuẩn y']],
     truong: [
       ['loaiDv', 'Loại đơn vị', 'select', { ds: ['Chi đoàn', 'Liên chi Đoàn', 'CLB / Đội / Nhóm'], bb: 1, bang: 1 }], ['tenDv', 'Tên đơn vị', 'text', { bb: 1, bang: 1 }],
       ['namHoc', 'Năm học', 'text', { bb: 1, goiY: '2026 - 2027', bang: 1 }], ['thongBao', 'Đã gửi thông báo', 'check', { bang: 1 }], ['ngayDh', 'Ngày đại hội', 'date', { bang: 1 }],
@@ -252,6 +265,7 @@ const SO_NV = {
   },
   canBo: {
     ten: 'Thông tin cán bộ', tab: 'NV - Thông tin cán bộ', mang: ['liên chi', 'clb', 'cán bộ', 'ban chấp hành'], donVi: 'đợt',
+    soDo: [['Nghiệp vụ', 'Tạo form'], ['Cán bộ', 'Điền thông tin'], ['Nghiệp vụ', 'Đôn đốc đủ số'], ['CSDL', 'Quản lý thông tin']],
     truong: [
       ['doiTuong', 'Đối tượng', 'select', { ds: ['Ban Chấp hành', 'Ban Cán sự', 'Ban Đoàn vụ', 'Cán bộ Đoàn - Hội', 'Liên chi Đoàn / CLB Đội Nhóm'], bb: 1, bang: 1 }],
       ['dot', 'Năm học / đợt', 'text', { bb: 1, goiY: '2026 - 2027', bang: 1 }], ['form', 'Link form', 'link', { bang: 1 }], ['han', 'Hạn điền', 'date', { bang: 1 }],
@@ -265,6 +279,7 @@ const SO_NV = {
   },
   baoCao: {
     ten: 'Báo cáo · PL3 · Khen thưởng', tab: 'NV - Báo cáo định kỳ', mang: ['pl3', 'khen thưởng', 'báo cáo', 'điểm danh'], donVi: 'việc',
+    soDo: [['Người làm', 'Nhận việc theo kỳ'], ['Người làm', 'Cập nhật sheet / soạn file'], ['Phụ trách', 'Kiểm tra'], ['Người làm', 'Nộp, đánh dấu xong']],
     truong: [
       ['loai', 'Loại', 'select', { ds: ['PL3 (hoạt động Đoàn trường, LCĐ, CLB Đội Nhóm)', 'Khen thưởng (cán bộ Đoàn - Hội, BĐV, LCĐ, CLB)', 'Báo cáo tháng gửi Đoàn ĐHĐN',
         'Báo cáo số liệu đoàn viên', 'Tổng hợp điểm danh (hoạt động Đoàn trường)', 'Lưu bảng điểm (tổ thư ký)', 'Chỉ đạo riêng của cấp trên', 'Khác'], bb: 1, bang: 1 }],
@@ -461,7 +476,7 @@ function nghiepVu_(nd, req) {
     if (!tv[nhom]) tv[nhom] = layNhom(nhom, false).thanhVien;
     if (so.truong.some(function (t) { return t[2] === 'ban'; })) coBan = true;
     ghi[k] = laThanhVienNv_(nd, nhom) && !nd.xemThu;
-    cfg[k] = { nhom: nhom, ten: so.ten, donVi: so.donVi, truong: so.truong, trangThai: so.trangThai, can: so.can || {}, chot: so.chot || [], buoc: so.buoc,
+    cfg[k] = { nhom: nhom, ten: so.ten, donVi: so.donVi, soDo: so.soDo || null, truong: so.truong, trangThai: so.trangThai, can: so.can || {}, chot: so.chot || [], buoc: so.buoc,
       lienKet: so.lienKet.map(function (x) { return { ten: tenLkNv_(x).replace(/^Link /, ''), url: lk[x] || '' }; }),
       phuTrach: ctx.phuTrach };
     pt[k] = laPhuTrach_(nd, ctx) && !nd.xemThu;
