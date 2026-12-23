@@ -89,8 +89,11 @@
   #tip { position: fixed; z-index: 9; pointer-events: none; display: none; background: var(--text); color: var(--bg); font-size: 12.5px; padding: 6px 10px; border-radius: 6px; max-width: 280px; white-space: pre-line; }
   @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 560px) { .hb { grid-template-columns: 1fr 64px; } .hb .n { grid-column: 1 / -1; } .kpi .v { font-size: 23px; } .xl span:nth-child(even) { visibility: hidden; } }
+  .vungtv { display: flex; gap: 4px; background: var(--track, #edf2fa); border-radius: 12px; padding: 4px; margin: 16px 0 6px; width: fit-content; max-width: 100%; flex-wrap: wrap; }
+  .vungtv button { border: 0; background: none; border-radius: 9px; padding: 7px 16px; font-size: 14px; color: var(--muted); font-weight: 600; cursor: pointer; }
+  .vungtv button[aria-pressed=true] { background: var(--card, #fff); color: var(--text); box-shadow: 0 1px 3px rgba(31,59,107,.12); }
 </style>
-<link rel="stylesheet" href="/giao-dien.css?v=2612231103">
+<link rel="stylesheet" href="/giao-dien.css?v=2612231105">
 </head>
 <body>
 <div class="wrap">
@@ -101,6 +104,10 @@
     </div>
     <button class="ghost" id="reload" type="button">Tải lại</button>
   </div>
+  <div class="vungtv" id="vungTv" style="display:none">
+    <button type="button" data-v="tk" aria-pressed="true">Giờ trực &amp; hoạt động</button><button type="button" data-v="xh" aria-pressed="false">Xếp hạng đóng góp</button><button type="button" data-v="ct" aria-pressed="false">Đóng góp trong chương trình</button>
+  </div>
+  <div id="app2" style="display:none"></div>
   <div class="loc" id="loc" style="display:none">
     <div class="seg" id="khoang">
       <button type="button" data-k="tuan">Tuần này</button><button type="button" data-k="4tuan">4 tuần gần đây</button>
@@ -114,7 +121,8 @@
 </div>
 <div id="tip" role="tooltip"></div>
 
-<script src="/dangnhap.js?v=2612231103"></script>
+<script src="/dangnhap.js?v=2612231105"></script>
+<script src="/xep-hang.js?v=2612231105"></script>
 <script>
 (function () {
   var TEN = { '4t': 'Truyền thông - Thông tin', 'nghiep-vu': 'Nghiệp vụ', 'csdl-csvc': 'CSDL - CSVC', 'noi-vu': 'Nội vụ' };
@@ -181,11 +189,11 @@
   }
 
   function ve() {
-    $('reload').style.display = ''; $('loc').style.display = '';
+    $('reload').style.display = ''; $('loc').style.display = vung === 'tk' ? '' : 'none';
     $('nhom').style.display = D.quanLy ? '' : 'none';
     [].forEach.call($('khoang').children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === khoang)); });
     $('tu').value = D.tu; $('den').value = D.den;
-    $('tieuDe').textContent = D.quanLy ? 'Thống kê thành viên' : 'Thống kê của bạn';
+    $('tieuDe').textContent = D.quanLy ? 'Thành viên' : 'Thống kê của bạn';
     var ds = locNguoi(), mucTieu = D.toiThieuGio * D.soTuan;
     if (chon && !ds.some(function (p) { return p.ten === chon; })) chon = '';
     var T = { gioTruc: 0, gioDangKy: 0, soCa: 0, vang: 0, hd: 0, dat: 0, coTruc: 0 };
@@ -284,11 +292,35 @@
     tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + 'px';
     tip.style.top = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8) + 'px';
   });
+  // Quản lý: trang "Thành viên" gom 3 góc nhìn (23/12/2026): giờ trực & hoạt động · xếp hạng đóng góp (chuyển từ Tổng quan) · đóng góp trong chương trình
+  var vung = 'tk', TQ = null;
+  function veVung() {
+    [].forEach.call($('vungTv').querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', b.dataset.v === vung); });
+    var tk = vung === 'tk';
+    $('app').style.display = tk ? '' : 'none'; $('loc').style.display = tk && D ? '' : 'none'; $('app2').style.display = tk ? 'none' : '';
+    if (vung === 'xh') {
+      if (!TQ) { $('app2').innerHTML = '<div class="panel empty">Đang tải…</div>'; BDV.tai('tongquan', {}, function (d) { TQ = d; if (vung === 'xh') veVung(); }).catch(function (e) { $('app2').innerHTML = '<div class="panel empty">Không tải được: ' + esc(e.message || e) + '</div>'; }); return; }
+      $('app2').innerHTML = BDVXH.ve(TQ.nguoi, TQ.nhom, { coNhom: true, ghiChu4t: true });
+    }
+    if (vung === 'ct') {
+      $('app2').innerHTML = '<div id="ctDg"><div class="panel empty">Đang tải…</div></div>';
+      var moCt = function () { BDVCT.gan($('ctDg'), { che: 'danhGia' }); };
+      if (window.BDVCT) moCt(); else { var sc = document.querySelector('script[src^="/chuong-trinh.js"]'); if (!sc) { sc = document.createElement('script'); sc.src = '/chuong-trinh.js?v=2612231105'; document.head.appendChild(sc); } sc.addEventListener('load', moCt); }
+    }
+  }
+  if (window.BDVXH) BDVXH.khiDoi = function () { if (vung === 'xh') veVung(); };
+  $('vungTv').addEventListener('click', function (e) { var b = e.target.closest('[data-v]'); if (!b) return; vung = b.dataset.v; try { history.replaceState(null, '', '#' + vung); } catch (er) {} veVung(); });
+  function batVung() {
+    var n = BDV.nguoi(); if (!n || n.vaiTro !== 'quanLy') return;
+    document.title = 'Thành viên · Ban Đoàn vụ'; $('tieuDe').textContent = 'Thành viên'; $('phuDe').textContent = 'Giờ trực, hoạt động, xếp hạng và đóng góp của từng thành viên';
+    $('vungTv').style.display = ''; var h = location.hash.slice(1); if (h === 'xh' || h === 'ct') { vung = h; veVung(); }
+  }
+  batVung(); document.addEventListener('bdv-nguoi', batVung);
   $('reload').addEventListener('click', tai);
   document.addEventListener('bdv-nguoi', function (e) { if (!e.detail) { chan(); return; } if (!D) tai(); });
   if (!BDV.nguoi()) chan(); else tai();
 })();
 </script>
-<script src="/menu.js?v=2612231103"></script>
+<script src="/menu.js?v=2612231105"></script>
 </body>
 </html>

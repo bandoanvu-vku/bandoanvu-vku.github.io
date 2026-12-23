@@ -26,27 +26,30 @@
 
   /* Cấu hình menu theo vai trò. Mỗi phần: { muc: tiêu đề (null = không tiêu đề), ds: [mục] }.
      Mục: { href, ten, icon, dem? (hiện số chờ duyệt) } hoặc { ten, icon, con: [{ href, ten }] } (mục sổ xuống). */
+  /* Menu gọn (23/12/2026): ~6 mục chính, mục quản trị / tra cứu dồn xuống phần "Khác" (thu gọn sẵn). */
   function cauHinh(n) {
     var ql = n.vaiTro === 'quanLy';
     var nhom = ql ? THU_TU : THU_TU.filter(function (m) { return (n.nhom || []).indexOf(m) > -1; });
     var dsNhom = nhom.map(function (m) { return { href: '/' + m + '/', ten: TEN_NHOM[m] }; });
-    var muc = dsNhom.length === 1 ? { href: dsNhom[0].href, ten: 'Việc của nhóm', icon: 'users' } : { ten: ql ? 'Công việc nhóm' : 'Việc của nhóm', icon: 'users', con: dsNhom };
+    var muc = dsNhom.length === 1 ? { href: dsNhom[0].href, ten: 'Việc của nhóm', icon: 'users' } : { ten: ql ? 'Nhóm' : 'Việc của nhóm', icon: 'users', con: dsNhom };
     if (ql) {
       return [
-        { muc: null, ds: [{ href: '/', ten: 'Tổng quan', icon: 'home' }] },
-        { muc: 'Điều hành', ds: [{ href: '/giao-viec/', ten: 'Giao việc', icon: 'send' }, { href: '/phe-duyet/', ten: 'Chờ duyệt', icon: 'inbox', dem: true, demViec: true }, { href: '/lich-truc/', ten: 'Lịch trực', icon: 'cal' }, muc] },
-        { muc: 'Theo dõi', ds: [{ href: '/hop-nhom/', ten: 'Họp nhóm', icon: 'meet' }, { href: '/thong-ke/', ten: 'Thống kê', icon: 'chart' }] },
-        { muc: 'Cá nhân', ds: [{ href: '/ho-so/', ten: 'Hồ sơ của tôi', icon: 'user' }] },
-        { muc: 'Quản trị', ds: [{ href: '/tai-lieu/', ten: 'Tài liệu & biểu mẫu', icon: 'file' }, { href: '/cam-nang/', ten: 'Cẩm nang', icon: 'book' }, { href: '/cai-dat/', ten: 'Cài đặt', icon: 'gear' }, { href: '/phan-hoi/', ten: 'Phản hồi hệ thống', icon: 'chat' }] }
+        { muc: null, ds: [{ href: '/', ten: 'Tổng quan', icon: 'home' },
+          { ten: 'Công việc', icon: 'send', con: [{ href: '/giao-viec/', ten: 'Giao việc' }, { href: '/phe-duyet/', ten: 'Chờ duyệt', dem: true, demViec: true }] },
+          { href: '/chuong-trinh/', ten: 'Chương trình', icon: 'flag' }, muc,
+          { ten: 'Lịch trực & Họp', icon: 'cal', con: [{ href: '/lich-truc/', ten: 'Lịch trực' }, { href: '/hop-nhom/', ten: 'Họp nhóm' }] },
+          { href: '/thong-ke/', ten: 'Thành viên', icon: 'chart' }] },
+        { muc: 'Khác', ds: [{ href: '/tai-lieu/', ten: 'Tài liệu & biểu mẫu', icon: 'file' }, { href: '/cam-nang/', ten: 'Cẩm nang', icon: 'book' }, { href: '/ho-so/', ten: 'Hồ sơ của tôi', icon: 'user' },
+          { href: '/cai-dat/', ten: 'Cài đặt', icon: 'gear' }, { href: '/phan-hoi/', ten: 'Phản hồi hệ thống', icon: 'chat' }] }
       ];
     }
     return [
-      { muc: null, ds: [{ href: '/cua-toi/', ten: 'Trang chủ', icon: 'home' }] },
-      { muc: 'Hằng ngày', ds: [{ href: '/lich-truc/#diem-danh', ten: 'Điểm danh', icon: 'clock' }, { href: '/lich-truc/', ten: 'Đăng ký ca trực', icon: 'cal' }].concat(dsNhom.length ? [muc, { href: '/hop-nhom/', ten: 'Họp nhóm', icon: 'meet' }] : [])
-        .concat(n.pt4t ? [{ href: '/giao-viec/', ten: 'Giao việc 4T', icon: 'send' }] : []) },
-      { muc: 'Của tôi', ds: [{ href: '/ho-so/', ten: 'Hồ sơ của tôi', icon: 'user' }, { href: '/thong-ke/', ten: 'Thống kê của tôi', icon: 'chart' },
-        { href: '/tai-lieu/', ten: 'Tài liệu & biểu mẫu', icon: 'file' }, { href: '/cam-nang/', ten: 'Cẩm nang', icon: 'book' }] },
-      { muc: 'Hệ thống', ds: [{ href: '/phan-hoi/', ten: 'Phản hồi hệ thống', icon: 'chat' }] }
+      { muc: null, ds: [{ href: '/cua-toi/', ten: 'Trang chủ', icon: 'home' }].concat(dsNhom.length ? [muc] : [])
+        .concat(n.pt4t ? [{ href: '/giao-viec/', ten: 'Giao việc 4T', icon: 'send' }] : [])
+        .concat([{ ten: 'Lịch trực & Họp', icon: 'cal', con: [{ href: '/lich-truc/#diem-danh', ten: 'Điểm danh' }, { href: '/lich-truc/', ten: 'Đăng ký ca trực' }].concat(dsNhom.length ? [{ href: '/hop-nhom/', ten: 'Họp nhóm' }] : []) },
+          { href: '/thong-ke/', ten: 'Thống kê của tôi', icon: 'chart' }]) },
+      { muc: 'Khác', ds: [{ href: '/ho-so/', ten: 'Hồ sơ của tôi', icon: 'user' }, { href: '/tai-lieu/', ten: 'Tài liệu & biểu mẫu', icon: 'file' }, { href: '/cam-nang/', ten: 'Cẩm nang', icon: 'book' },
+        { href: '/phan-hoi/', ten: 'Phản hồi hệ thống', icon: 'chat' }] }
     ];
   }
 
@@ -129,15 +132,18 @@
   function doc(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function ghi(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   var dongPhan = doc('bdv.menu.dong') || {}, moNho = doc('bdv.menu.mo') || {};
+  if (dongPhan['Khác'] === undefined && !/^\/(tai-lieu|cam-nang|ho-so|cai-dat|phan-hoi)\//.test(location.pathname)) dongPhan['Khác'] = true;
   var soCho = null, soViec = 0; // số mục chờ duyệt, hiện cạnh "Phê duyệt"
 
   function mucHtml(m) {
     var k = key();
+    var soCua = function (x) { return x.dem && x.demViec ? (soCho == null ? 0 : soCho + (soViec || 0)) : x.dem ? soCho : x.demViec ? soViec : 0; };
+    var nhan = function (v) { return v ? '<span class="so" aria-label="' + v + ' mục chờ duyệt">' + v + '</span>' : ''; };
     if (m.con) {
-      var dang = m.con.some(function (c) { return c.href === k; }), mo = dang || moNho[m.ten];
-      return '<div class="nho' + (mo ? ' mo' : '') + '"><button type="button" class="m" data-nho="' + m.ten + '" aria-expanded="' + !!mo + '">' + icon(m.icon) + '<span>' + m.ten + '</span>' +
+      var dang = m.con.some(function (c) { return c.href === k; }), mo = dang || moNho[m.ten], tongSo = m.con.reduce(function (t, c) { return t + (soCua(c) || 0); }, 0);
+      return '<div class="nho' + (mo ? ' mo' : '') + '"><button type="button" class="m" data-nho="' + m.ten + '" aria-expanded="' + !!mo + '">' + icon(m.icon) + '<span>' + m.ten + '</span>' + (mo ? '' : nhan(tongSo)) +
         '<svg class="mui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' + ICON.chev + '</svg></button>' +
-        '<div class="con">' + m.con.map(function (c) { return '<a href="' + c.href + '"' + (c.href === k ? ' aria-current="page"' : '') + '>' + c.ten + '</a>'; }).join('') + '</div></div>';
+        '<div class="con">' + m.con.map(function (c) { return '<a href="' + c.href + '"' + (c.href === k ? ' aria-current="page"' : '') + ' style="display:flex;align-items:center">' + c.ten + nhan(soCua(c)) + '</a>'; }).join('') + '</div></div>';
     }
     var sl = m.dem && m.demViec ? (soCho == null ? null : soCho + (soViec || 0)) : m.dem ? soCho : m.demViec ? soViec : 0;
     var so = sl ? '<span class="so" aria-label="' + sl + ' mục chờ duyệt">' + sl + '</span>' : '';
@@ -381,6 +387,6 @@
   };
 
   if (!window.BDV && !document.querySelector('script[src^="/dangnhap.js"]')) {
-    var dn = document.createElement('script'); dn.src = '/dangnhap.js?v=2612231103'; dn.onload = ve; document.body.appendChild(dn);
+    var dn = document.createElement('script'); dn.src = '/dangnhap.js?v=2612231105'; dn.onload = ve; document.body.appendChild(dn);
   }
 })();
