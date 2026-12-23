@@ -37,7 +37,12 @@
   .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 4px; }
   .tabs button { border: 1px solid var(--line); background: none; border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--muted); }
-  .tabs button b { margin-left: 4px; } .tabs button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); font-weight: 600; background: rgba(26,86,196,.08); }
+  .tabs button b { margin-left: 4px; }
+  .khu { display: flex; gap: 4px; background: var(--track); border-radius: 12px; padding: 4px; margin: 16px 0 0; width: fit-content; max-width: 100%; }
+  .khu button { border: 0; background: none; border-radius: 9px; padding: 8px 20px; font-size: 14.5px; color: var(--muted); font-weight: 600; }
+  .khu button[aria-pressed=true] { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(31,59,107,.12); }
+  .khu b { display: inline-block; min-width: 20px; margin-left: 8px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-size: 12px; padding: 0 6px; text-align: center; }
+  .khu b.k { background: var(--card); color: var(--muted); } .tabs button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); font-weight: 600; background: rgba(26,86,196,.08); }
   .req { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
   .req:last-child { border-bottom: 0; }
   .req .s { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; margin-top: 2px; }
@@ -56,14 +61,14 @@
   @media (max-width: 820px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 560px) { .req { grid-template-columns: 1fr; } .req .b { justify-content: flex-start; } .req input { flex: 1 1 100%; width: auto; } }
 </style>
-<link rel="stylesheet" href="/giao-dien.css?v=2612231154">
+<link rel="stylesheet" href="/giao-dien.css?v=2612231156">
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <div>
       <h1>Chờ duyệt</h1>
-      <div class="sub">Mọi việc và yêu cầu của tất cả các nhóm đang chờ quản lý duyệt · lọc theo nhóm bên dưới</div>
+      <div class="sub">Công việc của các nhóm và yêu cầu ca trực đang chờ quản lý duyệt</div>
     </div>
     <button class="ghost" id="reload" type="button">Tải lại</button>
   </div>
@@ -72,7 +77,7 @@
 </div>
 <div id="toast" role="status"></div>
 
-<script src="/dangnhap.js?v=2612231154"></script>
+<script src="/dangnhap.js?v=2612231156"></script>
 <script>
 (function () {
   var THU = ['', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
@@ -145,29 +150,49 @@
       '<div class="b"><span class="pill ' + (duyet ? 'ok">Đã duyệt' : 'bad">' + esc(y.trangThai)) + '</span>' +
       (y.nguoiDuyet ? '<span class="s">' + esc(y.nguoiDuyet) + (y.duyetLuc ? ' · ' + esc(y.duyetLuc) : '') + '</span>' : '') + '</div></div>';
   }
-  /* Một danh sách chung cho mọi thứ chờ quản lý duyệt (23/12/2026): lọc theo nhóm (Truyền thông, Nghiệp vụ, CSDL - CSVC, Nội vụ, Lịch trực của mọi nhóm).
-     Việc của nhóm = nhiệm vụ đã qua phụ trách chính; yêu cầu = lịch trực, kiểm kê / cho mượn CSVC, chủ nhật xanh. */
-  var NHOM = [['', 'Tất cả'], ['4t', 'Truyền thông'], ['nghiep-vu', 'Nghiệp vụ'], ['csdl-csvc', 'CSDL - CSVC'], ['noi-vu', 'Nội vụ'], ['truc', 'Lịch trực']];
-  var nh = '', lichSu = false;
-  function nhomYc(y) { return y.kieu === 'kiemKe' || y.kieu === 'choMuon' || y.kieu === 'cnXanh' ? 'csdl-csvc' : 'truc'; }
+  /* Chờ duyệt chia 2 khu (23/12/2026):
+     • Công việc — nhiệm vụ của các nhóm (đã qua phụ trách chính) + lịch kiểm kê, cho mượn tài sản; lọc theo nhóm.
+     • Ca trực — đổi ca, xin vắng, thêm ca, trực đột xuất, xin vắng Chủ nhật xanh; lọc theo loại; có "Đã xử lý gần đây". */
+  var NHOM = [['', 'Tất cả'], ['4t', 'Truyền thông'], ['nghiep-vu', 'Nghiệp vụ'], ['csdl-csvc', 'CSDL - CSVC'], ['noi-vu', 'Nội vụ']];
+  var LOAI_CA = [['', 'Tất cả'], ['doi', 'Đổi ca'], ['vang', 'Xin vắng'], ['them', 'Thêm ca'], ['dx', 'Trực đột xuất'], ['cnx', 'Chủ nhật xanh']];
+  var khu = location.hash === '#ca' ? 'ca' : 'viec', nh = '', lc = '', lichSu = false;
+  function laCa(y) { return y.kieu !== 'kiemKe' && y.kieu !== 'choMuon'; }
+  function loaiCa(y) { return y.kieu === 'cnXanh' ? 'cnx' : y.kieu === 'dotXuat' ? 'dx' : y.loai === 'Thêm ca' ? 'them' : y.loai === 'Xin vắng' || y.loai === 'Huỷ ca' ? 'vang' : 'doi'; }
+  function chips(ds, chon, attr, dem) {
+    return '<div class="tabs" style="margin:0 0 6px">' + ds.map(function (n) {
+      return '<button type="button" ' + attr + '="' + n[0] + '" aria-pressed="' + (chon === n[0] && !lichSu) + '"' + (n[0] && !dem[n[0]] ? ' style="opacity:.55"' : '') + '>' + n[1] + ' <b>' + (dem[n[0]] || 0) + '</b></button>'; }).join('');
+  }
   function ve() {
     $('reload').style.display = '';
     if (!D && !V) return;
-    var ds = [];
-    (V ? V.ds : []).forEach(function (v, i) { ds.push({ nhom: v.nhom, html: dongViec(v, i, 'ql') }); });
-    (D ? D.choDuyet : []).forEach(function (y) { ds.push({ nhom: nhomYc(y), html: dongCho(y) }); });
-    var dem = { '': ds.length }; ds.forEach(function (x) { dem[x.nhom] = (dem[x.nhom] || 0) + 1; });
-    var tn = (V && V.choTN || []).map(function (v, i) { return { nhom: v.nhom, html: dongViec(v, i, 'tn') }; }).filter(function (x) { return !nh || x.nhom === nh; });
-    var loc2 = ds.filter(function (x) { return !nh || x.nhom === nh; });
-    var chip = '<div class="tabs" style="margin:0 0 6px">' + NHOM.map(function (n) {
-      return '<button type="button" data-nh="' + n[0] + '" aria-pressed="' + (nh === n[0] && !lichSu) + '"' + (n[0] && !dem[n[0]] ? ' style="opacity:.55"' : '') + '>' + n[1] + ' <b>' + (dem[n[0]] || 0) + '</b></button>'; }).join('') +
-      '<button type="button" data-ls="1" aria-pressed="' + lichSu + '" style="margin-left:auto">Đã xử lý gần đây</button></div>';
+    var cho = D ? D.choDuyet : [];
+    // khu Công việc
+    var cv = [];
+    (V ? V.ds : []).forEach(function (v, i) { cv.push({ k: v.nhom, html: dongViec(v, i, 'ql') }); });
+    cho.filter(function (y) { return !laCa(y); }).forEach(function (y) { cv.push({ k: 'csdl-csvc', html: dongCho(y) }); });
+    // khu Ca trực
+    var ca = cho.filter(laCa).map(function (y) { return { k: loaiCa(y), html: dongCho(y) }; });
+    var demOf = function (ds) { var d = { '': ds.length }; ds.forEach(function (x) { d[x.k] = (d[x.k] || 0) + 1; }); return d; };
+    var dCv = demOf(cv), dCa = demOf(ca);
+    var so = function (n) { return '<b class="' + (n ? '' : 'k') + '">' + n + '</b>'; };
+    var dau = '<div class="khu"><button type="button" data-khu="viec" aria-pressed="' + (khu === 'viec') + '">Công việc' + so(cv.length) + '</button>' +
+      '<button type="button" data-khu="ca" aria-pressed="' + (khu === 'ca') + '">Ca trực' + so(ca.length) + '</button></div>';
     var than;
-    if (lichSu) than = D && D.daXuLy.length ? D.daXuLy.map(dongXong).join('') : '<div class="empty">Chưa có yêu cầu nào được xử lý gần đây.</div>';
-    else than = (loc2.length ? loc2.map(function (x) { return x.html; }).join('') : '<div class="empty">Không có gì chờ duyệt' + (nh ? ' ở mục này' : '') + '. 🎉</div>') +
-      (tn.length ? '<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--accent);font-size:14px">Đang chờ phụ trách chính duyệt (' + tn.length + ') — quản lý có thể duyệt luôn nếu cần</summary>' + tn.map(function (x) { return x.html; }).join('') + '</details>' : '');
-    $('app').innerHTML = '<div class="panel" style="margin-top:14px">' + chip + than + '</div>';
-    $('foot').innerHTML = 'Việc của nhóm đi qua 2 cấp: phụ trách chính của mảng duyệt trước, rồi đến quản lý. Lịch trực, CSVC, chủ nhật xanh duyệt xong thì trang tương ứng tự cập nhật.';
+    if (khu === 'viec') {
+      var tn = (V && V.choTN || []).map(function (v, i) { return { k: v.nhom, html: dongViec(v, i, 'tn') }; }).filter(function (x) { return !nh || x.k === nh; });
+      var l1 = cv.filter(function (x) { return !nh || x.k === nh; });
+      than = chips(NHOM, nh, 'data-nh', dCv) + '</div>' +
+        (l1.length ? l1.map(function (x) { return x.html; }).join('') : '<div class="empty">Không có công việc nào chờ duyệt' + (nh ? ' ở nhóm này' : '') + '. 🎉</div>') +
+        (tn.length ? '<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--accent);font-size:14px">Đang chờ phụ trách chính duyệt (' + tn.length + ') — quản lý có thể duyệt luôn nếu cần</summary>' + tn.map(function (x) { return x.html; }).join('') + '</details>' : '');
+      $('foot').innerHTML = 'Nhiệm vụ của nhóm đi qua 2 cấp: phụ trách chính của mảng duyệt trước, rồi đến quản lý. Lịch kiểm kê và cho mượn tài sản thuộc nhóm CSDL - CSVC.';
+    } else {
+      var l2 = ca.filter(function (x) { return !lc || x.k === lc; });
+      than = chips(LOAI_CA, lc, 'data-lc', dCa) + '<button type="button" data-ls="1" aria-pressed="' + lichSu + '">Đã xử lý gần đây</button></div>' +
+        (lichSu ? (D && D.daXuLy.length ? D.daXuLy.map(dongXong).join('') : '<div class="empty">Chưa có yêu cầu nào được xử lý gần đây.</div>')
+          : l2.length ? l2.map(function (x) { return x.html; }).join('') : '<div class="empty">Không có yêu cầu ca trực nào chờ duyệt. 🎉</div>');
+      $('foot').innerHTML = 'Yêu cầu của thành viên mọi nhóm: đổi ca, xin vắng, thêm ca, trực đột xuất, xin vắng Chủ nhật xanh. Duyệt xong lịch trực tự cập nhật.';
+    }
+    $('app').innerHTML = dau + '<div class="panel" style="margin-top:12px">' + than + '</div>';
   }
   $('app').addEventListener('click', function (e) {
     var vb = e.target.closest('button[data-vok]');
@@ -183,7 +208,9 @@
       return;
     }
     var b = e.target.closest('button'); if (!b || (!D && !V)) return;
-    if (b.dataset.nh !== undefined) { nh = b.dataset.nh; lichSu = false; ve(); return; }
+    if (b.dataset.khu) { khu = b.dataset.khu; lichSu = false; try { history.replaceState(null, '', '#' + (khu === 'ca' ? 'ca' : 'viec')); } catch (er) {} ve(); return; }
+    if (b.dataset.nh !== undefined) { nh = b.dataset.nh; ve(); return; }
+    if (b.dataset.lc !== undefined) { lc = b.dataset.lc; lichSu = false; ve(); return; }
     if (b.dataset.ls) { lichSu = !lichSu; ve(); return; }
     if (b.dataset.ok === undefined || busy) return;
     var r = b.closest('.req'), ok = b.dataset.ok === '1', gc = r.querySelector('input');
@@ -203,6 +230,6 @@
   setInterval(function () { if (!document.hidden && D && !busy) tai(); }, 120000);
 })();
 </script>
-<script src="/menu.js?v=2612231154"></script>
+<script src="/menu.js?v=2612231156"></script>
 </body>
 </html>
