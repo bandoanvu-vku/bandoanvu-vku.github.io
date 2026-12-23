@@ -70,6 +70,8 @@
   .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 14px; overflow-x: auto; }
   .tabs button { flex: none; background: none; border: 0; border-bottom: 3px solid transparent; padding: 9px 12px; color: var(--muted); font-weight: 600; }
   .tabs button[aria-selected=true] { color: var(--accent); border-bottom-color: var(--accent); }
+  .ctg-hang { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; } .ctg-hang .ctg { margin: 3px 0; }
+  .act > .may, .act > .note { grid-column: 2; }
   .ctg { margin: 3px 0 4px; font-size: 12.5px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   .ctg .pill.ct { background: #e8f0fd; color: #1F3B6B; text-decoration: none; font-weight: 600; }
   .ctg select { font-size: 12.5px; max-width: 320px; padding: 3px 6px; border-radius: 7px; }
@@ -160,12 +162,12 @@
     .kpis { grid-template-columns: repeat(2, 1fr); }
     .act { grid-template-columns: 46px 1fr; gap: 4px 10px; padding: 12px; }
     .date { padding-right: 8px; } .date b { font-size: 20px; }
-    .tasks, .note { grid-column: 1 / -1; }
+    .tasks, .act > .note, .act > .may { grid-column: 1 / -1; }
     .hide-s { display: none; }
     th, td { padding: 9px 8px; }
   }
 </style>
-<link rel="stylesheet" href="/giao-dien.css?v=2612231156">
+<link rel="stylesheet" href="/giao-dien.css?v=2612231157">
 </head>
 <body>
 <div class="wrap">
@@ -200,7 +202,7 @@
 </div>
 <div id="toast" role="status"></div>
 
-<script src="/dangnhap.js?v=2612231156"></script>
+<script src="/dangnhap.js?v=2612231157"></script>
 <script>
 (function () {
   var NHAN = { ctt: 'Content Tuổi trẻ', cvp: 'Content VPĐ', dtt: 'Thiết kế Tuổi trẻ', dvp: 'Thiết kế VPĐ', photo: 'Chụp hình', chinh: 'Chỉnh hình', dang: 'Đăng bài' };
@@ -504,7 +506,7 @@
     return '<div class="act">' +
       (d ? '<div class="date"><b>' + ('0' + d.getDate()).slice(-2) + '</b><span>Th' + (d.getMonth() + 1) + '</span></div>'
          : '<div class="date none"><b>Chưa có ngày</b></div>') +
-      '<div><h3>' + esc(h.ten) + '</h3>' + nhanCt(t, h) + nhanIn(t, h) + '<div class="meta">' +
+      '<div><h3>' + esc(h.ten) + '</h3><div class="ctg-hang">' + nhanCt(t, h) + nhanIn(t, h) + '</div><div class="meta">' +
         '<span class="pill ' + s.ma + '">' + s.chu + (s.can ? ' ' + s.xong + '/' + s.can : '') + '</span>' + kh +
         (h.mucDo ? '<span class="pill plain">Ưu tiên: ' + esc(h.mucDo) + '</span>' : '') +
         (h.viTri ? '<span>Đăng: ' + esc(h.viTri) + '</span>' : '') +
@@ -658,7 +660,7 @@
   setInterval(function () { if (!document.hidden && !busy && D) tai(true); }, 180000);
 })();
 </script>
-<script src="/hoat-dong.js?v=2612231156"></script>
-<script src="/menu.js?v=2612231156"></script>
+<script src="/hoat-dong.js?v=2612231157"></script>
+<script src="/menu.js?v=2612231157"></script>
 </body>
 </html>
