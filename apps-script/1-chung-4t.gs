@@ -112,89 +112,23 @@ function doPost(e) {
     // Quản lý xem thử bằng giao diện thành viên của một nhóm: chỉ các thao tác đọc, dữ liệu lọc như thành viên nhóm đó
     if (req.xemNhu) {
       if (nd.vaiTro !== 'quanLy' || !Object.prototype.hasOwnProperty.call(TEN_NHOM, req.xemNhu)) throw loiQuyen_('Không dùng được chế độ xem như thành viên.');
-      const chiXem = ['data', 'nhom', 'tongquan', 'cuaToi', 'lichTruc', 'thongKe', 'hoSo', 'taiLieu', 'camNang', 'cnXanh', 'kiemKe', 'hopNhom', 'congVan', 'muonTra', 'phanHoi', 'hienTrang', 'doanVu', 'nghiepVu', 'lichThanhVien', 'quanLyTruc', 'hoanCanh', 'vppKiemKe', 'vppGdn', 'veSinh', 'chuongTrinh', 'dieuHanh'];
+      const chiXem = CHI_XEM; void ['data', 'nhom', 'tongquan', 'cuaToi', 'lichTruc', 'thongKe', 'hoSo', 'taiLieu', 'camNang', 'cnXanh', 'kiemKe', 'hopNhom', 'congVan', 'muonTra', 'phanHoi', 'hienTrang', 'doanVu', 'nghiepVu', 'lichThanhVien', 'quanLyTruc', 'hoanCanh', 'vppKiemKe', 'vppGdn', 'veSinh', 'chuongTrinh', 'dieuHanh'];
       if (chiXem.indexOf(body.action) === -1) throw new Error('Đang xem bằng giao diện thành viên (chỉ xem). Chuyển về "Giao diện quản lý" ở thanh trên cùng để thao tác.');
       nd = Object.assign({}, nd, { vaiTro: 'thanhVien', nhom: [req.xemNhu], xemThu: true });
     }
-    const doc = {
-      toi: function () { return nd; },
-      data: function () { canNhom_(nd, '4t'); const d = Object.assign({}, layDuLieu(req.moi === true)); d.nutSheet = nutSheet_(nd, '4t'); try { ganCtChoData_(nd, d); } catch (e) { d.loiGanCt = String(e.message || e); } try { inAnChoData_(d); } catch (e) {} try { mayAnhChoData_(d); } catch (e) {} try { d.sinhNhat = sinhNhatSap_(d); } catch (e) { d.sinhNhat = { ds: [], loi: String(e.message || e) }; } return d; },
-      ganCt4t: function () { return ganCt4t_(nd, req); },
-      datInAn4t: function () { return datInAn4t_(nd, req); },
-      mayAnh4t: function () { return mayAnh4t_(nd, req); },
-      nhom: function () { const n = String(req.n || ''); canNhom_(nd, n); const d = layNhom(n, req.moi === true); if (n === NHOM_CSVC) { try { d.viecTuDong = viecCongVanNhiemVu_(nd.ten); } catch (e) { d.viecTuDong = []; } } d.nutSheet = nutSheet_(nd, n); return d; },
-      dieuHanh: function () { const d = dieuHanh_(nd, req); d.nutSheet = nutSheet_(nd, 'chung'); return d; },
-      tongquan: function () { const d = locTongQuan_(layTongQuan(req.moi === true), nd); if (nd.vaiTro === 'quanLy') d.nutSheet = nutSheet_(nd, 'chung'); return d; },
-      cuaToi: function () { const o = cuaToi_(nd, req.moi === true); o.truc = trucTuanNay_(nd); try { if (nd.nhom.indexOf(NHOM_CSVC) > -1) o.viec = o.viec.concat(viecCongVanNhiemVu_(nd.ten)); } catch (e) {} try { o.viec = o.viec.concat(viecCtCuaToi_(nd.ten)); } catch (e) {} return o; },
-      lichTruc: function () { const d = lichTruc_(nd, req.tuan); d.nutSheet = nutSheet_(nd, 'truc'); try { d.veSinh = tomTatVeSinh_(nd); } catch (e) { d.veSinh = null; } return d; },
-      dangKyTruc: function () { return dangKyTruc_(nd, req); },
-      huyTruc: function () { return huyTruc_(nd, req); },
-      diemDanh: function () { return diemDanh_(nd, req); },
-      datViTri: function () { return datViTri_(nd, req); },
-      guiYeuCau: function () { return guiYeuCau_(nd, req); },
-      rutYeuCau: function () { return rutYeuCau_(nd, req); },
-      duyetTruc: function () { return duyetTruc_(nd, req); },
-      pheDuyet: function () { return pheDuyet_(nd, req); },
-      thongKe: function () { return thongKe_(nd, req); },
-      hoSo: function () { return hoSoCuaToi_(nd); },
-      luuHoSo: function () { return luuHoSo_(nd, req); },
-      luuLichHoc: function () { return luuLichHoc_(nd, req); },
-      luuLichThi: function () { return luuLichThi_(nd, req); },
-      lichThanhVien: function () { return lichThanhVien_(nd); },
-      quanLyTruc: function () { return quanLyTruc_(nd, req); },
-      hoanCanh: function () { return hoanCanh_(nd); },
-      veSinh: function () { return veSinh_(nd, req); },
-      chuongTrinh: function () { return chuongTrinh_(nd); },
-      luuChuongTrinh: function () { return luuChuongTrinh_(nd, req); },
-      luuVeSinh: function () { return luuVeSinh_(nd, req); },
-      vppKiemKe: function () { return vppKiemKe_(nd, req); },
-      vppGdn: function () { return vppGdn_(nd); },
-      luuVppGdn: function () { return luuVppGdn_(nd, req); },
-      luuNguonHoanCanh: function () { return luuNguonHoanCanh_(nd, req); },
-      luuQuanLyTruc: function () { return luuQuanLyTruc_(nd, req); },
-      taiLieu: function () { return taiLieu_(nd); },
-      luuTaiLieu: function () { return luuTaiLieu_(nd, req); },
-      camNang: function () { return camNang_(nd); },
-      luuCamNang: function () { return luuCamNang_(nd, req); },
-      caiDat: function () { return caiDat_(nd); },
-      luuCaiDat: function () { return luuCaiDat_(nd, req); },
-      cnXanh: function () { return cnXanh_(nd); },
-      luuViecCnXanh: function () { return luuViecCnXanh_(nd, req); },
-      luuCnXanh: function () { return luuCnXanh_(nd, req); },
-      xinVangCnXanh: function () { return xinVangCnXanh_(nd, req); },
-      rutXinVangCnXanh: function () { return rutXinVangCnXanh_(nd, req); },
-      duyetCnXanh: function () { return duyetCnXanh_(nd, req); },
-      kiemKe: function () { return kiemKe_(nd); },
-      congVan: function () { return congVan_(nd); },
-      luuViecCongVan: function () { return luuViecCongVan_(nd, req); },
-      muonTra: function () { return muonTra_(nd); },
-      hienTrang: function () { return hienTrang_(nd); },
-      doanVu: function () { return doanVu_(nd); },
-      nghiepVu: function () { return nghiepVu_(nd, req); },
-      luuNghiepVu: function () { return luuNghiepVu_(nd, req); },
-      luuHienTrang: function () { return luuHienTrang_(nd, req); },
-      luuMuonVe: function () { return luuMuonVe_(nd, req); },
-      luuChoMuon: function () { return luuChoMuon_(nd, req); },
-      luuLienKet: function () { return luuLienKet_(nd, req); },
-      phanHoi: function () { return phanHoi_(nd); },
-      guiPhanHoi: function () { return guiPhanHoi_(nd, req); },
-      xuLyPhanHoi: function () { return xuLyPhanHoi_(nd, req); },
-      luuKiemKe: function () { return luuKiemKe_(nd, req); },
-      hopNhom: function () { return hopNhom_(nd, req); },
-      luuHopNhom: function () { return luuHopNhom_(nd, req); },
-      hopThang: function () { return hopThang_(nd); },
-      giaoViecDs: function () { return giaoViecDs_(nd); },
-      giaoViec: function () { return giaoViec_(nd, req); },
-      giao4tDs: function () { return giao4tDs_(nd, req); },
-      giao4t: function () { return giao4t_(nd, req); },
-      duyetViecDs: function () { return duyetViecDs_(nd); },
-      duyetViec: function () { return duyetViec_(nd, req); },
-      quanLySuaTruc: function () { return quanLySuaTruc_(nd, req); },
-      congBoTruc: function () { return congBoTruc_(nd, req); }
-    };
-    if (Object.prototype.hasOwnProperty.call(doc, body.action)) return json_({ ok: true, data: doc[body.action]() });
+    const doc = bangDoc_(nd, req);
+    if (Object.prototype.hasOwnProperty.call(doc, body.action)) {
+      // Bộ nhớ câu trả lời (25-tinh-san.gs): đọc → trả bản đã tính nếu còn; ghi → đổi "phiên bản dữ liệu" để mọi bản đã tính hết hiệu lực
+      const tl = TS.DOC.indexOf(body.action) > -1 && !req._tg, khoa = tl ? khoaTl_(body.action, nd, req) : '';
+      if (tl && req.moi !== true) { const co = nhoDoc_(khoa); if (co) { DO_.nho = 1; return json_({ ok: true, data: JSON.parse(co) }); } }
+      if (!laDoc_(body.action)) tangPhienBanDl_(body.action);
+      const kq = doc[body.action]();
+      if (tl) { try { nhoDat_(khoa, JSON.stringify(kq), TS.TTL); } catch (e) {} }
+      return json_({ ok: true, data: kq });
+    }
 
     const ghi = { nhanViec: nhanViec, boNhan: boNhan, danhDauXong: danhDauXong, nhomGhi: nhomGhi };
+    tangPhienBanDl_(body.action);
     if (!Object.prototype.hasOwnProperty.call(ghi, body.action)) throw new Error('Yêu cầu không hợp lệ.');
     canNhom_(nd, body.action === 'nhomGhi' ? String(req.nhom || '') : '4t');
     req.ten = nd.ten; // tên lấy từ tài khoản đã đăng nhập, không tin tên trang gửi lên
@@ -207,9 +141,89 @@ function doPost(e) {
   }
 }
 
+/** Bảng mọi hành động (đọc + ghi) của web app cho một người dùng; dùng chung cho doPost và việc tính sẵn ở nền. */
+function bangDoc_(nd, req) {
+return {
+    toi: function () { return nd; },
+    data: function () { canNhom_(nd, '4t'); const d = Object.assign({}, layDuLieu(req.moi === true)); d.nutSheet = nutSheet_(nd, '4t'); try { ganCtChoData_(nd, d); } catch (e) { d.loiGanCt = String(e.message || e); } try { inAnChoData_(d); } catch (e) {} try { mayAnhChoData_(d); } catch (e) {} try { d.sinhNhat = sinhNhatSap_(d); } catch (e) { d.sinhNhat = { ds: [], loi: String(e.message || e) }; } return d; },
+    ganCt4t: function () { return ganCt4t_(nd, req); },
+    datInAn4t: function () { return datInAn4t_(nd, req); },
+    mayAnh4t: function () { return mayAnh4t_(nd, req); },
+    nhom: function () { const n = String(req.n || ''); canNhom_(nd, n); const d = layNhom(n, req.moi === true); if (n === NHOM_CSVC) { try { d.viecTuDong = viecCongVanNhiemVu_(nd.ten); } catch (e) { d.viecTuDong = []; } } d.nutSheet = nutSheet_(nd, n); return d; },
+    dieuHanh: function () { const d = dieuHanh_(nd, req); d.nutSheet = nutSheet_(nd, 'chung'); return d; },
+    tongquan: function () { const d = locTongQuan_(layTongQuan(req.moi === true), nd); if (nd.vaiTro === 'quanLy') d.nutSheet = nutSheet_(nd, 'chung'); return d; },
+    cuaToi: function () { const o = cuaToi_(nd, req.moi === true); o.truc = trucTuanNay_(nd); try { if (nd.nhom.indexOf(NHOM_CSVC) > -1) o.viec = o.viec.concat(viecCongVanNhiemVu_(nd.ten)); } catch (e) {} try { o.viec = o.viec.concat(viecCtCuaToi_(nd.ten)); } catch (e) {} return o; },
+    lichTruc: function () { const d = lichTruc_(nd, req.tuan); d.nutSheet = nutSheet_(nd, 'truc'); try { d.veSinh = tomTatVeSinh_(nd); } catch (e) { d.veSinh = null; } return d; },
+    dangKyTruc: function () { return dangKyTruc_(nd, req); },
+    huyTruc: function () { return huyTruc_(nd, req); },
+    diemDanh: function () { return diemDanh_(nd, req); },
+    datViTri: function () { return datViTri_(nd, req); },
+    guiYeuCau: function () { return guiYeuCau_(nd, req); },
+    rutYeuCau: function () { return rutYeuCau_(nd, req); },
+    duyetTruc: function () { return duyetTruc_(nd, req); },
+    pheDuyet: function () { return pheDuyet_(nd, req); },
+    thongKe: function () { return thongKe_(nd, req); },
+    hoSo: function () { return hoSoCuaToi_(nd); },
+    luuHoSo: function () { return luuHoSo_(nd, req); },
+    luuLichHoc: function () { return luuLichHoc_(nd, req); },
+    luuLichThi: function () { return luuLichThi_(nd, req); },
+    lichThanhVien: function () { return lichThanhVien_(nd); },
+    quanLyTruc: function () { return quanLyTruc_(nd, req); },
+    hoanCanh: function () { return hoanCanh_(nd); },
+    veSinh: function () { return veSinh_(nd, req); },
+    chuongTrinh: function () { return chuongTrinh_(nd); },
+    luuChuongTrinh: function () { return luuChuongTrinh_(nd, req); },
+    luuVeSinh: function () { return luuVeSinh_(nd, req); },
+    vppKiemKe: function () { return vppKiemKe_(nd, req); },
+    vppGdn: function () { return vppGdn_(nd); },
+    luuVppGdn: function () { return luuVppGdn_(nd, req); },
+    luuNguonHoanCanh: function () { return luuNguonHoanCanh_(nd, req); },
+    luuQuanLyTruc: function () { return luuQuanLyTruc_(nd, req); },
+    taiLieu: function () { return taiLieu_(nd); },
+    luuTaiLieu: function () { return luuTaiLieu_(nd, req); },
+    camNang: function () { return camNang_(nd); },
+    luuCamNang: function () { return luuCamNang_(nd, req); },
+    caiDat: function () { return caiDat_(nd); },
+    luuCaiDat: function () { return luuCaiDat_(nd, req); },
+    cnXanh: function () { return cnXanh_(nd); },
+    luuViecCnXanh: function () { return luuViecCnXanh_(nd, req); },
+    luuCnXanh: function () { return luuCnXanh_(nd, req); },
+    xinVangCnXanh: function () { return xinVangCnXanh_(nd, req); },
+    rutXinVangCnXanh: function () { return rutXinVangCnXanh_(nd, req); },
+    duyetCnXanh: function () { return duyetCnXanh_(nd, req); },
+    kiemKe: function () { return kiemKe_(nd); },
+    congVan: function () { return congVan_(nd); },
+    luuViecCongVan: function () { return luuViecCongVan_(nd, req); },
+    muonTra: function () { return muonTra_(nd); },
+    hienTrang: function () { return hienTrang_(nd); },
+    doanVu: function () { return doanVu_(nd); },
+    nghiepVu: function () { return nghiepVu_(nd, req); },
+    luuNghiepVu: function () { return luuNghiepVu_(nd, req); },
+    luuHienTrang: function () { return luuHienTrang_(nd, req); },
+    luuMuonVe: function () { return luuMuonVe_(nd, req); },
+    luuChoMuon: function () { return luuChoMuon_(nd, req); },
+    luuLienKet: function () { return luuLienKet_(nd, req); },
+    phanHoi: function () { return phanHoi_(nd); },
+    guiPhanHoi: function () { return guiPhanHoi_(nd, req); },
+    xuLyPhanHoi: function () { return xuLyPhanHoi_(nd, req); },
+    luuKiemKe: function () { return luuKiemKe_(nd, req); },
+    hopNhom: function () { return hopNhom_(nd, req); },
+    luuHopNhom: function () { return luuHopNhom_(nd, req); },
+    hopThang: function () { return hopThang_(nd); },
+    giaoViecDs: function () { return giaoViecDs_(nd); },
+    giaoViec: function () { return giaoViec_(nd, req); },
+    giao4tDs: function () { return giao4tDs_(nd, req); },
+    giao4t: function () { return giao4t_(nd, req); },
+    duyetViecDs: function () { return duyetViecDs_(nd); },
+    duyetViec: function () { return duyetViec_(nd, req); },
+    quanLySuaTruc: function () { return quanLySuaTruc_(nd, req); },
+    congBoTruc: function () { return congBoTruc_(nd, req); }
+  };
+}
+
 function json_(o) {
   // Thời gian xử lý ở máy chủ (ms) để đo tốc độ: tổng, đến lúc xác định người dùng, số file mở và thời gian mở
-  if (DO_.t0) o.ms = { tong: Date.now() - DO_.t0, nd: DO_.nd || 0, mo: DO_.mo, msMo: DO_.msMo };
+  if (DO_.t0) o.ms = { tong: Date.now() - DO_.t0, nd: DO_.nd || 0, mo: DO_.mo, msMo: DO_.msMo, nho: DO_.nho || 0 };
   if (DO_.tg) o.ms.tg = Object.keys(DO_.tg).map(function (k) { return [k, DO_.tg[k][0], DO_.tg[k][1]]; })
     .sort(function (a, b) { return b[2] - a[2]; }).slice(0, 25);
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);

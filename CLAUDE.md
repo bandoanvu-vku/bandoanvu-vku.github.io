@@ -195,6 +195,10 @@ Lộ trình còn lại: Đơn từ & xin nghỉ → duyệt ở Phê duyệt; Nh
 - **Thành viên** `/thong-ke/` (quản lý): 3 vùng — Giờ trực & hoạt động (cũ) · Xếp hạng đóng góp (BDVXH, dữ liệu `tongquan`) · Đóng góp trong chương trình (BDVCT che 'danhGia').
 - Hạn 4T thêm (HAN4T.sau): Chỉnh hình xong 1 ngày sau sự kiện (muộn nhất 2), Đăng bài 2 ngày sau (muộn nhất 3). Đóng góp chương trình: dòng chi tiết liệt kê cả việc truyền thông riêng 4T (sửa lỗi "6/7 nhưng chưa nhận việc nào").
 
+- **Tính sẵn & bộ nhớ câu trả lời** (23/12/2026, `25-tinh-san.gs`): doPost nhớ câu trả lời các action đọc nặng `TS.DOC` (dieuHanh, pheDuyet, duyetViecDs, data, tongquan, chuongTrinh, nhom, thongKe, hopThang, giao4tDs, giaoViecDs) theo khoá `tl2:<phiên bản>:<action>:<email>:<req>` 600 s;
+  KHÔNG nhớ lichTruc / cuaToi (phụ thuộc giờ phút). Hành động ghi (không thuộc `laDoc_`) gọi `tangPhienBanDl_` trước khi chạy → đổi phiên bản mảng 'truc' (`TS.GHI_TRUC`) hoặc 'chung'; pheDuyet/dieuHanh/thongKe phụ thuộc cả hai. `req.moi` = bỏ qua bộ nhớ.
+  Bảng action tách thành `bangDoc_(nd, req)` (dùng chung doPost + nền). `tinhSan()` chạy theo lịch 5 phút (cài bằng `batTinhSan()` trong trình sửa — cần scope `script.scriptapp`; tắt bằng `tatTinhSan()`): tính lại cho mọi quản lý (`TS.NEN_QL`) và trang nhóm + chương trình của mọi thành viên. Danh sách `CHI_XEM` (action chỉ đọc, dùng cho "xem như thành viên") giờ ở file này.
+
 ## Tốc độ (11/2026)
 
 - Mỗi lần gọi Apps Script mất sẵn ~2 giây ngoài mã của mình (khởi động + chuyển hướng) — không bớt được nếu còn dùng Apps Script.
