@@ -25,6 +25,7 @@ function dieuHanh_(nd, req) {
       const ma = gan[khoaGan4t_(t.tab, h.ten)] || '', inAn = coInAn4t_(t.tab, h, dat);
       if (h.ngay) hd4.push({ ngay: h.ngay, ten: h.ten, ct: ma });
       h.viec.forEach(function (v) {
+        if (!v.nguoi && !v.xong && !canViec4t_(h.viTri, v.key)) return; // không cần theo vị trí đăng
         viec.push({ ng: '4t', ten: (tenV[v.key] || v.key) + ' · ' + h.ten, han: hanViec4t_(h.ngay, v.key, inAn), nguoi: v.nguoi ? [v.nguoi] : [],
           xong: !!(v.xong || h.truongNhomTick), cho: false, ct: ma, link: '/4t/' });
       });

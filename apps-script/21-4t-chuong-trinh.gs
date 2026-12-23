@@ -7,6 +7,13 @@
  */
 const GAN4T = { TAB: '4T - gắn chương trình', COT: ['Tab', 'Tên hoạt động', 'Mã chương trình', 'Người gắn', 'Lúc'], NHO: 'gan4t1' };
 
+/** Việc con có cần làm theo Vị trí đăng không: "Tuổi trẻ" thì không cần Content/Des VPĐ, "VPĐ" thì không cần Content/Des Tuổi trẻ (23/12/2026). */
+function canViec4t_(viTri, key) {
+  const v = chuanHoa_(viTri);
+  if (v === 'tuổi trẻ' && (key === 'cvp' || key === 'dvp')) return false;
+  if ((v === 'vpđ' || v === 'văn phòng đoàn') && (key === 'ctt' || key === 'dtt')) return false;
+  return true;
+}
 function khoaGan4t_(tab, ten) { return chuoi_(tab) + '|' + chuanHoa_(ten); }
 /** { 'tab|tên chuẩn hoá': mã chương trình } */
 function docGan4t_() {
