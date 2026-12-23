@@ -105,6 +105,9 @@ function chuongTrinh_(nd) {
   Object.keys(tl.nguoi).forEach(function (ten) {
     const x = tl.nguoi[ten], r = dong[ten] || (dong[ten] = { ten: ten, nhom: ['4t'], ct: {}, chung: [0, 0], nhomV: [0, 0], viec: [], ngoai: true });
     r.tl = [0, 0]; r.rieng4t = x.rieng.slice();
+    // Liệt kê cả việc truyền thông riêng để dòng chi tiết khớp con số (trước chỉ đếm, không liệt kê → "6/7" nhưng "chưa nhận việc nào")
+    r.viecRieng = (x.dsRieng || []).map(function (v) { return { ten: v.viec + ' · ' + v.hd, tab: v.tab, han: v.han, trangThai: v.xong ? 'Hoàn thành' : 'Đã nhận' }; })
+      .sort(function (a, b) { return a.han < b.han ? 1 : a.han > b.han ? -1 : 0; });
     x.ds.forEach(function (v) {
       const c = ctMa[v.ma]; if (!c) return;
       r.tl[1]++; if (v.xong) r.tl[0]++; r.ct[c.ma] = 1;

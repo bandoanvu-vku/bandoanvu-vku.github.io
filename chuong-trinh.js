@@ -254,10 +254,16 @@
       h += '<tr data-dong="' + esc(r.ten) + '" style="cursor:pointer"><td><b>' + esc(r.ten) + '</b>' + (r.ngoai ? ' <span class="ct-s">(không có trong sheet tài khoản)</span>' : '') + '</td>' +
         '<td class="ct-s">' + esc(r.nhom.map(function (m) { return TEN_NGAN[m] || m; }).join(', ')) + '</td><td>' + r.soCt + '</td><td>' + r.chung[0] + ' / ' + r.chung[1] + '</td><td>' + r.nhomV[0] + ' / ' + r.nhomV[1] + '</td>' +
         '<td>' + (r.tl ? r.tl[0] + ' / ' + r.tl[1] : '<span class="ct-s">—</span>') + '</td><td>' + (r.rieng4t ? r.rieng4t[0] + ' / ' + r.rieng4t[1] : '<span class="ct-s">—</span>') + '</td></tr>';
+      var vr = r.viecRieng || [];
       if (mo) h += '<tr class="ct-mo-rong"><td colspan="7">' + (r.viec.length ? r.viec.map(function (v) {
         return '<div class="ct-vb"><a href="#" data-moct="' + esc(v.ct) + '">' + esc(v.tenCt) + '</a><span>' + esc(v.ten) + '</span><span class="ct-s">' + TEN_NGAN[v.thuoc] + ' · ' + esc(v.gd) + (v.han ? ' · hạn ' + esc(dm(v.han)) : '') + '</span>' +
           '<span class="pill ' + lopTt(v.trangThai) + '">' + esc(v.trangThai) + '</span></div>';
-      }).join('') : '<span class="ct-s">Chưa nhận việc nào.</span>') + '</td></tr>';
+      }).join('') : '') +
+        (vr.length ? '<div class="ct-s" style="margin:8px 0 2px;font-weight:600">4T · truyền thông riêng (' + vr.length + ')</div>' + vr.map(function (v) {
+          return '<div class="ct-vb"><span class="ct-s">Timeline ' + esc(v.tab) + '</span><span>' + esc(v.ten) + '</span><span class="ct-s">' + (v.han ? 'ngày ' + esc(dm(v.han)) : 'chưa có ngày') + '</span>' +
+            '<span class="pill ' + lopTt(v.trangThai) + '">' + esc(v.trangThai) + '</span></div>';
+        }).join('') : '') +
+        (!r.viec.length && !vr.length ? '<span class="ct-s">Chưa nhận việc nào.</span>' : '') + '</td></tr>';
     });
     nd.innerHTML = h + '</tbody></table></div></div>';
   }

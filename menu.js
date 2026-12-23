@@ -34,8 +34,7 @@
     if (ql) {
       return [
         { muc: null, ds: [{ href: '/', ten: 'Tổng quan', icon: 'home' }] },
-        { muc: 'Điều hành', ds: [{ href: '/giao-viec/', ten: 'Giao việc', icon: 'send' }, { href: '/duyet-viec/', ten: 'Duyệt việc', icon: 'check', demViec: true },
-          { href: '/phe-duyet/', ten: 'Phê duyệt', icon: 'inbox', dem: true }, { href: '/lich-truc/', ten: 'Lịch trực', icon: 'cal' }, muc] },
+        { muc: 'Điều hành', ds: [{ href: '/giao-viec/', ten: 'Giao việc', icon: 'send' }, { href: '/phe-duyet/', ten: 'Chờ duyệt', icon: 'inbox', dem: true, demViec: true }, { href: '/lich-truc/', ten: 'Lịch trực', icon: 'cal' }, muc] },
         { muc: 'Theo dõi', ds: [{ href: '/hop-nhom/', ten: 'Họp nhóm', icon: 'meet' }, { href: '/thong-ke/', ten: 'Thống kê', icon: 'chart' }] },
         { muc: 'Cá nhân', ds: [{ href: '/ho-so/', ten: 'Hồ sơ của tôi', icon: 'user' }] },
         { muc: 'Quản trị', ds: [{ href: '/tai-lieu/', ten: 'Tài liệu & biểu mẫu', icon: 'file' }, { href: '/cam-nang/', ten: 'Cẩm nang', icon: 'book' }, { href: '/cai-dat/', ten: 'Cài đặt', icon: 'gear' }, { href: '/phan-hoi/', ten: 'Phản hồi hệ thống', icon: 'chat' }] }
@@ -140,7 +139,7 @@
         '<svg class="mui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' + ICON.chev + '</svg></button>' +
         '<div class="con">' + m.con.map(function (c) { return '<a href="' + c.href + '"' + (c.href === k ? ' aria-current="page"' : '') + '>' + c.ten + '</a>'; }).join('') + '</div></div>';
     }
-    var sl = m.dem ? soCho : m.demViec ? soViec : 0;
+    var sl = m.dem && m.demViec ? (soCho == null ? null : soCho + (soViec || 0)) : m.dem ? soCho : m.demViec ? soViec : 0;
     var so = sl ? '<span class="so" aria-label="' + sl + ' mục chờ duyệt">' + sl + '</span>' : '';
     return '<a class="m" href="' + m.href + '"' + (m.href === k ? ' aria-current="page"' : '') + '>' + icon(m.icon) + '<span>' + m.ten + '</span>' + so + '</a>';
   }
@@ -382,6 +381,6 @@
   };
 
   if (!window.BDV && !document.querySelector('script[src^="/dangnhap.js"]')) {
-    var dn = document.createElement('script'); dn.src = '/dangnhap.js?v=2612111149'; dn.onload = ve; document.body.appendChild(dn);
+    var dn = document.createElement('script'); dn.src = '/dangnhap.js?v=2612231059'; dn.onload = ve; document.body.appendChild(dn);
   }
 })();

@@ -36,6 +36,8 @@ function giaoViec_(nd, req) {
     if (!ten) throw new Error('Nhập tên nhiệm vụ.');
     const chinh = chuoi_(req.chinh), hoTro = (req.hoTro || []).map(chuoi_).filter(function (t, i, a) { return t && t !== chinh && a.indexOf(t) === i; });
     [chinh].concat(hoTro).forEach(function (t) { if (t && d.thanhVien.indexOf(t) === -1) throw new Error(t + ' không có trong danh sách thành viên nhóm.'); });
+    // Việc đã giao chính thức phải có hạn (23/12/2026); chưa có người = "Chưa giao" (bản nháp), không tính vào tiến độ
+    if (chinh && !isoNgay_(req.han)) throw new Error('Đã giao cho người phụ trách thì cần đặt hạn hoàn thành (hoặc để "Chưa giao").');
     const mucDo = MUC_DO.indexOf(req.mucDo) > -1 ? req.mucDo : '';
     if (req.han && !isoNgay_(req.han)) throw new Error('Hạn không hợp lệ.');
     const vals = { mang: chuoi_(req.mang).slice(0, 150), moTa: String(req.moTa || '').slice(0, 2000), ghiChu: chuoi_(req.ghiChu).slice(0, 500) };

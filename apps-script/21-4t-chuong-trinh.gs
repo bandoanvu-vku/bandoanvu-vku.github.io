@@ -70,6 +70,7 @@ function tl4tTheoCt_() {
       const r = nguoi[v.nguoi] || (nguoi[v.nguoi] = { ct: [0, 0], rieng: [0, 0], ds: [] });
       const k = ma ? 'ct' : 'rieng'; r[k][1]++; if (v.xong) r[k][0]++;
       if (ma) r.ds.push({ ma: ma, hd: h.ten, viec: tenViec[v.key] || v.key, han: h.ngay || '', xong: !!v.xong });
+      else (r.dsRieng = r.dsRieng || []).push({ tab: t.tab, hd: h.ten, viec: tenViec[v.key] || v.key, han: h.ngay || '', xong: !!v.xong });
     });
   }); });
   return { theoCt: theoCt, nguoi: nguoi };
@@ -78,11 +79,12 @@ function tl4tTheoCt_() {
 /* ------------------------------------------------ 4T: hạn từng việc con + đánh dấu in ấn (Trâm, 04/12/2026) */
 /*
  * Content / Design phải xong trước sự kiện 1–2 ngày → hạn nên xong = ngày − 2, muộn nhất = ngày − 1.
- * Design có in ấn: trước 3–4 ngày → hạn = ngày − 4, muộn nhất = ngày − 3. Việc khác (chụp, chỉnh hình, đăng bài): hạn = ngày diễn ra.
+ * Design có in ấn: trước 3–4 ngày → hạn = ngày − 4, muộn nhất = ngày − 3. Chụp hình: ngày diễn ra. Chỉnh hình: ngày + 1 (muộn nhất + 2), đăng bài: ngày + 2 (muộn nhất + 3) — HAN4T.sau.
  * "Có in ấn": tự nhận theo chữ trong tên / mô tả / ghi chú (IN_AN_TU), hoặc phụ trách chính 4T / quản lý đánh dấu (tab "4T - in ấn" sheet lịch trực,
  * Tab | Tên hoạt động | In ấn (Có/Không) | Người | Lúc; dòng sau ghi đè; ô trống = theo tự nhận). Không ghi gì vào Timeline.
  */
-const HAN4T = { cd: [2, 1], in: [4, 3], VIEC_CD: ['ctt', 'cvp', 'dtt', 'dvp'], DES: ['dtt', 'dvp'], TAB: '4T - in ấn', NHO: 'inan4t1' };
+// sau: việc làm SAU sự kiện (23/12/2026): chỉnh hình xong 1 ngày sau (muộn nhất 2), đăng bài 2 ngày sau (muộn nhất 3)
+const HAN4T = { cd: [2, 1], in: [4, 3], VIEC_CD: ['ctt', 'cvp', 'dtt', 'dvp'], DES: ['dtt', 'dvp'], sau: { chinh: [1, 2], dang: [2, 3] }, TAB: '4T - in ấn', NHO: 'inan4t1' };
 const IN_AN_TU = /in ấn|bản in|\bin\b.*(poster|standee|backdrop|banner)|standee|backdrop|băng rôn|banner|poster|pano|tờ rơi|thiệp|bảng tên|in màu/i;
 
 function docInAn4t_() {
@@ -104,6 +106,7 @@ function truNgay4t_(iso, n) { const p = iso.split('-'), d = new Date(+p[0], +p[1
 /** Hạn nên xong của một việc con (chuỗi yyyy-MM-dd) hoặc '' khi hoạt động chưa có ngày. */
 function hanViec4t_(ngay, key, inAn) {
   if (!ngay) return '';
+  if (HAN4T.sau[key]) return truNgay4t_(ngay, -HAN4T.sau[key][0]);
   if (HAN4T.VIEC_CD.indexOf(key) === -1) return ngay;
   return truNgay4t_(ngay, inAn && HAN4T.DES.indexOf(key) > -1 ? HAN4T.in[0] : HAN4T.cd[0]);
 }
@@ -116,7 +119,7 @@ function inAnChoData_(d) {
     if (coInAn4t_(t.tab, h, dat)) d.inAn[t.tab + '|' + h.dong] = true;
     if (Object.prototype.hasOwnProperty.call(dat, k)) d.inAnTay[t.tab + '|' + h.dong] = dat[k];
   }); });
-  d.hanQuyTac = { cd: HAN4T.cd, inAn: HAN4T.in, viecCd: HAN4T.VIEC_CD, des: HAN4T.DES };
+  d.hanQuyTac = { cd: HAN4T.cd, inAn: HAN4T.in, viecCd: HAN4T.VIEC_CD, des: HAN4T.DES, sau: HAN4T.sau };
 }
 function ghiInAn4t_(nd, tab, ten, gt) {
   const s = damBaoTab_(sheetTruc_(), HAN4T.TAB, ['Tab', 'Tên hoạt động', 'In ấn', 'Người', 'Lúc'], [80, 320, 80, 160, 140]);

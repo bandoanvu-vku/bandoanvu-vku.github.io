@@ -165,7 +165,7 @@
     th, td { padding: 9px 8px; }
   }
 </style>
-<link rel="stylesheet" href="/giao-dien.css?v=2612111149">
+<link rel="stylesheet" href="/giao-dien.css?v=2612231059">
 </head>
 <body>
 <div class="wrap">
@@ -200,7 +200,7 @@
 </div>
 <div id="toast" role="status"></div>
 
-<script src="/dangnhap.js?v=2612111149"></script>
+<script src="/dangnhap.js?v=2612231059"></script>
 <script>
 (function () {
   var NHAN = { ctt: 'Content Tuổi trẻ', cvp: 'Content VPĐ', dtt: 'Thiết kế Tuổi trẻ', dvp: 'Thiết kế VPĐ', photo: 'Chụp hình', chinh: 'Chỉnh hình', dang: 'Đăng bài' };
@@ -389,11 +389,12 @@
       '<div class="kpi' + (tre ? ' alert' : '') + '"><div class="v">' + tre + '<small>' + (chuaNgay ? ' · ' + chuaNgay + ' chưa có ngày' : '') + '</small></div><div class="l">Hoạt động đã qua ngày, chưa xong</div></div>';
   }
   /* Hạn từng việc con: content/design trước sự kiện 2 ngày (muộn nhất 1), design in ấn trước 4 ngày (muộn nhất 3); việc khác = ngày diễn ra */
-  function qt() { return D.hanQuyTac || { cd: [2, 1], inAn: [4, 3], viecCd: ['ctt', 'cvp', 'dtt', 'dvp'], des: ['dtt', 'dvp'] }; }
+  function qt() { var q = D.hanQuyTac || { cd: [2, 1], inAn: [4, 3], viecCd: ['ctt', 'cvp', 'dtt', 'dvp'], des: ['dtt', 'dvp'] }; if (!q.sau) q.sau = { chinh: [1, 2], dang: [2, 3] }; return q; }
   function coIn(t, h) { return !!(D.inAn || {})[t.tab + '|' + h.dong]; }
   function cong2(iso, n) { var d = ngay(iso); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function hanV(t, h, key) {
     if (!h.ngay) return null; var q = qt();
+    if (q.sau[key]) return { han: cong2(h.ngay, q.sau[key][0]), chot: cong2(h.ngay, q.sau[key][1]), rieng: true, sau: true };
     if (q.viecCd.indexOf(key) === -1) return { han: h.ngay, chot: h.ngay, rieng: false };
     var a = coIn(t, h) && q.des.indexOf(key) > -1 ? q.inAn : q.cd;
     return { han: cong2(h.ngay, -a[0]), chot: cong2(h.ngay, -a[1]), rieng: true, inAn: a === q.inAn };
@@ -536,7 +537,7 @@
     var f = [['all', 'Tất cả'], ['todo', 'Chưa xong'], ['open', 'Chưa có người nhận'], ['mine', 'Có việc của tôi'], ['tre', 'Trễ hạn'], ['ct', 'Thuộc chương trình'], ['rieng', 'Riêng 4T']];
     $('view').innerHTML = '<div class="filters">' + f.map(function (x) {
         return '<button type="button" data-loc="' + x[0] + '" aria-pressed="' + (loc === x[0]) + '">' + x[1] + '</button>';
-      }).join('') + '</div>' + '<div class="quytac">Hạn: <b>content, design</b> xong trước sự kiện 2 ngày (muộn nhất 1 ngày) · <b>design có in ấn</b> trước 4 ngày (muộn nhất 3 ngày) · chụp, chỉnh hình, đăng bài theo ngày diễn ra.</div>' +
+      }).join('') + '</div>' + '<div class="quytac">Hạn: <b>content, design</b> xong trước sự kiện 2 ngày (muộn nhất 1 ngày) · <b>design có in ấn</b> trước 4 ngày (muộn nhất 3 ngày) · chụp hình đúng ngày diễn ra · <b>chỉnh hình</b> xong 1 ngày sau (muộn nhất 2) · <b>đăng bài</b> 2 ngày sau (muộn nhất 3).</div>' +
       (ds.length ? ds.map(function (o) { return theHoatDong(o.t, o.h); }).join('')
         : '<div class="empty-box">' + (K.ds.length ? 'Không có hoạt động nào khớp bộ lọc.' : K.ten + ' chưa có hoạt động nào' + (K.t ? ' trong sheet.' : ' (tính theo ngày của hoạt động).')) + '</div>');
   }
@@ -657,7 +658,7 @@
   setInterval(function () { if (!document.hidden && !busy && D) tai(true); }, 180000);
 })();
 </script>
-<script src="/hoat-dong.js?v=2612111149"></script>
-<script src="/menu.js?v=2612111149"></script>
+<script src="/hoat-dong.js?v=2612231059"></script>
+<script src="/menu.js?v=2612231059"></script>
 </body>
 </html>
