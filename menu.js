@@ -387,6 +387,6 @@
   };
 
   if (!window.BDV && !document.querySelector('script[src^="/dangnhap.js"]')) {
-    var dn = document.createElement('script'); dn.src = '/dangnhap.js?v=2612231105'; dn.onload = ve; document.body.appendChild(dn);
+    var dn = document.createElement('script'); dn.src = '/dangnhap.js?v=2612231106'; dn.onload = ve; document.body.appendChild(dn);
   }
 })();

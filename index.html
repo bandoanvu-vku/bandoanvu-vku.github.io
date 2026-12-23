@@ -24,7 +24,7 @@
   .cap a { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 13px; }
   .g { display: grid; gap: 18px; }
   .g-top { grid-template-columns: 1.55fr 1fr; }
-  .g-mid { grid-template-columns: 1.55fr 1fr; margin-top: 18px; }
+  .g-mid { grid-template-columns: 1.4fr 1fr; margin-top: 18px; align-items: start; }
   /* hero */
   .hero { position: relative; overflow: hidden; background: var(--navy); color: #fff; border-radius: 22px; padding: 26px 28px; box-shadow: var(--sh2); display: grid; grid-template-columns: 170px 1fr; gap: 26px; align-items: center; min-height: 230px; }
   .hero::before { content: ""; position: absolute; right: -80px; top: -90px; width: 300px; height: 300px; border-radius: 50%; background: rgba(76,134,232,.22); }
@@ -74,7 +74,7 @@
   /* tải */
   .ld { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 13.5px; }
   .ld .a { flex: 0 0 30px; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; }
-  .ld .nm { flex: 0 0 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ld .nm { flex: 0 0 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ld .b { flex: 1; height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; } .ld .b i { display: block; height: 100%; border-radius: 99px; }
   .ld .v { flex: 0 0 74px; text-align: right; font-size: 12.5px; font-weight: 600; }
   /* lịch */
@@ -109,7 +109,7 @@
   .lich-ds .li { display: flex; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13.5px; } .lich-ds .li:first-child { border-top: 0; }
   .lich-ds .li b { flex: 0 0 60px; color: var(--navy); }
 </style>
-<link rel="stylesheet" href="/giao-dien.css?v=2612231105">
+<link rel="stylesheet" href="/giao-dien.css?v=2612231106">
 </head>
 <body>
 <div class="wrap">
@@ -122,7 +122,7 @@
   </div>
   <div class="foot" id="foot"></div>
 </div>
-<script src="/dangnhap.js?v=2612231105"></script>
+<script src="/dangnhap.js?v=2612231106"></script>
 <script>
 (function () {
   var D = null, mo = '';
@@ -159,7 +159,7 @@
     return '<section class="hero"><div class="ring">' + vong(p == null ? 0 : p, 70, 14, '#4C86E8', 'rgba(255,255,255,.12)') +
       '<span>' + (p == null ? '<b>—</b>tuần này<br>chưa có việc' : '<b>' + p + '%</b>việc tuần này<br>đã xong') + '</span></div>' +
       '<div><div class="k">Tình hình tuần ' + dm(D.dauTuan) + ' – ' + dm(D.cuoiTuan) + '</div><h2>' + esc(D.cau) + '</h2>' +
-      '<div class="st"><div><b>' + tt.xong + '/' + tt.tong + '</b>việc hạn trong tuần đã xong</div>' +
+      '<div class="st"><div>' + (tt.tong ? '<b>' + tt.xong + '/' + tt.tong + '</b>việc hạn trong tuần đã xong' : '<b>0</b>việc đã giao có hạn trong tuần') + '</div>' +
       (D.truoc && D.truoc.pctTuan != null && p != null ? '<div><b>' + (p - D.truoc.pctTuan >= 0 ? '+' : '') + (p - D.truoc.pctTuan) + '%</b>so với tuần trước</div>' : '') +
       '<div><b>' + D.soCtChay + '</b>chương trình đang chạy</div></div></div></section>';
   }
@@ -285,6 +285,6 @@
   setInterval(function () { if (!document.hidden && D) tai(false); }, 180000);
 })();
 </script>
-<script src="/menu.js?v=2612231105"></script>
+<script src="/menu.js?v=2612231106"></script>
 </body>
 </html>
