@@ -182,6 +182,19 @@ Lộ trình còn lại: Đơn từ & xin nghỉ → duyệt ở Phê duyệt; Nh
   cửa sổ hôm nay → hết CN tuần sau, chia Tuần này / Tuần sau, khớp hoạt động "Sinh nhật …" trong Timeline (đã có / chưa lên plan); trả `data.sinhNhat`; khung vàng `#sinhNhat` dưới KPI, tự mở khi còn người chưa lên plan. KHÔNG trả năm sinh.
   Đóng góp (người dùng chọn: CHƯA tính điểm, KHÔNG nhận xét định tính): Nội vụ + quản lý xem tất cả, thành viên xem dòng mình. Việc chương trình của tôi gộp vào Trang chủ (`cuaToi.viec`, `tuDong:'ct'`, `viecCtCuaToi_`).
 
+## Sắp xếp lại (23/12/2026, theo góp ý "dashboard chưa giống dashboard")
+
+- Nguyên tắc: trang xem / thống kê = dashboard (nhìn là hiểu, chỉ tô màu chỗ bất thường, số có so sánh, không có form); trang công việc = kiểu quản lý công việc (danh sách xem trước, bấm mới sửa).
+- **Tổng quan `/`** (quản lý) viết lại hoàn toàn, máy chủ `24-dieu-hanh.gs` (action `dieuHanh`, chỉ quản lý, nhớ `dieuhanh1` 120 s): gom việc con 4T (hạn theo HAN4T, bỏ Content/Des không cần theo Vị trí đăng — `canViec4t_`), nhiệm vụ 3 nhóm, đầu việc chương trình.
+  Việc CHƯA CÓ NGƯỜI = "chưa giao", không tính vào tiến độ / trễ. Bỏ việc có hạn cũ hơn 60 ngày. Khối: hero navy (% việc có hạn trong tuần đã xong + câu tóm tắt) · 2 thẻ cảnh báo (trễ hạn, chưa giao) · 3 thẻ nhỏ (chờ duyệt, đến hạn 3 ngày, thiếu hạn) — bấm thẻ mở danh sách ·
+  tình trạng chương trình (đỏ: có việc trễ hoặc ≤3 ngày mà <70% · vàng: còn việc chưa giao hoặc ≤7 ngày mà <50%) · tải thành viên (quá tải ≥ max(8, 2×TB), rảnh = 0) · lịch 14 ngày (chương trình, họp nhóm, hoạt động 4T, chấm = có việc đến hạn) · mức đầy đủ dữ liệu theo nhóm (việc chưa xong có đủ người + hạn).
+  "So với tuần trước": mỗi lần tính ghi 1 dòng / ngày vào tab "Tổng quan - mốc ngày" sheet lịch trực, so với dòng gần nhất trong 7–10 ngày trước. Trang cũ (tab theo nhóm) bỏ; xếp hạng chuyển sang trang Thành viên.
+- **Menu** (menu.js `cauHinh`): quản lý = Tổng quan · Công việc ▸ (Giao việc, Chờ duyệt) · Chương trình (`/chuong-trinh/`) · Nhóm ▸ · Lịch trực & Họp ▸ · Thành viên; phần "Khác" (thu gọn sẵn): Tài liệu, Cẩm nang, Hồ sơ, Cài đặt, Phản hồi. Thành viên: Trang chủ · Việc của nhóm · (Giao việc 4T) · Lịch trực & Họp ▸ · Thống kê của tôi + Khác. Mục con hiện được số chờ (`dem`/`demViec`).
+- **Chờ duyệt** `/phe-duyet/` gộp "Duyệt việc" (2 vùng: Việc của nhóm `#viec` = action `duyetViecDs`/`duyetViec` · Lịch trực · CSVC · CN xanh `#yc`); `/duyet-viec/` chỉ chuyển hướng.
+- **Giao việc**: 4T danh sách chỉ xem (tóm tắt + lọc Tất cả / Chưa giao đủ / 7 ngày tới), form giao mới ẩn sau nút "+ Giao hoạt động mới", đổi người chỉ khi bấm "Đổi người" trên hoạt động. Nhóm khác: form ẩn sau "+ Giao nhiệm vụ mới"; **đã chọn phụ trách chính thì bắt buộc có hạn** (kiểm ở cả máy chủ `8-giao-viec.gs`).
+- **Thành viên** `/thong-ke/` (quản lý): 3 vùng — Giờ trực & hoạt động (cũ) · Xếp hạng đóng góp (BDVXH, dữ liệu `tongquan`) · Đóng góp trong chương trình (BDVCT che 'danhGia').
+- Hạn 4T thêm (HAN4T.sau): Chỉnh hình xong 1 ngày sau sự kiện (muộn nhất 2), Đăng bài 2 ngày sau (muộn nhất 3). Đóng góp chương trình: dòng chi tiết liệt kê cả việc truyền thông riêng 4T (sửa lỗi "6/7 nhưng chưa nhận việc nào").
+
 ## Tốc độ (11/2026)
 
 - Mỗi lần gọi Apps Script mất sẵn ~2 giây ngoài mã của mình (khởi động + chuyển hướng) — không bớt được nếu còn dùng Apps Script.
