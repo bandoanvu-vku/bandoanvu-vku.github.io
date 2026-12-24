@@ -168,7 +168,7 @@
     th, td { padding: 9px 8px; }
   }
 </style>
-<link rel="stylesheet" href="/giao-dien.css?v=2612241640">
+<link rel="stylesheet" href="/giao-dien.css?v=2612241642">
 </head>
 <body>
 <div class="wrap">
@@ -203,7 +203,7 @@
 </div>
 <div id="toast" role="status"></div>
 
-<script src="/dangnhap.js?v=2612241640"></script>
+<script src="/dangnhap.js?v=2612241642"></script>
 <script>
 (function () {
   var NHAN = { ctt: 'Content Tuổi trẻ', cvp: 'Content VPĐ', dtt: 'Thiết kế Tuổi trẻ', dvp: 'Thiết kế VPĐ', photo: 'Chụp hình', chinh: 'Chỉnh hình', dang: 'Đăng bài' };
@@ -439,7 +439,7 @@
       ' <button type="button" class="lk" data-act="moGan" ' + id + '>' + (g ? 'Đổi' : 'Gắn chương trình') + '</button></div>';
   }
   /* Máy ảnh của việc Chụp hình: chọn Máy 1 / Máy 2, người chụp bấm Nhận máy / Trả máy */
-  // Gọn (Trâm, 24/12/2026): chưa dùng máy thì chỉ có nút nhỏ "📷 Mượn máy" (người chụp / phụ trách 4T); đã chọn / đang giữ / đã trả = 1 nhãn nhỏ + nút
+  // Gọn (Trâm, 24/12/2026): chưa dùng máy thì chỉ có nút nhỏ "📷 Dùng máy" (người chụp / phụ trách 4T); đã chọn / đang giữ / đã trả = 1 nhãn nhỏ + nút
   var moMay = {};
   function dongMay(t, h) {
     var p = h.viec.filter(function (v) { return v.key === 'photo'; })[0];
@@ -448,7 +448,7 @@
     var id = 'data-tab="' + esc(t.tab) + '" data-dong="' + h.dong + '"', dangNhan = m.nhan && !m.tra;
     if (!m.may && !dangNhan) {
       if (!duoc) return '';
-      if (!moMay[k]) return '<div class="may"><button type="button" class="lk may-mo" data-act="moChonMay" ' + id + ' title="Chỉ cần khi chụp bằng máy ảnh của Ban">📷 Mượn máy</button></div>';
+      if (!moMay[k]) return '<div class="may"><button type="button" class="lk may-mo" data-act="moChonMay" ' + id + ' title="Bấm khi dùng máy ảnh của Ban để chụp cho hoạt động này">📷 Dùng máy ảnh</button></div>';
       return '<div class="may">📷 <select data-act="chonMay" ' + id + ' aria-label="Chọn máy ảnh"><option value="">— Chọn máy —</option>' +
         D.mayTrangThai.ds.map(function (x) { var g = D.mayTrangThai.dangGiu[x], ban = g && !(g.tab === t.tab && g.hd === h.ten);
           return '<option value="' + esc(x) + '"' + (ban ? ' disabled' : '') + '>' + esc(x) + (ban ? ' — đang ở ' + esc(tenNgan(g.nguoi)) : '') + '</option>'; }).join('') +
@@ -676,7 +676,7 @@
   setInterval(function () { if (!document.hidden && !busy && D) tai(true); }, 180000);
 })();
 </script>
-<script src="/hoat-dong.js?v=2612241640"></script>
-<script src="/menu.js?v=2612241640"></script>
+<script src="/hoat-dong.js?v=2612241642"></script>
+<script src="/menu.js?v=2612241642"></script>
 </body>
 </html>
