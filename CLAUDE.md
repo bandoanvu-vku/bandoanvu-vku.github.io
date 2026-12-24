@@ -210,6 +210,10 @@ Lộ trình còn lại: Đơn từ & xin nghỉ → duyệt ở Phê duyệt; Nh
 
 ## Tốc độ (11/2026)
 
+- **Tải sẵn gộp** (24/12/2026): action `goiNhieu` {ds:[[action, req], …]} (≤10, chỉ action đọc, dùng chung bộ nhớ câu trả lời, dừng sau ~20 s) — 1 lần gọi web app thay cho nhiều lần (mỗi lần ~2 s cố định).
+  dangnhap.js `BDV.taiNhieu(ds)` lưu từng kết quả vào `bdv.c.*` (+ khoá riêng `bdv.cuatoi.data`, `bdv.tq.data`, `bdv4t.data`, `bdv.<nhom>.data` của các trang còn bộ đệm riêng);
+  4 giây sau khi mở trang bất kỳ, `dsTaiSan()` tải sẵn các trang hay mở theo vai trò (quản lý: dieuHanh, pheDuyet, duyetViecDs, lichTruc, chuongTrinh, giaoViecDs, giao4tDs, hopThang; thành viên: cuaToi, lichTruc, tongquan, chuongTrinh, trang nhóm + hopNhom của mình), bỏ trang đang mở và bản lưu < 5 phút. **req tải sẵn phải giống hệt req trang tự gửi**, thêm trang mới thì thêm vào `dsTaiSan`.
+
 - Mỗi lần gọi Apps Script mất sẵn ~2 giây ngoài mã của mình (khởi động + chuyển hướng) — không bớt được nếu còn dùng Apps Script.
 - Trình duyệt: `BDV.tai(action, req, ve)` (dangnhap.js) vẽ ngay bản lưu `bdv.c.*` trong localStorage rồi vẽ lại khi có bản mới;
   `T.tai(app, …)` (chung.js) bọc thêm xử lý lỗi; `khoi()` trong hoat-dong.js dùng nó cho mọi tab con. Chỉ action trong mảng `DOC` được lưu;

@@ -116,6 +116,7 @@ function doPost(e) {
       if (chiXem.indexOf(body.action) === -1) throw new Error('Đang xem bằng giao diện thành viên (chỉ xem). Chuyển về "Giao diện quản lý" ở thanh trên cùng để thao tác.');
       nd = Object.assign({}, nd, { vaiTro: 'thanhVien', nhom: [req.xemNhu], xemThu: true });
     }
+    if (body.action === 'goiNhieu') return json_({ ok: true, data: goiNhieu_(nd, req) });
     const doc = bangDoc_(nd, req);
     if (Object.prototype.hasOwnProperty.call(doc, body.action)) {
       // Bộ nhớ câu trả lời (25-tinh-san.gs): đọc → trả bản đã tính nếu còn; ghi → đổi "phiên bản dữ liệu" để mọi bản đã tính hết hiệu lực
@@ -139,6 +140,28 @@ function doPost(e) {
       canDangNhap: !!(err && err.canDangNhap), khongQuyen: !!(err && err.khongQuyen)
     });
   }
+}
+
+/** Đọc nhiều action trong MỘT lần gọi web app (trình duyệt tải sẵn các trang hay mở, đỡ ~2 giây chờ mỗi lần gọi).
+ *  req.ds = [[action, req], …] (tối đa 10, chỉ action đọc); dùng chung bộ nhớ câu trả lời như doPost; quá ~20 giây thì dừng, phần còn lại trả thieu. */
+function goiNhieu_(nd, req) {
+  const ds = Array.isArray(req.ds) ? req.ds.slice(0, 10) : [], kq = [];
+  for (let i = 0; i < ds.length; i++) {
+    const a = String(ds[i] && ds[i][0] || ''), r = (ds[i] && typeof ds[i][1] === 'object' && ds[i][1]) || {};
+    if (Date.now() - DO_.t0 > 20000) { kq.push({ ok: false, thieu: true }); continue; }
+    if (a === 'goiNhieu' || !laDoc_(a)) { kq.push({ ok: false, error: 'Không đọc gộp được: ' + a }); continue; }
+    if (nd.xemThu && CHI_XEM.indexOf(a) === -1) { kq.push({ ok: false, error: 'Chỉ xem.' }); continue; }
+    try {
+      const doc = bangDoc_(nd, r);
+      if (!Object.prototype.hasOwnProperty.call(doc, a)) throw new Error('Yêu cầu không hợp lệ.');
+      const tl = TS.DOC.indexOf(a) > -1, khoa = tl ? khoaTl_(a, nd, r) : '';
+      let d = null;
+      if (tl) { const co = nhoDoc_(khoa); if (co) d = JSON.parse(co); }
+      if (!d) { d = doc[a](); if (tl) { try { nhoDat_(khoa, JSON.stringify(d), TS.TTL); } catch (e) {} } }
+      kq.push({ ok: true, data: d });
+    } catch (err) { kq.push({ ok: false, error: String((err && err.message) || err) }); }
+  }
+  return { kq: kq };
 }
 
 /** Bảng mọi hành động (đọc + ghi) của web app cho một người dùng; dùng chung cho doPost và việc tính sẵn ở nền. */

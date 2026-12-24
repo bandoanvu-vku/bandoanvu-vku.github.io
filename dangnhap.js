@@ -182,7 +182,7 @@
   /* ---------- bộ nhớ đệm trên trình duyệt (hiện ngay dữ liệu lần trước, cập nhật ngầm) ---------- */
   // Chỉ các thao tác đọc mới được lưu; mọi thao tác ghi thành công sẽ xoá toàn bộ bộ đệm. Đăng xuất / đổi tài khoản cũng xoá (xoaBanLuu).
   var DOC = ['data', 'nhom', 'tongquan', 'cuaToi', 'lichTruc', 'thongKe', 'hoSo', 'taiLieu', 'camNang', 'cnXanh', 'kiemKe', 'hopNhom', 'hopThang',
-    'congVan', 'muonTra', 'phanHoi', 'hienTrang', 'doanVu', 'nghiepVu', 'pheDuyet', 'caiDat', 'giaoViecDs', 'duyetViecDs', 'giao4tDs', 'lichThanhVien', 'quanLyTruc', 'hoanCanh', 'vppKiemKe', 'vppGdn', 'veSinh', 'chuongTrinh', 'dieuHanh'];
+    'congVan', 'muonTra', 'phanHoi', 'hienTrang', 'doanVu', 'nghiepVu', 'pheDuyet', 'caiDat', 'giaoViecDs', 'duyetViecDs', 'giao4tDs', 'lichThanhVien', 'quanLyTruc', 'hoanCanh', 'vppKiemKe', 'vppGdn', 'veSinh', 'chuongTrinh', 'dieuHanh', 'goiNhieu', 'congVanDi'];
   var K_C = 'bdv.c.', HAN_C = 3 * 86400000;
   function khoaC(action, req) {
     var r = {}; Object.keys(req || {}).sort().forEach(function (k) { if (k !== 'moi') r[k] = req[k]; });
@@ -213,6 +213,40 @@
       if (ve && s !== chuoiCu) ve(d, false);
       return d;
     });
+  }
+
+  /* BDV.taiNhieu([[action, req], …]): đọc nhiều action trong MỘT lần gọi máy chủ (goiNhieu) rồi lưu từng kết quả vào bộ đệm
+     như BDV.tai — lần sau mở trang đó sẽ hiện ngay. Trả Promise mảng kết quả ({ok, data} | {ok:false, error}). */
+  var KHOA_CU = { cuaToi: function () { return 'bdv.cuatoi.data'; }, tongquan: function () { return 'bdv.tq.data'; },
+    data: function () { return 'bdv4t.data'; }, nhom: function (r) { return r.n ? 'bdv.' + r.n + '.data' : ''; } };
+  function taiNhieu(ds) {
+    if (!ds.length) return Promise.resolve([]);
+    return goi('goiNhieu', { ds: ds }).then(function (o) {
+      (o.kq || []).forEach(function (x, i) {
+        if (!x || !x.ok) return;
+        var a = ds[i][0], r = ds[i][1] || {};
+        if (DOC.indexOf(a) > -1) ghiC(khoaC(a, r), x.data);
+        var k = KHOA_CU[a] && KHOA_CU[a](r); // các trang còn đọc bộ đệm riêng (Trang chủ, trang nhóm, 4T)
+        if (k) { try { localStorage.setItem(k, JSON.stringify(x.data)); } catch (e) {} }
+      });
+      return o.kq || [];
+    });
+  }
+  // Danh sách trang hay mở theo vai trò (req phải giống hệt lúc trang tự tải, để trúng bộ đệm)
+  function dsTaiSan() {
+    var n = hieuLuc(); if (!n) return [];
+    var ql = n.vaiTro === 'quanLy', p = location.pathname, ds;
+    if (ql) ds = [['dieuHanh', {}], ['pheDuyet', {}], ['duyetViecDs', {}], ['lichTruc', {}], ['chuongTrinh', {}], ['giaoViecDs', {}], ['giao4tDs', {}], ['hopThang', {}]];
+    else {
+      ds = [['cuaToi', {}], ['lichTruc', {}], ['tongquan', {}], ['chuongTrinh', {}]];
+      (n.nhom || []).forEach(function (m) { ds.push(m === '4t' ? ['data', {}] : ['nhom', { n: m }]); ds.push(['hopNhom', { nhom: m }]); });
+    }
+    var boQua = { '/': ['dieuHanh'], '/cua-toi/': ['cuaToi', 'tongquan'], '/4t/': ['data'], '/lich-truc/': ['lichTruc'], '/phe-duyet/': ['pheDuyet', 'duyetViecDs'],
+      '/giao-viec/': ['giaoViecDs', 'giao4tDs'], '/chuong-trinh/': ['chuongTrinh'], '/hop-nhom/': ['hopThang'] }[p] || [];
+    return ds.filter(function (x) {
+      if (boQua.indexOf(x[0]) > -1 || (x[0] === 'nhom' && p === '/' + x[1].n + '/')) return false;
+      var o = docC(khoaC(x[0], x[1])); return !o || Date.now() - o.luc > 300000; // bản lưu còn mới (< 5 phút) thì thôi
+    }).slice(0, 10);
   }
 
   function goi(action, req) {
@@ -250,6 +284,7 @@
     duocXem: function (ma) { var n = hieuLuc(); return !!n && (n.vaiTro === 'quanLy' || (n.nhom || []).indexOf(ma) > -1); },
     goi: goi,
     tai: tai,
+    taiNhieu: taiNhieu,
     xoaBoDem: xoaC,
     veCong: veCong,
     moDangNhap: moHop,
@@ -264,13 +299,11 @@
       if (JSON.stringify(nd) !== JSON.stringify(nguoi)) { nguoi = nd; ghi(K_NG, nguoi); bao(); }
     }).catch(function () {});
   }
-  // Tải sẵn ngầm dữ liệu trang hay mở (Lịch trực; quản lý thêm Phê duyệt) để lần đầu mở trang đó cũng hiện ngay
+  // Tải sẵn ngầm (1 lần gọi máy chủ cho cả gói) dữ liệu các trang hay mở theo vai trò → bấm sang trang đó hiện ngay, rồi cập nhật lại ngầm
   setTimeout(function () {
     if (!nguoi || document.hidden) return;
-    var ds = location.pathname === '/lich-truc/' ? [] : ['lichTruc'];
-    if (nguoi.vaiTro === 'quanLy' && !xemNhu && location.pathname !== '/phe-duyet/') ds.push('pheDuyet');
-    ds.forEach(function (a) { var o = docC(khoaC(a, {})); if (!o || Date.now() - o.luc > 300000) tai(a, {}).catch(function () {}); });
-  }, 6000);
+    taiNhieu(dsTaiSan()).catch(function () {});
+  }, 4000);
   var nap = function () { setTimeout(sanSang, nguoi ? 2500 : 300); };
   if (document.readyState === 'complete') nap(); else window.addEventListener('load', nap);
 })();
