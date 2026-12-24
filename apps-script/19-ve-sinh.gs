@@ -175,5 +175,5 @@ function tomTatVeSinh_(nd) {
   };
   const toi = tk.tv.filter(function (x) { return x.email === nd.email; })[0];
   const gon = function (x) { return { ten: x.ten, lan: x.lan }; };
-  return { phuTrach: phuTrachVs_(), tuanNay: ngayTuan(t1), tuanSau: ngayTuan(themNgay_(t1, 7)), nhieu: tk.nhieu.map(gon), it: tk.it.map(gon), toi: toi ? toi.lan : null, soBuoi: tk.soBuoi };
+  return { phuTrach: phuTrachVs_(), tuanNay: ngayTuan(t1), tuanSau: ngayTuan(themNgay_(t1, 7)), nhieu: tk.nhieu.map(gon), it: tk.it.map(gon), tatCa: tk.tv.map(gon), toiTen: nd.ten, toi: toi ? toi.lan : null, soBuoi: tk.soBuoi };
 }

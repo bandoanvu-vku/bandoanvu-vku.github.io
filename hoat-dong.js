@@ -120,6 +120,7 @@
     '.hd .hdd .tv{display:flex;flex-wrap:wrap;gap:4px 6px}.hd .hdd .tv span{font-size:12.5px;border-radius:999px;padding:1px 9px;background:var(--track,#e9edf3)}.hd .hdd .tv span.co{background:rgba(27,175,122,.14)}' +
     '.hd .hdd .tv span.vang{background:var(--bad-soft,#fde7e5);color:var(--bad,#b3261e)}.hd .hdd .tre{color:var(--bad,#b3261e);font-weight:700}' +
     '.hd .hdd .hang{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin-top:8px}.hd .hdd .bc{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--bg);white-space:pre-line;font-size:13.5px}';
+  css += '.vsbd{margin-top:10px}.vsbd-dau{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;color:#5d6b80;margin-bottom:6px}.vsbd-chu-tb i{display:inline-block;width:0;height:11px;border-left:2px dashed #8a96a8;margin-right:6px;vertical-align:-1px}.vsbd-ds{columns:2 340px;column-gap:28px}.vsbd-h{display:grid;grid-template-columns:minmax(110px,170px) 1fr 86px;gap:8px;align-items:center;padding:3px 4px;border-radius:6px;break-inside:avoid;font-size:13px}.vsbd-h:hover{background:rgba(76,134,232,.08)}.vsbd-h.ban{background:rgba(76,134,232,.12)}.vsbd-h.ban .vsbd-ten{font-weight:700}.vsbd-ten{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vsbd-ray{position:relative;height:12px;background:#EDF1F7;border-radius:4px}.vsbd-cot{position:absolute;left:0;top:0;bottom:0;background:#4C86E8;border-radius:4px;min-width:0}.vsbd-tb{position:absolute;top:-3px;bottom:-3px;border-left:2px dashed #8a96a8}.vsbd-so{font-size:12.5px;white-space:nowrap}.vsbd-so em{font-style:normal;color:#8a5a00;font-size:11.5px}.vsbd-rong{margin-top:8px;color:#5d6b80;font-size:13px}@media(max-width:560px){.vsbd-h{grid-template-columns:110px 1fr 74px}}';
   css += '.hd .dong.dk{grid-template-columns:minmax(150px,200px) 1fr auto}@media (max-width:640px){.hd .dong.dk{grid-template-columns:1fr auto}.hd .dong.dk .cho{grid-column:1/-1;order:3}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -1028,21 +1029,31 @@
       '<textarea data-vs-mau rows="7" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;line-height:1.5">' + esc(d.mau) + '</textarea>' +
       '<div class="nut" style="justify-content:flex-start"><button class="b1" type="button" data-hd="vsLuuMau">Lưu mẫu</button><button class="b3" type="button" data-hd="vsMauGoc">Về mẫu mặc định</button></div></details>') + '</div>';
     var tk = d.thongKe, so = tk.tv.length;
-    var hang = function (ds, mau) {
-      return ds.length ? ds.map(function (x, i) {
-        return '<div class="dong" style="grid-template-columns:32px 1fr auto"><div><span class="pill ' + mau + '">' + (i + 1) + '</span></div><div class="ng"><b>' + esc(x.ten) + '</b><span>' + esc(nhomChu(x.nhom)) + '</span></div><div class="nut"><b>' + x.lan + '</b>&nbsp;lần</div></div>';
-      }).join('') : '<div class="trong-k">Chưa có buổi nào được chốt.</div>';
-    };
     var xh = '<div class="khung"><h3>Xếp hạng trực vệ sinh</h3><div class="mo-ta">' + tk.soBuoi + ' buổi đã chốt · ' + so + ' thành viên. Thành viên xem bảng này ở trang Lịch trực để cân đối lịch các tuần sau.</div>' +
-      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px"><div><div class="nhom-t">🏅 Nhiều lượt nhất</div>' + hang(tk.nhieu, 'p-mo') + '</div>' +
-      '<div><div class="nhom-t">⚠️ Ít lượt nhất — nên ưu tiên trực các ngày vệ sinh tới</div>' + hang(tk.it, 'p-cho') + '</div></div>' +
-      '<details><summary>Số lần của tất cả thành viên</summary><div class="cho" style="margin:8px 0">' + tk.tv.map(function (x) { return '<span class="ten">' + esc(x.ten) + ' <b>' + x.lan + '</b></span>'; }).join('') + '</div></details></div>';
+      bieuDoVs(tk.tv, tk.nhieu, tk.it, '', tk.soBuoi) + '</div>';
     var ls = '<div class="khung"><h3>Lịch sử trực vệ sinh (' + d.lichSu.length + ')</h3>' + (d.lichSu.length ? '<div style="overflow-x:auto"><table class="bang"><thead><tr><th>Ngày</th><th>Giờ</th><th style="text-align:right">Số người</th><th>Người trực vệ sinh</th><th>Trạng thái</th></tr></thead><tbody>' +
       d.lichSu.map(function (x) {
         return '<tr><td><b>' + x.thu + ' ' + dm(x.ngay) + '</b></td><td>' + esc(x.gio) + '</td><td style="text-align:right"><b>' + x.nguoi.length + '</b></td><td>' + (x.nguoi.length ? esc(x.nguoi.join(', ')) : '<span class="mo-ta">Không ai có ca trực</span>') + '</td>' +
           '<td>' + (x.chot ? '<span class="pill p-mo">Đã chốt</span>' : '<span class="pill p-cho">Dự kiến</span>') + '</td></tr>';
       }).join('') + '</tbody></table></div>' : '<div class="trong-k">Chưa có buổi trực vệ sinh nào.</div>') + '</div>';
     o.el.innerHTML = '<div class="hd">' + chon + xep + tb + xh + ls + '</div>';
+  }
+  // Biểu đồ số lượt trực vệ sinh (cột ngang, nhiều → ít, vạch trung bình; 🏅 3 nhiều nhất, ⚠ 5 ít nhất) — giống hệt bản trong lich-truc/index.html
+  function bieuDoVs(ds, nhieu, it, toi, soBuoi) {
+    if (!soBuoi) return '<div class="vsbd-rong">Chưa có buổi trực vệ sinh nào được chốt — biểu đồ số lượt sẽ hiện sau buổi đầu tiên.</div>';
+    var max = 1, tong = 0; ds.forEach(function (x) { if (x.lan > max) max = x.lan; tong += x.lan; });
+    var tb = ds.length ? tong / ds.length : 0, viTb = Math.min(100, tb / max * 100);
+    var la = {}, it5 = {}; (nhieu || []).forEach(function (x) { la[x.ten] = 1; }); (it || []).forEach(function (x) { it5[x.ten] = 1; });
+    var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var tbChu = (Math.round(tb * 10) / 10).toString().replace('.', ',');
+    return '<div class="vsbd"><div class="vsbd-dau"><span>' + soBuoi + ' buổi đã chốt · ' + ds.length + ' thành viên</span><span class="vsbd-chu-tb"><i></i>Trung bình ' + tbChu + ' lượt / người</span></div><div class="vsbd-ds">' +
+      ds.slice().sort(function (a, b) { return b.lan - a.lan || a.ten.localeCompare(b.ten, 'vi'); }).map(function (x) {
+        var ban = toi && x.ten === toi;
+        return '<div class="vsbd-h' + (ban ? ' ban' : '') + '" title="' + e(x.ten) + ': ' + x.lan + ' lượt (trung bình ' + tbChu + ')">' +
+          '<span class="vsbd-ten">' + (la[x.ten] ? '🏅 ' : '') + e(x.ten) + (ban ? ' (bạn)' : '') + '</span>' +
+          '<span class="vsbd-ray"><span class="vsbd-cot" style="width:' + (x.lan / max * 100) + '%"></span><span class="vsbd-tb" style="left:' + viTb + '%"></span></span>' +
+          '<span class="vsbd-so"><b>' + x.lan + '</b>' + (it5[x.ten] ? ' <em>⚠ nên trực</em>' : '') + '</span></div>';
+      }).join('') + '</div></div>';
   }
   // Khung chọn người trực vệ sinh: người có ca trực ngày đó lên trước, rồi ít lượt trước
   function xepVs(o, t, c, khoa) {
@@ -1091,7 +1102,7 @@
   function novLich(el) { nvSo(el, ['lichHoc'], 'novLich'); }
 
   /* ================= Nội vụ: đợt đăng ký trực · lịch học · lịch thi (16-lich-hoc-thi.gs) ================= */
-  if (!window.BDVLH && !document.querySelector('script[src^="/lich-hoc.js"]')) { var lhs = document.createElement('script'); lhs.src = '/lich-hoc.js?v=2612241112'; document.head.appendChild(lhs); }
+  if (!window.BDVLH && !document.querySelector('script[src^="/lich-hoc.js"]')) { var lhs = document.createElement('script'); lhs.src = '/lich-hoc.js?v=2612241404'; document.head.appendChild(lhs); }
   var THU_DAI = ['chủ nhật', 'thứ 2', 'thứ 3', 'thứ 4', 'thứ 5', 'thứ 6', 'thứ 7'];
   function mocChu(m) { var p = String(m).split(' '); return p[1] + ' ' + THU_DAI[thu(p[0])] + ' ' + dm(p[0]); }
   function gioSo(g) { return (Math.round(g * 10) / 10).toString().replace('.', ','); }
@@ -1771,7 +1782,7 @@
   function napCt(cb) {
     if (window.BDVCT) { cb(); return; }
     var s = document.querySelector('script[src^="/chuong-trinh.js"]');
-    if (!s) { s = document.createElement('script'); s.src = '/chuong-trinh.js?v=2612241112'; document.head.appendChild(s); }
+    if (!s) { s = document.createElement('script'); s.src = '/chuong-trinh.js?v=2612241404'; document.head.appendChild(s); }
     s.addEventListener('load', cb);
   }
   function nhomTrang() { var m = location.pathname.match(/^\/(4t|nghiep-vu|csdl-csvc|noi-vu)\//); return m ? m[1] : ''; }
