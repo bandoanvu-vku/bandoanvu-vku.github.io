@@ -21,7 +21,7 @@ function thongKe_(nd, req) {
   const bang = bangTaiKhoan_(), theoEmail = {}, nguoi = {};
   const tao = function (ten, email, nhom) {
     if (!nguoi[ten]) {
-      nguoi[ten] = { ten: ten, email: email || '', nhom: [], gioDangKy: 0, gioTruc: 0, gioDotXuat: 0, gioCho: 0, soCa: 0, vang: 0,
+      nguoi[ten] = { ten: ten, email: email || '', nhom: [], gioDangKy: 0, gioTruc: 0, gioDotXuat: 0, gioCho: 0, soCa: 0, vang: 0, treLan: 0, trePhut: 0,
         phuTrach: 0, hoTro: 0, truyenThong: 0, luuCongVan: 0, xong: 0, vangPhep: 0, tuan: {} };
     }
     const p = nguoi[ten];
@@ -55,7 +55,7 @@ function thongKe_(nd, req) {
     if (!dx) { p.gioDangKy += m; p.soCa++; }
     const w = dauTuan_(x.ngay), o = p.tuan[w] || (p.tuan[w] = { dk: 0, tt: 0 });
     if (!dx) o.dk += m;
-    if (x.diemDanh) { p.gioTruc += m; o.tt += m; if (dx) p.gioDotXuat += m; }
+    if (x.diemDanh) { p.gioTruc += m; o.tt += m; if (dx) p.gioDotXuat += m; else if (x.tre > 0) { p.treLan++; p.trePhut += x.tre; } }
     else if (!dx && daQua_(x.ngay, x.den, now)) p.vang++;
   });
 
@@ -103,7 +103,7 @@ function thongKe_(nd, req) {
     return {
       ten: p.ten, email: p.email, nhom: p.nhom,
       gioDangKy: p.gioDangKy / 60, gioTruc: p.gioTruc / 60, gioDotXuat: p.gioDotXuat / 60, gioCho: p.gioCho / 60,
-      soCa: p.soCa, vang: p.vang, vangPhep: p.vangPhep, phuTrach: p.phuTrach, hoTro: p.hoTro, truyenThong: p.truyenThong, luuCongVan: p.luuCongVan, xong: p.xong,
+      soCa: p.soCa, vang: p.vang, treLan: p.treLan, trePhut: p.trePhut, vangPhep: p.vangPhep, phuTrach: p.phuTrach, hoTro: p.hoTro, truyenThong: p.truyenThong, luuCongVan: p.luuCongVan, xong: p.xong,
       tuan: Object.keys(p.tuan).sort().map(function (w) { return { tuan: w, dangKy: p.tuan[w].dk / 60, truc: p.tuan[w].tt / 60 }; })
     };
   });

@@ -156,9 +156,15 @@
   .ddsel .tg { display: inline-flex; } .ddsel .tg select { flex: none; width: auto; }
   .dlg .warn2 { color: var(--bad); }
   .yc-top { display: flex; gap: 8px 14px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
+  .chip .tre { color: var(--bad); font-weight: 700; margin-left: 3px; } .chip.me .tre { color: #ffd2cc; }
+  .pill.tre { background: var(--bad-soft); color: var(--bad); }
+  .dlg .tom { margin-top: 12px; padding: 8px 10px; border-radius: 8px; background: var(--track); font-size: 13.5px; line-height: 1.5; }
+  .dlg .muiten { display: block; color: var(--muted); font-size: 12.5px; }
+  .hop-hn { display: flex; gap: 8px 14px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+  .hop-hn + .hop-hn { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; }
   @media (max-width: 560px) { .req { grid-template-columns: 1fr; } .req .b { justify-content: flex-start; } }
 </style>
-<link rel="stylesheet" href="/giao-dien.css?v=2612231157">
+<link rel="stylesheet" href="/giao-dien.css?v=2612240959">
 </head>
 <body>
 <div class="wrap">
@@ -175,7 +181,7 @@
 <div class="dlg" id="dlg" role="dialog" aria-modal="true"><div id="dlgBody"></div></div>
 <div id="toast" role="status"></div>
 
-<script src="/dangnhap.js?v=2612231157"></script>
+<script src="/dangnhap.js?v=2612240959"></script>
 <script>
 (function () {
   var THU = ['', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
@@ -205,6 +211,18 @@
     var h = $(id + 'H'), m = $(id + 'M'); if (!h) return null;
     var hh = +h.value, mm = hh >= gioMax ? 0 : +m.value;
     return hhmm(hh * 60 + mm);
+  }
+  function treChu(m) { return m > 0 ? 'trễ ' + thoiLuong(m) : ''; }
+  function caChu(x) { return THU[thu(x.ngay)] + ' ' + dm(x.ngay) + ' · ' + x.tu + ' – ' + x.den; }
+  // Các ngày chọn được để đổi / xin thêm ca: từ hôm nay đến hết tuần xem trước xa nhất (thứ 2 – thứ 6, bỏ ngày nghỉ)
+  function ngayChon() {
+    var ds = [];
+    for (var i = 0; i < 42; i++) {
+      var d = cong(D.homNay, i); if (d >= D.tuanToiDa) break;
+      if (thu(d) > 5 || D.ngayNghi.indexOf(d) > -1 || qua(d, D.ngayKt)) continue;
+      ds.push(d);
+    }
+    return ds;
   }
   function gio(n) { return (Math.round(n * 10) / 10).toString().replace('.', ',') + ' giờ'; }
   function tenNgan(t) { var p = String(t).split(' '); return p.length > 2 ? p.slice(-2).join(' ') : t; }
@@ -249,10 +267,13 @@
     if (!D.coViTri) {
       mo = '<b>Chưa điểm danh được</b><div>Quản lý chưa đặt vị trí văn phòng.' + (D.quanLy ? ' Đến văn phòng rồi bấm "Đặt vị trí văn phòng" ở cuối trang.' : '') + '</div>';
     } else if (chua.length) {
-      mo = '<b>Ca của bạn: ' + chua[0].tu + ' – ' + chua[chua.length - 1].den + '</b><div>Đứng trong văn phòng rồi bấm điểm danh.</div>';
+      var treNay = p - phut(chua[0].tu);
+      mo = '<b>Ca của bạn: ' + chua[0].tu + ' – ' + chua[chua.length - 1].den + '</b><div>Đứng trong văn phòng rồi bấm điểm danh.' +
+        (treNay > 0 ? ' <span class="late">Đã quá giờ bắt đầu ' + thoiLuong(treNay) + '.</span>' : '') + '</div>';
       nut = '<button class="btn" type="button" id="dd">Điểm danh</button>';
     } else if (trongGio.length) {
-      mo = '<b>Đã điểm danh ca ' + trongGio[0].tu + ' – ' + trongGio[0].den + ' lúc ' + esc(trongGio[0].diemDanh) + '</b><div>Cảm ơn bạn đã trực văn phòng.</div>';
+      mo = '<b>Đã điểm danh ca ' + trongGio[0].tu + ' – ' + trongGio[0].den + ' lúc ' + esc(trongGio[0].diemDanh) + '</b>' +
+        (trongGio[0].tre > 0 ? ' <span class="pill tre">' + treChu(trongGio[0].tre) + '</span>' : '') + '<div>Cảm ơn bạn đã trực văn phòng.</div>';
       nut = '<button class="btn ok" type="button" disabled>✓ Đã điểm danh</button>';
     } else if (D.coDotXuat) {
       var dx = homNay.filter(function (x) { return x.loai === 'Đột xuất' && phut(x.den) > p; })[0];
@@ -282,6 +303,24 @@
       (thongBao ? '<div class="msg ' + thongBao[0] + '">' + esc(thongBao[1]) + '</div>' : '') + '</div>';
   }
 
+  // Buổi họp nhóm hôm nay (điểm danh / checkout ở trang Họp nhóm)
+  function hopHomNayHtml() {
+    var ds = D.hopHomNay || []; if (!ds.length) return '';
+    return '<div class="panel">' + ds.map(function (h) {
+      var tt = h.ra ? '<span class="pill ok">✓ Đã checkout ' + esc(h.ra) + '</span>' : h.vao ? '<span class="pill ok">✓ Đã điểm danh ' + esc(h.vao) + '</span>' + (h.tre > 0 ? ' <span class="pill tre">' + treChu(h.tre) + '</span>' : '') : '';
+      var nut = '<a class="btn sm" style="text-decoration:none" href="/hop-nhom/#' + esc(h.nhom) + '">' + (h.ra ? 'Xem buổi họp' : h.vao ? 'Checkout' : h.mo === 'mo' ? 'Điểm danh họp' : 'Xem buổi họp') + '</a>';
+      return '<div class="hop-hn"><div><b>📋 Họp nhóm ' + esc(h.ten) + ' hôm nay lúc ' + esc(h.gio) + '</b><div class="sub">' + esc(h.diaDiem) + (h.mo === 'chuaToi' && !h.vao ? ' · mở điểm danh 30 phút trước giờ họp' : '') + '</div></div><div class="ddn">' + tt + nut + '</div></div>';
+    }).join('') + '</div>';
+  }
+  function lichSuXoaHtml() {
+    var ds = D.lichSuXoa || []; if (!ds.length) return '';
+    var tatCa = D.noiVu || D.quanLy;
+    return '<div class="panel"><details' + (tatCa ? '' : ' open') + '><summary><b>' + (tatCa ? 'Lịch sử xoá người khỏi ca trực' : 'Ca của bạn đã bị xoá khỏi lịch') + '</b> (' + ds.length + ')</summary><div style="margin-top:6px">' +
+      ds.map(function (x) {
+        return '<div class="req"><div><b>' + (tatCa ? esc(x.ten) + ' · ' : '') + caChu(x) + '</b><div class="s">Lý do: ' + esc(x.lyDo) + '</div></div><div class="b"><span class="s">' + esc(x.nguoiXoa) + ' xoá · ' + esc(x.luc) + '</span></div></div>';
+      }).join('') + '</div></details></div>';
+  }
+
   /* ---------- vẽ ---------- */
   var PHU_DE = null;
   function cheDoDiemDanh() { return location.hash === '#diem-danh'; }
@@ -307,11 +346,11 @@
     $('phuDe').textContent = 'Đến văn phòng, mở trang này trên điện thoại và bấm điểm danh · được điểm danh từ 15 phút trước giờ bắt đầu ca';
     var hn = D.toi.homNay || [], sap = (D.toi.sapToi || []).filter(function (x) { return x.ngay !== D.homNay; }).slice(0, 5);
     var dong = function (x, ngay) {
-      var tt = x.trangThai === 'Chờ duyệt' ? '<span class="pill soon">Chờ duyệt</span>' : x.diemDanh ? '<span class="pill ok">✓ Đã điểm danh ' + esc(x.diemDanh) + '</span>'
+      var tt = x.trangThai === 'Chờ duyệt' ? '<span class="pill soon">Chờ duyệt</span>' : x.diemDanh ? '<span class="pill ok">✓ Đã điểm danh ' + esc(x.diemDanh) + '</span>' + (x.tre > 0 ? ' <span class="pill tre">' + treChu(x.tre) + '</span>' : '')
         : qua(x.ngay, x.den) ? '<span class="pill bad">Vắng</span>' : '<span class="pill plain">Chưa điểm danh</span>';
       return '<div class="req"><div><b>' + (ngay ? THU[thu(x.ngay)] + ' ' + dm(x.ngay) + ' · ' : '') + x.tu + ' – ' + x.den + '</b><div class="s">' + esc(x.loai) + '</div></div><div class="b">' + (ngay ? '' : tt) + '</div></div>';
     };
-    $('app').innerHTML = theDiemDanh() +
+    $('app').innerHTML = theDiemDanh() + hopHomNayHtml() +
       '<div class="panel"><h2>Ca của bạn hôm nay · ' + THU[thu(D.homNay)] + ' ' + dm(D.homNay) + '</h2><div style="margin-top:4px">' +
       (hn.length ? hn.map(function (x) { return dong(x, false); }).join('') : '<div class="empty" style="padding:12px 8px">Hôm nay bạn không có ca trực.</div>') + '</div></div>' +
       '<div class="panel"><h2>Ca sắp tới</h2><div style="margin-top:4px">' + (sap.length ? sap.map(function (x) { return dong(x, true); }).join('') : '<div class="empty" style="padding:12px 8px">Chưa có ca nào sắp tới.</div>') + '</div>' +
@@ -358,14 +397,15 @@
           var chips = ds.map(function (x) {
             var gioX = caBuoi(x) ? '' : ' ' + gioNgan(x.tu) + '–' + gioNgan(x.den);
             var x2 = '';
-            if (!x.diemDanh && !qua(x.ngay, x.tu)) {
-              if (x.toi && dangMo) x2 = '<button type="button" class="x" title="Huỷ" data-act="huy" data-d="' + x.dong + '" data-n="' + x.ngay + '" data-tu="' + x.tu + '">×</button>';
-              else if (x.toi && x.trangThai !== 'Chờ duyệt') x2 = '<button type="button" class="x" title="Đổi ca / xin vắng" data-act="yc" data-d="' + x.dong + '" data-n="' + x.ngay + '" data-tu="' + x.tu + '">⇄</button>';
-              else if (D.quanLy && !x.toi) x2 = '<button type="button" class="x" title="Xoá khỏi lịch" data-act="qlxoa" data-d="' + x.dong + '" data-n="' + x.ngay + '" data-tu="' + x.tu + '">×</button>';
+            var dk = ' data-d="' + x.dong + '" data-n="' + x.ngay + '" data-tu="' + x.tu + '"';
+            if (!x.diemDanh && x.trangThai !== 'Chờ duyệt') {
+              if (x.toi && dangMo && !qua(x.ngay, x.tu)) x2 = '<button type="button" class="x" title="Huỷ" data-act="huy"' + dk + '>×</button>';
+              else if (x.toi && !qua(x.ngay, x.tu)) x2 = '<button type="button" class="x" title="Đổi ca / xin vắng" data-act="yc"' + dk + '>⇄</button>';
+              else if (D.xoaDuoc && !x.toi && !qua(x.ngay, x.den)) x2 = '<button type="button" class="x" title="Xoá khỏi ca (ghi lý do)" data-act="qlxoa"' + dk + '>×</button>';
             }
             return '<span class="chip' + (x.toi ? ' me' : '') + (x.diemDanh && x.trangThai !== 'Chờ duyệt' ? ' done' : '') + (x.trangThai === 'Chờ duyệt' ? ' wait' : '') + '" title="' +
-              esc(x.ten + ' · ' + x.tu + '-' + x.den + ' · ' + x.loai + (x.diemDanh ? ' · điểm danh ' + x.diemDanh : '') + (x.trangThai === 'Chờ duyệt' ? ' · chờ duyệt' : '')) + '">' +
-              esc(x.toi ? 'Bạn' : tenNgan(x.ten)) + gioX + x2 + '</span>';
+              esc(x.ten + ' · ' + x.tu + '-' + x.den + ' · ' + x.loai + (x.diemDanh ? ' · điểm danh ' + x.diemDanh : '') + (x.tre > 0 ? ' · trễ ' + thoiLuong(x.tre) : '') + (x.trangThai === 'Chờ duyệt' ? ' · chờ duyệt' : '')) + '">' +
+              esc(x.toi ? 'Bạn' : tenNgan(x.ten)) + gioX + (x.tre > 0 && x.loai !== 'Đột xuất' ? '<span class="tre">+' + x.tre + '′</span>' : '') + x2 + '</span>';
           }).join('');
           var khac = D.hienTen ? 0 : soNguoi - ds.filter(function (x) { return x.trangThai !== 'Chờ duyệt'; }).length;
           var nut = '';
@@ -379,13 +419,14 @@
             (khac > 0 ? '<span class="count">+' + khac + ' người khác</span>' : '') + '</div>' + nut + '</div>';
         }).join('') + '</div>';
     }).join('') + '</div><div class="legend" style="margin-top:10px"><span><span class="chip me">Bạn</span></span><span><span class="chip done">Đã điểm danh</span></span><span><span class="chip wait">Chờ duyệt</span></span>' +
-      '<span>' + (dangMo ? '× để huỷ ca của bạn.' : '⇄ trên ca của bạn hoặc nút "Tạo yêu cầu đổi lịch" bên dưới để xin đổi ca / xin vắng.') + '</span></div>';
+      '<span><span class="chip">Tên<span class="tre">+5′</span></span> điểm danh trễ 5 phút</span>' +
+      '<span>' + (dangMo ? '× để huỷ ca của bạn.' : '⇄ trên ca của bạn hoặc nút "Tạo yêu cầu đổi lịch" bên dưới để xin đổi ca / xin vắng.') + (D.xoaDuoc ? ' × trên tên người khác để xoá khỏi ca (ghi lý do).' : '') + '</span></div>';
 
     var ycHtml = '<div class="panel"><div class="yc-top"><div><h2>Yêu cầu đổi lịch trực</h2><div class="sub">Lịch đã khoá hoặc đã công bố thì muốn đổi ca, xin vắng hay xin thêm ca đều gửi yêu cầu để quản lý duyệt.</div></div>' +
       '<button type="button" class="btn sm" data-act="taoyc">+ Tạo yêu cầu đổi lịch</button></div><div style="margin-top:6px">' + (D.yeuCau.length ? D.yeuCau.map(function (y) {
       var moi = y.ngay ? THU[thu(y.ngay)] + ' ' + dm(y.ngay) + ' ' + y.tu + '–' + y.den : '';
       return '<div class="req"><div><b>' + esc(y.loai) + '</b> · <span class="pill ' + (y.trangThai === 'Đã duyệt' ? 'ok' : y.trangThai === 'Chờ duyệt' ? 'soon' : 'plain') + '">' + esc(y.trangThai) + '</span>' +
-        '<div class="s">' + (y.goc ? esc(y.goc) : '') + (y.goc && moi ? ' → ' : '') + esc(moi) + ' · ' + esc(y.lyDo) + (y.ghiChuDuyet && !/^dong:/.test(y.ghiChuDuyet) ? ' · Quản lý: ' + esc(y.ghiChuDuyet) : '') + '</div></div>' +
+        '<div class="s">' + (y.goc && moi ? 'Từ ' + esc(y.goc) + ' → sang ' + esc(moi) : esc(y.goc || moi)) + ' · ' + esc(y.lyDo) + (y.ghiChuDuyet && !/^dong:/.test(y.ghiChuDuyet) ? ' · Quản lý: ' + esc(y.ghiChuDuyet) : '') + '</div></div>' +
         '<div class="b">' + (y.trangThai === 'Chờ duyệt' ? '<button type="button" class="ghost sm" data-act="rut" data-id="' + esc(y.id) + '">Rút yêu cầu</button>' : '<span class="s">' + esc(y.guiLuc) + '</span>') + '</div></div>';
     }).join('') : '<div class="empty" style="padding:12px 8px">Bạn chưa gửi yêu cầu nào.</div>') + '</div></div>';
 
@@ -396,17 +437,17 @@
         ' Duyệt ở mục <a href="/phe-duyet/">Phê duyệt →</a></div></div>';
       var tk = D.thongKe || [];
       ql += '<div class="panel"><h2>Thống kê trực tuần ' + dm(dau) + ' – ' + dm(cuoi) + '</h2><div class="sub">Tính theo giờ (1 buổi = 3 giờ). Chưa đủ ' + D.toiThieuGio + ' giờ đăng ký được tô đỏ. Vắng = số ca đã qua mà không điểm danh.</div>' +
-        '<table><thead><tr><th>Thành viên</th><th>Nhóm</th><th>Đăng ký</th><th>Điểm danh</th><th>Chờ duyệt</th><th>Vắng</th></tr></thead><tbody>' +
+        '<table><thead><tr><th>Thành viên</th><th>Nhóm</th><th>Đăng ký</th><th>Điểm danh</th><th>Chờ duyệt</th><th>Vắng</th><th>Đi trễ</th></tr></thead><tbody>' +
         (tk.length ? tk.map(function (p) {
-          return '<tr class="' + (p.gioDangKy < D.toiThieuGio ? 'warnrow' : '') + '"><td>' + esc(p.ten) + '</td><td>' + esc(p.nhom.map(function (m) { return TEN_NHOM[m] || m; }).join(', ') || '—') + '</td><td>' + gio(p.gioDangKy) + '</td><td>' + gio(p.gioDiemDanh) + '</td><td>' + (p.gioChoDuyet ? gio(p.gioChoDuyet) : '—') + '</td><td>' + p.vang + '</td></tr>';
-        }).join('') : '<tr><td colspan="6">Chưa có thành viên nào trong sheet tài khoản.</td></tr>') + '</tbody></table></div>' +
+          return '<tr class="' + (p.gioDangKy < D.toiThieuGio ? 'warnrow' : '') + '"><td>' + esc(p.ten) + '</td><td>' + esc(p.nhom.map(function (m) { return TEN_NHOM[m] || m; }).join(', ') || '—') + '</td><td>' + gio(p.gioDangKy) + '</td><td>' + gio(p.gioDiemDanh) + '</td><td>' + (p.gioChoDuyet ? gio(p.gioChoDuyet) : '—') + '</td><td>' + p.vang + '</td><td' + (p.treLan ? ' class="late"' : '') + '>' + (p.treLan ? p.treLan + ' lần · ' + p.trePhut + ' phút' : '—') + '</td></tr>';
+        }).join('') : '<tr><td colspan="7">Chưa có thành viên nào trong sheet tài khoản.</td></tr>') + '</tbody></table></div>' +
         '<div class="panel"><h2>Vị trí văn phòng</h2><div class="sub">' + (D.coViTri
           ? 'Đã đặt: ' + D.viTri.lat + ', ' + D.viTri.lng + ' · <a href="https://www.google.com/maps?q=' + D.viTri.lat + ',' + D.viTri.lng + '" target="_blank" rel="noopener">xem trên bản đồ</a>. Thành viên phải đứng trong bán kính này mới điểm danh được.'
           : 'Chưa đặt vị trí. Khi đang ở văn phòng, bấm nút dưới đây để lấy vị trí hiện tại làm vị trí văn phòng.') + '</div>' +
         '<div class="loc"><label>Bán kính <input type="number" id="bk" min="30" max="2000" step="10" value="' + D.banKinh + '"> m</label>' +
         '<button class="ghost" type="button" id="datvt">Đặt vị trí văn phòng tại chỗ tôi đứng</button></div></div>';
     }
-    $('app').innerHTML = (window.BDV_SHEET ? BDV_SHEET(D.nutSheet) : '') + theDiemDanh() + kpi + '<div class="panel">' + nav + '<div class="banner ' + st.ma + '">' + ban + '</div>' + tuanHtml + '</div>' + veSinhHtml(D.veSinh) + ycHtml + ql;
+    $('app').innerHTML = (window.BDV_SHEET ? BDV_SHEET(D.nutSheet) : '') + theDiemDanh() + hopHomNayHtml() + kpi + '<div class="panel">' + nav + '<div class="banner ' + st.ma + '">' + ban + '</div>' + tuanHtml + '</div>' + veSinhHtml(D.veSinh) + ycHtml + lichSuXoaHtml() + ql;
     var t = new Date();
     $('foot').textContent = 'Cập nhật lúc ' + ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2) + '. Điểm danh dùng vị trí của điện thoại / máy tính, chỉ được ghi nhận khi bạn ở gần văn phòng.';
   }
@@ -419,18 +460,19 @@
     var b = buoi(F.buoi), html = '<h2>' + esc(F.tieuDe) + '</h2><div class="sub">' + esc(F.sub || '') + '</div>';
     if (F.cacLoai) html += '<div class="seg">' + F.cacLoai.map(function (l) { return '<button type="button" data-loai="' + l[0] + '" aria-pressed="' + (F.loai === l[0]) + '">' + l[1] + '</button>'; }).join('') + '</div>';
     if (F.coTen) html += '<label>Thành viên</label><select id="fTen">' + (D.thongKe || []).map(function (p) { return '<option' + (p.ten === F.ten ? ' selected' : '') + '>' + esc(p.ten) + '</option>'; }).join('') + '</select>';
+    if (F.xoa) html += '<div class="tom"><b>' + esc(F.xoa.ten) + '</b><br>' + caChu(F.xoa) + '</div>';
     if (F.chonGoc && F.loai !== 'them') {
       var sap = F.loai === 'vang' ? caXinVang() : (D.toi.sapToi || []);
-      html += '<label>Ca muốn ' + (F.loai === 'vang' ? 'xin vắng' : 'đổi') + '</label>' + (sap.length
+      html += '<label>' + (F.loai === 'vang' ? 'Ca muốn xin vắng' : 'Đổi từ ca (ca hiện tại)') + '</label>' + (sap.length
         ? '<select id="fGoc">' + sap.map(function (x, i) { return '<option value="' + i + '"' + (F.goc && F.goc.dong === x.dong ? ' selected' : '') + '>' + THU[thu(x.ngay)] + ' ' + dm(x.ngay) + ' · ' + x.tu + ' – ' + x.den + '</option>'; }).join('') + '</select>'
         : '<div class="sub warn2">Bạn chưa có ca nào sắp tới để ' + (F.loai === 'vang' ? 'xin vắng' : 'đổi') + '. Chọn "Xin thêm ca" nếu muốn trực thêm.</div>');
     }
-    if (F.loai !== 'vang') {
-      var ngayDs = D.ngay.filter(function (n) { return D.ngayNghi.indexOf(n) === -1 && !qua(n, '17:00'); });
+    if (F.loai !== 'vang' && !F.xoa) {
+      var ngayDs = F.coNgay ? ngayChon() : D.ngay.filter(function (n) { return D.ngayNghi.indexOf(n) === -1 && !qua(n, '17:00'); });
       if (F.coNgay) {
         if (ngayDs.indexOf(F.ngay) === -1 && ngayDs.length) F.ngay = ngayDs[0];
-        html += '<label>' + (F.loai === 'doi' ? 'Đổi sang ngày' : 'Ngày') + '</label><select id="fNgay">' + ngayDs.map(function (n) { return '<option value="' + n + '"' + (n === F.ngay ? ' selected' : '') + '>' + THU[thu(n)] + ' ' + dm(n) + '</option>'; }).join('') + '</select>' +
-          (ngayDs.length ? '' : '<div class="sub warn2">Tuần đang xem không còn ngày trực. Đóng hộp này, chuyển sang tuần sau rồi tạo lại.</div>');
+        html += '<label>' + (F.loai === 'doi' ? 'Sang ngày' : 'Ngày') + '</label><select id="fNgay">' + ngayDs.map(function (n) { return '<option value="' + n + '"' + (n === F.ngay ? ' selected' : '') + '>' + THU[thu(n)] + ' ' + dm(n) + (n === D.homNay ? ' (hôm nay)' : '') + '</option>'; }).join('') + '</select>' +
+          (ngayDs.length ? '' : '<div class="sub warn2">Không còn ngày trực nào trong ' + 4 + ' tuần tới.</div>');
       }
       html += '<label>Thời gian</label><div class="seg"><button type="button" data-che="buoi" aria-pressed="' + (F.cheDo === 'buoi') + '">Cả buổi</button><button type="button" data-che="gio" aria-pressed="' + (F.cheDo === 'gio') + '">Chọn giờ</button></div>';
       if (F.cheDo === 'buoi') {
@@ -444,8 +486,15 @@
         html += '<div class="row2"><div><label>Từ</label>' + chonGio('fTu', tu, h0, h1) + '</div><div><label>Đến</label>' + chonGio('fDen', den, h0, h1) + '</div></div>' +
           '<div class="sub' + (sai ? ' warn2' : '') + '" style="margin-top:6px">' + (sai || 'Tính ' + thoiLuong(dai)) + ' · chọn giờ từ ' + gioNgan(D.ngayBd) + ' đến ' + gioNgan(D.ngayKt) + ', phút 00 – 59.</div>';
       }
+      // Tóm tắt "từ … → sang …" cho yêu cầu đổi ca
+      if (F.loai === 'doi' && F.goc && F.ngay) {
+        var caMoi = F.cheDo === 'gio' ? { tu: F.tu, den: F.den } : { tu: b.bd, den: b.kt };
+        var g0 = (D.toi.sapToi || []).filter(function (x) { return x.dong === F.goc.dong; })[0] || F.goc;
+        html += '<div class="tom"><span class="muiten">Từ</span><b>' + caChu({ ngay: g0.ngay, tu: g0.tu, den: g0.den || '' }) + '</b>' +
+          '<span class="muiten">↓ sang</span><b>' + caChu({ ngay: F.ngay, tu: caMoi.tu, den: caMoi.den }) + '</b></div>';
+      }
     }
-    if (F.coLyDo) html += '<label>Lý do</label><textarea id="fLyDo" placeholder="Ví dụ: trùng lịch học, có việc gia đình…">' + esc(F.lyDo || '') + '</textarea>';
+    if (F.coLyDo) html += '<label>Lý do' + (F.xoa ? ' (bắt buộc, lưu vào lịch sử)' : '') + '</label><textarea id="fLyDo" placeholder="' + (F.xoa ? 'Ví dụ: trùng lịch thi, đã báo Nội vụ, xếp nhầm ca…' : 'Ví dụ: trùng lịch học, có việc gia đình…') + '">' + esc(F.lyDo || '') + '</textarea>';
     html += (loi ? '<div class="err">' + esc(loi) + '</div>' : '') + '<div class="foot2"><button type="button" class="ghost" data-f="huy">Đóng</button><button type="button" class="btn sm" data-f="ok">' + esc(F.nut || 'Lưu') + '</button></div>';
     $('dlgBody').innerHTML = html;
   }
@@ -468,10 +517,12 @@
     if (bt.dataset.buoi) { F.buoi = bt.dataset.buoi; veForm(); return; }
     if (bt.dataset.f === 'huy') { dongForm(); return; }
     if (bt.dataset.f !== 'ok') return;
-    var b = buoi(F.buoi), ca = F.cheDo === 'gio' ? { tu: F.tu, den: F.den } : { tu: b.bd, den: b.kt };
+    var b = buoi(F.buoi) || D.buoi[0], ca = F.cheDo === 'gio' ? { tu: F.tu, den: F.den } : { tu: b.bd, den: b.kt };
     if (F.chonGoc && F.loai !== 'them' && !F.goc) { veForm('Chọn ca muốn ' + (F.loai === 'vang' ? 'xin vắng' : 'đổi') + '.'); return; }
+    if (F.coLyDo && !String(F.lyDo || '').trim()) { veForm('Ghi lý do giúp nhé.'); return; }
     var req;
-    if (F.action === 'dangKyTruc') req = { ngay: F.ngay, buoi: F.buoi, tu: ca.tu, den: ca.den };
+    if (F.xoa) req = { viec: 'xoa', dong: F.xoa.dong, ngay: F.xoa.ngay, tu: F.xoa.tu, lyDo: F.lyDo };
+    else if (F.action === 'dangKyTruc') req = { ngay: F.ngay, buoi: F.buoi, tu: ca.tu, den: ca.den };
     else if (F.action === 'quanLySuaTruc') req = { viec: 'them', ten: F.ten, ngay: F.ngay, buoi: F.buoi, tu: ca.tu, den: ca.den };
     else req = { loai: F.loai, lyDo: F.lyDo, goc: F.goc, moi: F.loai === 'vang' ? null : { ngay: F.ngay, buoi: F.buoi, tu: ca.tu, den: ca.den } };
     bt.disabled = true;
@@ -490,8 +541,8 @@
     if (a === 'xin') { moForm({ tieuDe: 'Xin thêm ca', sub: 'Lịch đã khoá nên cần quản lý duyệt.', action: 'guiYeuCau', loai: 'them', ngay: b.dataset.n, buoi: b.dataset.b, cheDo: 'buoi', coNgay: true, coLyDo: true, nut: 'Gửi yêu cầu', thanhCong: 'Đã gửi yêu cầu, chờ quản lý duyệt' }); return; }
     if (a === 'yc') {
       var c = timCa(b); if (!c) return;
-      moForm({ tieuDe: 'Đổi ca / xin vắng', sub: 'Ca hiện tại: ' + THU[thu(c.ngay)] + ' ' + dm(c.ngay) + ' · ' + c.tu + ' – ' + c.den, action: 'guiYeuCau', loai: 'doi', cacLoai: [['doi', 'Đổi sang ca khác'], ['vang', 'Xin vắng']],
-        goc: { dong: c.dong, ngay: c.ngay, tu: c.tu }, ngay: c.ngay, buoi: c.buoi, cheDo: caBuoi(c) ? 'buoi' : 'gio', tu: c.tu, den: c.den, coNgay: true, coLyDo: true, nut: 'Gửi yêu cầu đổi', thanhCong: 'Đã gửi yêu cầu, chờ quản lý duyệt' });
+      moForm({ tieuDe: 'Đổi ca / xin vắng', sub: 'Quản lý duyệt xong lịch sẽ tự cập nhật.', action: 'guiYeuCau', loai: 'doi', chonGoc: true, cacLoai: [['doi', 'Đổi sang ca khác'], ['vang', 'Xin vắng']],
+        goc: { dong: c.dong, ngay: c.ngay, tu: c.tu, den: c.den }, ngay: c.ngay, buoi: c.buoi, cheDo: caBuoi(c) ? 'buoi' : 'gio', tu: c.tu, den: c.den, coNgay: true, coLyDo: true, nut: 'Gửi yêu cầu đổi', thanhCong: 'Đã gửi yêu cầu, chờ quản lý duyệt' });
       return;
     }
     if (a === 'taoyc') {
@@ -499,12 +550,12 @@
       var ngayDau = D.ngay.filter(function (n) { return D.ngayNghi.indexOf(n) === -1 && !qua(n, '17:00'); })[0] || D.ngay[0];
       moForm({ tieuDe: 'Tạo yêu cầu đổi lịch', sub: 'Quản lý duyệt xong lịch sẽ tự cập nhật.', action: 'guiYeuCau', chonGoc: true,
         loai: g0 ? 'doi' : 'them', cacLoai: [['doi', 'Đổi ca'], ['vang', 'Xin vắng'], ['them', 'Xin thêm ca']],
-        goc: g0 ? { dong: g0.dong, ngay: g0.ngay, tu: g0.tu, den: g0.den } : null, ngay: ngayDau, buoi: 'sang', cheDo: 'buoi', coNgay: true, coLyDo: true,
+        goc: g0 ? { dong: g0.dong, ngay: g0.ngay, tu: g0.tu, den: g0.den } : null, ngay: g0 ? g0.ngay : ngayDau, buoi: 'sang', cheDo: 'buoi', coNgay: true, coLyDo: true,
         nut: g0 ? 'Gửi yêu cầu đổi' : 'Gửi yêu cầu', thanhCong: 'Đã gửi yêu cầu, chờ quản lý duyệt' });
       return;
     }
     if (a === 'qlthem') { moForm({ tieuDe: 'Thêm người vào lịch', sub: THU[thu(b.dataset.n)] + ' ' + dm(b.dataset.n), action: 'quanLySuaTruc', ngay: b.dataset.n, buoi: b.dataset.b, cheDo: 'buoi', coTen: true, nut: 'Thêm', thanhCong: 'Đã thêm vào lịch' }); return; }
-    if (a === 'qlxoa') { var q = timCa(b); if (q) lam('quanLySuaTruc', { viec: 'xoa', dong: q.dong, ngay: q.ngay, tu: q.tu }, b.closest('.shift')).then(function () { toast('Đã xoá ' + q.ten + ' khỏi ca'); }).catch(function () {}); return; }
+    if (a === 'qlxoa') { var q = timCa(b); if (q) moForm({ tieuDe: 'Xoá khỏi ca trực', sub: 'Không cần duyệt. Lý do và người xoá được lưu vào lịch sử; người bị xoá cũng thấy.', action: 'quanLySuaTruc', xoa: q, buoi: q.buoi, loai: 'xoa', coLyDo: true, nut: 'Xoá khỏi ca', thanhCong: 'Đã xoá ' + q.ten + ' khỏi ca' }); return; }
     if (a === 'rut') { lam('rutYeuCau', { id: b.dataset.id }, b.closest('.req')).then(function () { toast('Đã rút yêu cầu'); }).catch(function () {}); return; }
     if (a === 'duyet') {
       var gc = b.closest('.req').querySelector('input'), ok = b.dataset.ok === '1';
@@ -520,7 +571,7 @@
         b.textContent = 'Đang điểm danh…';
         return lam('diemDanh', { lat: co.latitude, lng: co.longitude, acc: co.accuracy, den: den }, null, true).then(function (d) {
           var v = d.vuaDiemDanh;
-          thongBao = ['good', 'Đã điểm danh ' + v.tu + ' – ' + v.den + ' lúc ' + v.luc + ' (cách văn phòng khoảng ' + v.cach + ' m).' + (v.dotXuat ? ' Buổi đột xuất sẽ được tính giờ sau khi quản lý duyệt.' : '')]; ve();
+          thongBao = [v.tre > 0 ? 'bad' : 'good', 'Đã điểm danh ' + v.tu + ' – ' + v.den + ' lúc ' + v.luc + (v.tre > 0 ? ', trễ ' + thoiLuong(v.tre) : '') + ' (cách văn phòng khoảng ' + v.cach + ' m).' + (v.dotXuat ? ' Buổi đột xuất sẽ được tính giờ sau khi quản lý duyệt.' : '')]; ve();
         });
       }).catch(function (er) { thongBao = ['bad', er && er.message ? er.message : String(er)]; if (D) ve(); });
       return;
@@ -546,6 +597,6 @@
   setInterval(function () { if (!document.hidden && D && !busy && !F) tai(); }, 120000);
 })();
 </script>
-<script src="/menu.js?v=2612231157"></script>
+<script src="/menu.js?v=2612240959"></script>
 </body>
 </html>

@@ -93,7 +93,7 @@
   .vungtv button { border: 0; background: none; border-radius: 9px; padding: 7px 16px; font-size: 14px; color: var(--muted); font-weight: 600; cursor: pointer; }
   .vungtv button[aria-pressed=true] { background: var(--card, #fff); color: var(--text); box-shadow: 0 1px 3px rgba(31,59,107,.12); }
 </style>
-<link rel="stylesheet" href="/giao-dien.css?v=2612231157">
+<link rel="stylesheet" href="/giao-dien.css?v=2612240959">
 </head>
 <body>
 <div class="wrap">
@@ -121,8 +121,8 @@
 </div>
 <div id="tip" role="tooltip"></div>
 
-<script src="/dangnhap.js?v=2612231157"></script>
-<script src="/xep-hang.js?v=2612231157"></script>
+<script src="/dangnhap.js?v=2612240959"></script>
+<script src="/xep-hang.js?v=2612240959"></script>
 <script>
 (function () {
   var TEN = { '4t': 'Truyền thông - Thông tin', 'nghiep-vu': 'Nghiệp vụ', 'csdl-csvc': 'CSDL - CSVC', 'noi-vu': 'Nội vụ' };
@@ -221,8 +221,8 @@
         (theoGio.length ? theoGio.map(function (p) {
           var dat = mucTieu && p.gioTruc >= mucTieu;
           return '<div class="hb' + (p.ten === chon ? ' chon' : '') + '" data-ten="' + esc(p.ten) + '" data-tip="' + esc(p.ten + '\nĐăng ký: ' + g(p.gioDangKy) + ' giờ (' + p.soCa + ' ca)\nTrực thực tế: ' + g(p.gioTruc) + ' giờ' +
-              (p.gioDotXuat ? ' (đột xuất ' + g(p.gioDotXuat) + ')' : '') + (p.gioCho ? '\nĐột xuất chờ duyệt: ' + g(p.gioCho) + ' giờ' : '') + '\nVắng: ' + p.vang + ' ca' + (p.vangPhep ? ' · vắng có phép: ' + p.vangPhep : '')) + '">' +
-            '<div class="n">' + esc(p.ten) + '<small>' + esc(p.nhom.map(function (m) { return NGAN[m] || m; }).join(', ') || '—') + (p.vang ? ' · <span class="late">vắng ' + p.vang + '</span>' : '') + '</small></div>' +
+              (p.gioDotXuat ? ' (đột xuất ' + g(p.gioDotXuat) + ')' : '') + (p.gioCho ? '\nĐột xuất chờ duyệt: ' + g(p.gioCho) + ' giờ' : '') + '\nVắng: ' + p.vang + ' ca' + (p.vangPhep ? ' · vắng có phép: ' + p.vangPhep : '') + (p.treLan ? '\nĐi trễ: ' + p.treLan + ' lần, tổng ' + p.trePhut + ' phút' : '')) + '">' +
+            '<div class="n">' + esc(p.ten) + '<small>' + esc(p.nhom.map(function (m) { return NGAN[m] || m; }).join(', ') || '—') + (p.vang ? ' · <span class="late">vắng ' + p.vang + '</span>' : '') + (p.treLan ? ' · <span class="late">trễ ' + p.treLan + '</span>' : '') + '</small></div>' +
             '<div class="bar"><i class="dk" style="width:' + (p.gioDangKy / maxG * 100) + '%"></i><i class="tt" style="width:' + (p.gioTruc / maxG * 100) + '%"></i>' +
             (mucTieu ? '<span class="mt" style="left:' + (mucTieu / maxG * 100) + '%"></span>' : '') + '</div>' +
             '<div class="v"><b class="' + (dat ? 'dat' : '') + '">' + g(p.gioTruc) + '</b> / ' + g(p.gioDangKy) + ' giờ</div></div>';
@@ -241,7 +241,7 @@
         }).join('') : '<div class="empty">Không có thành viên nào.</div>') + '</div>';
       html += '<div class="grid2"><div>' + gioHtml + '</div><div>' + hdHtml + '</div></div>';
 
-      var COT = [['ten', 'Thành viên'], ['gioDangKy', 'Giờ đăng ký'], ['gioTruc', 'Giờ thực tế'], ['gioDotXuat', 'Đột xuất'], ['soCa', 'Số ca'], ['vang', 'Vắng'], ['vangPhep', 'Vắng có phép'],
+      var COT = [['ten', 'Thành viên'], ['gioDangKy', 'Giờ đăng ký'], ['gioTruc', 'Giờ thực tế'], ['gioDotXuat', 'Đột xuất'], ['soCa', 'Số ca'], ['vang', 'Vắng'], ['vangPhep', 'Vắng có phép'], ['treLan', 'Đi trễ (lần)'], ['trePhut', 'Phút trễ'],
         ['phuTrach', 'Phụ trách'], ['hoTro', 'Hỗ trợ'], ['truyenThong', 'Truyền thông'], ['luuCongVan', 'Lưu công văn'], ['xong', 'Đã xong']];
       var bang = ds.slice().sort(function (a, b) { var k = sapXep[0], x = a[k], y = b[k]; return (x < y ? -1 : x > y ? 1 : 0) * sapXep[1]; });
       html += '<div class="panel"><div class="ph"><div><h2>Bảng số liệu</h2><div class="sub">Bấm tiêu đề cột để sắp xếp</div></div><button type="button" class="ghost sm" id="csv">Tải file CSV</button></div><div class="tblw"><table><thead><tr>' +
@@ -253,7 +253,7 @@
       html += '<div class="panel"><h2>Hoạt động tham gia</h2><div class="sub">Số nhiệm vụ có hạn trong khoảng đang xem</div>' +
         '<div class="legend">' + HD.map(function (l) { return '<span><i class="' + l[1] + '"></i>' + l[2] + ': <b style="color:var(--text)">' + p[l[0]] + '</b></span>'; }).join('') + '</div>' +
         (t ? '<div class="stk" style="height:20px">' + HD.map(function (l) { return p[l[0]] ? '<i class="' + l[1] + '" style="flex:' + p[l[0]] + ' 1 0" data-tip="' + esc(l[2] + ': ' + p[l[0]]) + '"></i>' : ''; }).join('') + '</div>' : '<div class="note">Chưa có hoạt động nào trong khoảng này.</div>') +
-        '<div class="note" style="margin-top:10px">Đã hoàn thành ' + p.xong + ' / ' + t + ' · Trực: đăng ký ' + g(p.gioDangKy) + ' giờ, thực tế ' + g(p.gioTruc) + ' giờ, vắng ' + p.vang + ' ca.</div></div>';
+        '<div class="note" style="margin-top:10px">Đã hoàn thành ' + p.xong + ' / ' + t + ' · Trực: đăng ký ' + g(p.gioDangKy) + ' giờ, thực tế ' + g(p.gioTruc) + ' giờ, vắng ' + p.vang + ' ca' + (p.treLan ? ', đi trễ ' + p.treLan + ' lần (' + p.trePhut + ' phút)' : '') + '.</div></div>';
     }
     $('app').innerHTML = html;
     var n = new Date();
@@ -263,8 +263,8 @@
   }
 
   function taiCSV() {
-    var COT = ['ten', 'nhom', 'gioDangKy', 'gioTruc', 'gioDotXuat', 'soCa', 'vang', 'vangPhep', 'phuTrach', 'hoTro', 'truyenThong', 'luuCongVan', 'xong'];
-    var dau = ['Thành viên', 'Nhóm', 'Giờ đăng ký', 'Giờ thực tế', 'Giờ đột xuất', 'Số ca', 'Vắng', 'Vắng có phép', 'Phụ trách', 'Hỗ trợ', 'Truyền thông', 'Lưu công văn', 'Đã xong'];
+    var COT = ['ten', 'nhom', 'gioDangKy', 'gioTruc', 'gioDotXuat', 'soCa', 'vang', 'vangPhep', 'treLan', 'trePhut', 'phuTrach', 'hoTro', 'truyenThong', 'luuCongVan', 'xong'];
+    var dau = ['Thành viên', 'Nhóm', 'Giờ đăng ký', 'Giờ thực tế', 'Giờ đột xuất', 'Số ca', 'Vắng', 'Vắng có phép', 'Đi trễ (lần)', 'Phút trễ', 'Phụ trách', 'Hỗ trợ', 'Truyền thông', 'Lưu công văn', 'Đã xong'];
     var dong = [dau].concat(locNguoi().map(function (p) { return COT.map(function (k) { return k === 'nhom' ? p.nhom.map(function (m) { return TEN[m] || m; }).join('; ') : /^gio/.test(k) ? g(p[k]) : p[k]; }); }));
     var csv = '﻿' + dong.map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -305,7 +305,7 @@
     if (vung === 'ct') {
       $('app2').innerHTML = '<div id="ctDg"><div class="panel empty">Đang tải…</div></div>';
       var moCt = function () { BDVCT.gan($('ctDg'), { che: 'danhGia' }); };
-      if (window.BDVCT) moCt(); else { var sc = document.querySelector('script[src^="/chuong-trinh.js"]'); if (!sc) { sc = document.createElement('script'); sc.src = '/chuong-trinh.js?v=2612231157'; document.head.appendChild(sc); } sc.addEventListener('load', moCt); }
+      if (window.BDVCT) moCt(); else { var sc = document.querySelector('script[src^="/chuong-trinh.js"]'); if (!sc) { sc = document.createElement('script'); sc.src = '/chuong-trinh.js?v=2612240959'; document.head.appendChild(sc); } sc.addEventListener('load', moCt); }
     }
   }
   if (window.BDVXH) BDVXH.khiDoi = function () { if (vung === 'xh') veVung(); };
@@ -321,6 +321,6 @@
   if (!BDV.nguoi()) chan(); else tai();
 })();
 </script>
-<script src="/menu.js?v=2612231157"></script>
+<script src="/menu.js?v=2612240959"></script>
 </body>
 </html>

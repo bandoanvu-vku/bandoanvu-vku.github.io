@@ -379,10 +379,11 @@ function hopNhom_(nd, req) {
   const ss = sheetTruc_(), now = bayGio_(), t0 = now.ngay.slice(0, 7), ds = docHop_(ss).filter(function (x) { return x.nhom === nhom; });
   const thang = [];
   for (let i = 2; i >= -3; i--) thang.push(themThang_(t0, i));
-  return {
-    nhom: nhom, homNay: now.ngay, thangNay: t0, suaDuoc: nd.nhom.indexOf(nhom) > -1,
+  const kq = {
+    nhom: nhom, homNay: now.ngay, gio: now.gio, thangNay: t0, suaDuoc: nd.nhom.indexOf(nhom) > -1,
     thang: thang.map(function (t) { const x = ds.filter(function (y) { return y.thang === t; }).slice(-1)[0]; if (!x) return { thang: t }; const o = Object.assign({}, x); delete o.dong; return o; })
   };
+  return boSungHopDd_(nd, kq); // điểm danh + báo cáo (26-hop-diem-danh.gs)
 }
 function luuHopNhom_(nd, req) {
   const nhom = String(req.nhom || '');
@@ -408,11 +409,16 @@ function luuHopNhom_(nd, req) {
 /** Quản lý: lịch họp tháng này và tháng sau của cả 4 nhóm. */
 function hopThang_(nd) {
   if (nd.vaiTro !== 'quanLy') throw loiQuyen_('Chỉ quản lý mới xem được lịch họp của tất cả các nhóm.');
-  const now = bayGio_(), t0 = now.ngay.slice(0, 7), t1 = themThang_(t0, 1), ds = docHop_(sheetTruc_());
+  const ss = sheetTruc_(), now = bayGio_(), t0 = now.ngay.slice(0, 7), t1 = themThang_(t0, 1), ds = docHop_(ss), dd = docHopDd_(ss), bc = docHopBc_(ss);
   return {
     homNay: now.ngay, thang: [t0, t1],
     nhom: Object.keys(TEN_NHOM).map(function (ma) {
-      const lay = function (t) { const x = ds.filter(function (y) { return y.nhom === ma && y.thang === t; }).slice(-1)[0]; if (!x) return null; const o = Object.assign({}, x); delete o.dong; return o; };
+      const lay = function (t) {
+        const x = ds.filter(function (y) { return y.nhom === ma && y.thang === t; }).slice(-1)[0]; if (!x) return null;
+        const o = Object.assign({}, x); delete o.dong;
+        if (x.ngay && x.ngay <= now.ngay) o.dd = tomTatHopDd_(ma, x, dd, bc);
+        return o;
+      };
       return { ma: ma, ten: TEN_NHOM[ma], hop: [lay(t0), lay(t1)] };
     })
   };

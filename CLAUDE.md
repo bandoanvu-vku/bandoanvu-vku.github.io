@@ -37,6 +37,10 @@ Người dùng: Trâm, trả lời bằng tiếng Việt. Đây là dashboard ph
   Quy trình tuần: mở đăng ký 00:00 thứ 6 → khoá 17:00 CN tuần trước (mặc định; **Nội vụ + quản lý đổi được**, xem `16-lich-hoc-thi.gs`); trong lúc mở thành viên chỉ thấy lịch mình + số người;
   khoá xong quản lý chỉnh rồi Công bố; sau khoá muốn đổi/huỷ/thêm thì gửi yêu cầu cho quản lý duyệt;
   trực đột xuất điểm danh luôn → "Chờ duyệt" → quản lý duyệt mới tính giờ. Tuần trước 19/10/2026 coi như đã công bố.
+  **Điểm danh trễ** (24/12/2026): `docTruc_` tính `tre` = phút điểm danh muộn so với giờ bắt đầu ca (`phutTre_`) → chip "+N′", pill "trễ …", cột Đi trễ (thống kê tuần + `/thong-ke/` treLan/trePhut).
+  **Xoá người khỏi ca** (quản lý + Nội vụ, `laNoiVu_`): `quanLySuaTruc {viec:'xoa', lyDo}` → `xoaKhoiCa_`: bắt buộc lý do, không cần duyệt, chỉ ca chưa điểm danh + chưa kết thúc; ca thành "Đã huỷ" + ghi tab "Lịch sử xoá ca"
+  (`lichSuXoa`: Nội vụ/quản lý thấy 30 lần gần nhất, thành viên thấy ca của mình bị xoá 60 ngày). Nội vụ cũng thấy tên mọi người trong lúc mở đăng ký (`hienTen`).
+  Đổi ca: hộp thoại ghi "Đổi từ ca …" + "Sang ngày …" (chọn được 4 tuần tới, `ngayChon`) + ô tóm tắt; danh sách yêu cầu / Chờ duyệt hiện "Từ … → sang …".
 
 ## Phân quyền
 
@@ -91,7 +95,10 @@ Việc lưu công văn tự động theo ca trực: ai có tên trong mảng "L�
 (còn hiệu lực, từ 15/10/2026) tự có việc "Lưu công văn đi / đến (ngày trực dd/mm)", hạn = ngày trực — gộp như nhiệm vụ thường vào Việc cần làm / KPI Trang chủ
 (`cuaToi.viec`, `tuDong:'cv'`), tab "Việc của tôi" trang CSDL (`nhom.viecTuDong`), Thống kê (cột `luuCongVan`) và tab Công văn (`congVan.caTruc`); đánh dấu qua `luuViecCongVan`,
 lưu ở tab "Lưu công văn - ca trực" của sheet lịch trực (không thêm dòng vào sheet nhiệm vụ). Phụ trách mảng công văn / quản lý đánh dấu hộ được.
-Liên kết (link sheet / folder công văn, biên bản, sheet mượn trả) lưu ở tab "Cài đặt" của sheet lịch trực; quản lý dán ở trang Cài đặt (action `luuLienKet`) — không ghi ID vào repo. Họp tháng: mục riêng `/hop-nhom/` trên menu (tab theo nhóm; quản lý có tab Tổng hợp; thành viên nhóm đăng ký, quản lý xem;
+Liên kết (link sheet / folder công văn, biên bản, sheet mượn trả) lưu ở tab "Cài đặt" của sheet lịch trực; quản lý dán ở trang Cài đặt (action `luuLienKet`) — không ghi ID vào repo. **Điểm danh họp nhóm** (`26-hop-diem-danh.gs`, action `hopDiemDanh` {nhom, thang, viec: vao|ra|baoCao, ketQua, link}; từ buổi họp ngày ≥ 24/12/2026): thành viên nhóm điểm danh trong ngày họp từ 30 phút trước giờ họp (không dùng vị trí — họp có thể online; vào sau giờ họp ghi phút trễ), checkout trong ngày;
+phụ trách nhóm (`phuTrachHop_`: trưởng nhóm theo Chức vụ + phụ trách chính 4T với 4T + người đăng ký lịch họp) khi checkout bắt buộc báo cáo kết quả (+ link biên bản), sửa sau được.
+Tab "Họp nhóm - điểm danh" / "Họp nhóm - báo cáo" (dòng sau ghi đè) ở sheet lịch trực; `hopNhom_` gọi `boSungHopDd_`; `hopThang_` thêm `dd` {coMat, tong, baoCao}; `lichTruc` trả `hopHomNay` → khung "Họp nhóm hôm nay" ở trang Lịch trực / Điểm danh.
+Họp tháng: mục riêng `/hop-nhom/` trên menu (tab theo nhóm; quản lý có tab Tổng hợp; thành viên nhóm đăng ký, quản lý xem;
 bảng tổng hợp ở tab Chung của Tổng quan). Năm học: ô chọn trên thanh header, bên trái — đối diện tài khoản (`menu.js`: NAM_HOC, HIEN_TAI, CO_DU_LIEU; nhớ ở localStorage `bdv.namHoc`, `window.BDV_NAM_HOC`).
 Hiện chỉ 2026 - 2027 có dữ liệu; năm khác thì trang theo năm hiện "chưa có dữ liệu" (trừ hồ sơ/cẩm nang/cài đặt/tài liệu/bảo mật).
 Khi bổ sung năm cũ: cần nguồn sheet theo năm ở máy chủ + thêm năm vào CO_DU_LIEU + truyền năm học trong các BDV.goi.

@@ -61,7 +61,7 @@
   @media (max-width: 820px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 560px) { .req { grid-template-columns: 1fr; } .req .b { justify-content: flex-start; } .req input { flex: 1 1 100%; width: auto; } }
 </style>
-<link rel="stylesheet" href="/giao-dien.css?v=2612231157">
+<link rel="stylesheet" href="/giao-dien.css?v=2612240959">
 </head>
 <body>
 <div class="wrap">
@@ -77,7 +77,7 @@
 </div>
 <div id="toast" role="status"></div>
 
-<script src="/dangnhap.js?v=2612231157"></script>
+<script src="/dangnhap.js?v=2612240959"></script>
 <script>
 (function () {
   var THU = ['', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
@@ -132,8 +132,8 @@
         (y.gdn ? ' · <a href="' + esc(y.gdn) + '" target="_blank" rel="noopener">giấy đề nghị</a>' : '') + (y.tnDuyet ? '<br>Phụ trách: ' + esc(y.tnDuyet) : ''); }
     if (y.kieu === 'dotXuat') return 'Đã điểm danh <b>' + esc(moi) + '</b>' + (y.diemDanh ? ' lúc ' + esc(y.diemDanh) : '') + (y.cach != null ? ' · cách văn phòng ' + y.cach + ' m' : '');
     var s = '';
-    if (y.goc) s += (y.loai === 'Huỷ ca' ? 'Huỷ <b>' : y.loai === 'Xin vắng' ? 'Vắng ca <b>' : 'Ca hiện tại <b>') + esc(y.goc) + '</b>';
-    if (moi) s += (s ? ' → ' : 'Xin thêm <b>') + (s ? '<b>' : '') + esc(moi) + '</b>';
+    if (y.goc) s += (y.loai === 'Huỷ ca' ? 'Huỷ <b>' : y.loai === 'Xin vắng' ? 'Vắng ca <b>' : 'Đổi từ <b>') + esc(y.goc) + '</b>';
+    if (moi) s += (s ? ' → sang ' : 'Xin thêm <b>') + (s ? '<b>' : '') + esc(moi) + '</b>';
     return s + '<br>Lý do: ' + esc(y.lyDo || '—') + ' · gửi ' + esc(y.guiLuc);
   }
   function dongCho(y) {
@@ -230,6 +230,6 @@
   setInterval(function () { if (!document.hidden && D && !busy) tai(); }, 120000);
 })();
 </script>
-<script src="/menu.js?v=2612231157"></script>
+<script src="/menu.js?v=2612240959"></script>
 </body>
 </html>

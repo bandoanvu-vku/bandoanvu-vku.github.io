@@ -35,6 +35,8 @@ const COT_TRUC = ['Ngày', 'Ca', 'Họ và tên', 'Email', 'Đăng ký lúc', '�
   'Từ', 'Đến', 'Loại', 'Trạng thái'];
 const COT_YC = ['Mã', 'Gửi lúc', 'Họ và tên', 'Email', 'Loại', 'Ca hiện tại', 'Ngày mới', 'Buổi mới', 'Từ', 'Đến', 'Lý do',
   'Trạng thái', 'Người duyệt', 'Duyệt lúc', 'Ghi chú duyệt'];
+// Sổ ghi mỗi lần quản lý / Nội vụ xoá một người khỏi ca trực (không cần duyệt, bắt buộc lý do)
+const COT_XOA_CA = ['Xoá lúc', 'Người xoá', 'Email người xoá', 'Thành viên', 'Email thành viên', 'Ngày trực', 'Từ', 'Đến', 'Lý do', 'Dòng'];
 const TT = { DK: 'Đã đăng ký', CHO: 'Chờ duyệt', DUYET: 'Đã duyệt', TU_CHOI: 'Từ chối', HUY: 'Đã huỷ' };
 const LOAI_YC = { doi: 'Đổi ca', huy: 'Huỷ ca', them: 'Thêm ca', vang: 'Xin vắng' }; // 'huy' chỉ còn để xử lý yêu cầu cũ; giao diện dùng 'vang'
 
@@ -184,15 +186,21 @@ function docTruc_(ss) {
     const b = TRUC.BUOI.filter(function (x) { return x.ten === chuoi_(r[1]) || x.ma === chuoi_(r[1]); })[0];
     const tu = gioChu_(r[10]) || (b ? b.bd : ''), den = gioChu_(r[11]) || (b ? b.kt : '');
     const ghiChu = chuoi_(r[9]);
+    const dd = Object.prototype.toString.call(r[5]) === '[object Date]' ? Utilities.formatDate(r[5], MUI_GIO, 'HH:mm') : chuoi_(r[5]);
     let tt = chuoi_(r[13]) || TT.DK;
     let loai = chuoi_(r[12]) || 'Cả buổi';
     if (!chuoi_(r[12]) && ghiChu === 'Không đăng ký trước') { loai = 'Đột xuất'; tt = TT.DUYET; } // dòng cũ
     return {
       dong: i + 2, ngay: ngayISO_(r[0], MUI_GIO), buoi: b ? b.ma : '', ten: chuoi_(r[2]), email: chuoi_(r[3]).toLowerCase(),
-      diemDanh: Object.prototype.toString.call(r[5]) === '[object Date]' ? Utilities.formatDate(r[5], MUI_GIO, 'HH:mm') : chuoi_(r[5]),
+      diemDanh: dd, tre: phutTre_(dd, tu),
       cach: r[8] === '' ? null : Number(r[8]), ghiChu: ghiChu, tu: tu, den: den, loai: loai, trangThai: tt
     };
   }).filter(function (x) { return x.ngay && x.buoi && x.ten; });
+}
+/** Số phút điểm danh muộn so với giờ bắt đầu ca (0 nếu đúng giờ / sớm / chưa điểm danh). */
+function phutTre_(dd, tu) {
+  if (!/^\d{1,2}:\d{2}$/.test(String(dd || '')) || !tu) return 0;
+  return Math.max(0, phut_(dd) - phut_(tu));
 }
 function conHieuLuc_(x) { return x.trangThai !== TT.HUY && x.trangThai !== TT.TU_CHOI; }
 function soPhut_(x) { return Math.max(0, phut_(x.den) - phut_(x.tu)); }
@@ -261,8 +269,8 @@ function lichTruc_(nd, tuan) {
   const ngay = [0, 1, 2, 3, 4].map(function (i) { return themNgay_(t0, i); });
   const tat = docTruc_(ss), yc = docYeuCau_(ss), cb = docCongBo_(ss);
   const st = trangThaiTuan_(t0, now, cb);
-  const quanLy = nd.vaiTro === 'quanLy', cua = cuaNguoi_(nd);
-  const hienTen = quanLy || st.ma === 'congBo';
+  const quanLy = nd.vaiTro === 'quanLy', cua = cuaNguoi_(nd), noiVu = laNoiVu_(nd);
+  const hienTen = quanLy || noiVu || st.ma === 'congBo';
   const trongTuan = tat.filter(function (x) { return ngay.indexOf(x.ngay) > -1 && x.trangThai !== TT.HUY; });
 
   // Buổi đang diễn ra (để hiện nút điểm danh)
@@ -277,7 +285,7 @@ function lichTruc_(nd, tuan) {
   const dem = {};
   trongTuan.forEach(function (x) { if (conHieuLuc_(x)) dem[x.ngay + '|' + x.buoi] = (dem[x.ngay + '|' + x.buoi] || 0) + 1; });
   const thongTin = function (x) {
-    return { dong: x.dong, ngay: x.ngay, buoi: x.buoi, tu: x.tu, den: x.den, loai: x.loai, trangThai: x.trangThai, ten: x.ten, toi: cua(x), diemDanh: x.diemDanh };
+    return { dong: x.dong, ngay: x.ngay, buoi: x.buoi, tu: x.tu, den: x.den, loai: x.loai, trangThai: x.trangThai, ten: x.ten, toi: cua(x), diemDanh: x.diemDanh, tre: x.tre };
   };
   const cuaToiTuan = trongTuan.filter(cua);
   const tinhGio = function (ds) {
@@ -306,8 +314,10 @@ function lichTruc_(nd, tuan) {
       }).sort(function (a, b) { return a.ngay < b.ngay ? -1 : a.ngay > b.ngay ? 1 : phut_(a.tu) - phut_(b.tu); }).slice(0, 30).map(thongTin)
     }),
     yeuCau: yc.filter(function (x) { return x.email === nd.email; }).slice(-15).reverse(),
-    quanLy: quanLy
+    quanLy: quanLy, noiVu: noiVu, xoaDuoc: noiVu && !nd.xemThu
   };
+  try { o.lichSuXoa = lichSuXoaCa_(ss, nd, noiVu); } catch (e) { o.lichSuXoa = []; }
+  try { o.hopHomNay = hopHomNay_(nd, now); } catch (e) { o.hopHomNay = []; }
   if (quanLy) {
     const bang = bangTaiKhoan_(), nguoi = {};
     Object.keys(bang).forEach(function (em) {
@@ -319,7 +329,9 @@ function lichTruc_(nd, tuan) {
     o.thongKe = Object.keys(nguoi).map(function (k) {
       const p = nguoi[k], g = tinhGio(p.ds);
       const vang = p.ds.filter(function (x) { return conHieuLuc_(x) && x.trangThai !== TT.CHO && !x.diemDanh && daQua_(x.ngay, x.den, now); }).length;
-      return { ten: p.ten, email: p.email, nhom: p.nhom, gioDangKy: g.dangKy, gioDiemDanh: g.diemDanh, gioChoDuyet: g.choDuyet, vang: vang };
+      const tre = p.ds.filter(function (x) { return conHieuLuc_(x) && x.loai !== 'Đột xuất' && x.tre > 0; });
+      return { ten: p.ten, email: p.email, nhom: p.nhom, gioDangKy: g.dangKy, gioDiemDanh: g.diemDanh, gioChoDuyet: g.choDuyet, vang: vang,
+        treLan: tre.length, trePhut: tre.reduce(function (a, x) { return a + x.tre; }, 0) };
     }).sort(function (a, b) { return a.gioDangKy - b.gioDangKy || (a.ten < b.ten ? -1 : 1); });
     o.choDuyet = choDuyetTruc_(yc, tat);
     o.viTri = { lat: cd.lat, lng: cd.lng };
@@ -495,15 +507,10 @@ function duyetTruc_(nd, req) {
 /* ---------------- quản lý chỉnh lịch + công bố */
 
 function quanLySuaTruc_(nd, req) {
+  if (req.viec === 'xoa') return xoaKhoiCa_(nd, req);
   if (nd.vaiTro !== 'quanLy') throw loiQuyen_('Chỉ quản lý mới chỉnh được lịch.');
   return voiKhoa_(function () {
     const ss = sheetTruc_(), cd = caiDatTruc_(ss);
-    if (req.viec === 'xoa') {
-      const x = timDong_(ss, req);
-      if (x.diemDanh) throw new Error('Ca này đã điểm danh, không xoá được.');
-      datTrangThai_(ss, x.dong, TT.HUY, 'Quản lý ' + nd.ten + ' xoá');
-      return lichTruc_(nd, x.ngay);
-    }
     if (req.viec === 'them') {
       const bang = bangTaiKhoan_();
       const em = Object.keys(bang).filter(function (e) { return bang[e].ten === chuoi_(req.ten); })[0];
@@ -517,6 +524,38 @@ function quanLySuaTruc_(nd, req) {
     }
     throw new Error('Yêu cầu không hợp lệ.');
   });
+}
+
+/** Quản lý + thành viên Nội vụ xoá một người khỏi ca trực: không cần duyệt, bắt buộc lý do, ghi sổ "Lịch sử xoá ca". */
+function xoaKhoiCa_(nd, req) {
+  if (!laNoiVu_(nd)) throw loiQuyen_('Chỉ quản lý và thành viên nhóm Nội vụ mới xoá được người khỏi ca trực.');
+  const lyDo = chuoi_(req.lyDo).replace(/\s+/g, ' ').slice(0, 300);
+  if (lyDo.length < 3) throw new Error('Ghi lý do xoá (bắt buộc) để lưu vào lịch sử.');
+  return voiKhoa_(function () {
+    const ss = sheetTruc_(), now = bayGio_();
+    const x = timDong_(ss, req);
+    if (!conHieuLuc_(x)) throw new Error('Ca này đã huỷ trước đó.');
+    if (x.diemDanh) throw new Error(x.ten + ' đã điểm danh ca này, không xoá được.');
+    if (daQua_(x.ngay, x.den, now)) throw new Error('Ca này đã kết thúc, không xoá được (để giữ đúng thống kê vắng).');
+    const ai = nd.vaiTro === 'quanLy' ? 'Quản lý' : 'Nội vụ';
+    datTrangThai_(ss, x.dong, TT.HUY, ai + ' ' + nd.ten + ' xoá: ' + lyDo);
+    const s = damBaoTab_(ss, 'Lịch sử xoá ca', COT_XOA_CA, [130, 170, 200, 170, 200, 100, 60, 60, 320, 60]);
+    s.appendRow([new Date(), nd.ten, nd.email, x.ten, x.email, ngayDate_(x.ngay), x.tu, x.den, lyDo, x.dong]);
+    s.getRange(s.getLastRow(), 1).setNumberFormat('dd/MM/yyyy HH:mm');
+    s.getRange(s.getLastRow(), 6).setNumberFormat('dd/MM/yyyy');
+    return lichTruc_(nd, x.ngay);
+  });
+}
+/** Lịch sử xoá ca: Nội vụ + quản lý thấy 30 lần gần nhất; thành viên thấy các ca của mình bị xoá (60 ngày gần đây). */
+function lichSuXoaCa_(ss, nd, tatCa) {
+  const s = ss.getSheetByName('Lịch sử xoá ca');
+  if (!s || s.getLastRow() < 2) return [];
+  const tu = themNgay_(bayGio_().ngay, -60);
+  return s.getRange(2, 1, s.getLastRow() - 1, COT_XOA_CA.length).getValues().map(function (r) {
+    return { luc: lucChu2_(r[0]), nguoiXoa: chuoi_(r[1]), ten: chuoi_(r[3]), email: chuoi_(r[4]).toLowerCase(), ngay: ngayISO_(r[5], MUI_GIO) || '',
+      tu: gioChu_(r[6]), den: gioChu_(r[7]), lyDo: chuoi_(r[8]) };
+  }).filter(function (x) { return x.ngay && (tatCa || ((x.email ? x.email === nd.email : x.ten === nd.ten) && x.ngay >= tu)); })
+    .reverse().slice(0, 30).map(function (x) { delete x.email; return x; });
 }
 
 function congBoTruc_(nd, req) {
@@ -557,7 +596,7 @@ function diemDanh_(nd, req) {
         s.getRange(x.dong, 6, 1, 4).setValues([[luc, lat, lng, cach]]); cuoi = x;
       });
       const kq = lichTruc_(nd, now.ngay);
-      kq.vuaDiemDanh = { tu: chua[0].tu, den: cuoi.den, luc: Utilities.formatDate(luc, MUI_GIO, 'HH:mm'), cach: cach, dotXuat: false };
+      kq.vuaDiemDanh = { tu: chua[0].tu, den: cuoi.den, luc: Utilities.formatDate(luc, MUI_GIO, 'HH:mm'), cach: cach, dotXuat: false, tre: Math.max(0, p - phut_(chua[0].tu)) };
       return kq;
     }
     if (ca.length) throw new Error('Bạn đã điểm danh ca ' + ca[0].tu + ' - ' + ca[0].den + ' lúc ' + ca[0].diemDanh + '.');

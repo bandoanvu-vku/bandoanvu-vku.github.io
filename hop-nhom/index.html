@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Họp nhóm · Ban Đoàn vụ</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="/chung.css?v=2612231157">
+<link rel="stylesheet" href="/chung.css?v=2612240959">
 <style>
   :root { --on-accent: #fff; --ok-soft: rgba(27,175,122,.14); --idle-soft: #eceff4; }
   @media (prefers-color-scheme: dark) { :root { --on-accent: #0d1522; --idle-soft: #242e3b; } }
@@ -17,19 +17,19 @@
   th { font-size: 13px; color: var(--muted); font-weight: 600; }
   tr:last-child td { border-bottom: 0; }
   .s { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
-  .pill.bad { background: var(--bad-soft); color: var(--bad); }
+  .pill.bad { background: var(--bad-soft); color: var(--bad); } .pill.ok { background: rgba(27,175,122,.14); color: #1baf7a; }
   .tblw { overflow-x: auto; }
 </style>
-<link rel="stylesheet" href="/giao-dien.css?v=2612231157">
+<link rel="stylesheet" href="/giao-dien.css?v=2612240959">
 </head>
 <body>
 <div class="wrap">
   <div class="top"><div><h1>Họp nhóm</h1><div class="sub" id="phuDe">Lịch họp tháng của nhóm · trưởng nhóm hoặc thành viên đại diện đăng ký</div></div></div>
   <div id="app"><div class="panel empty">Đang tải…</div></div>
 </div>
-<script src="/dangnhap.js?v=2612231157"></script>
-<script src="/chung.js?v=2612231157"></script>
-<script src="/hoat-dong.js?v=2612231157"></script>
+<script src="/dangnhap.js?v=2612240959"></script>
+<script src="/chung.js?v=2612240959"></script>
+<script src="/hoat-dong.js?v=2612240959"></script>
 <script>
 (function () {
   var TEN = { '4t': 'Truyền thông - Thông tin', 'nghiep-vu': 'Nghiệp vụ', 'csdl-csvc': 'CSDL - CSVC', 'noi-vu': 'Nội vụ' };
@@ -52,7 +52,9 @@
     if (!h) return '<span class="pill bad">Chưa đăng ký</span>';
     var p = h.ngay.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
     return '<b>' + THU[d.getDay()] + ' ' + p[2] + '/' + p[1] + ' · ' + esc(h.gio) + '</b> · ' + esc(h.diaDiem) +
-      (h.noiDung ? '<div class="s">' + esc(h.noiDung.split('\n')[0].slice(0, 140)) + '</div>' : '') + '<div class="s">Đăng ký bởi ' + esc(h.nguoi) + '</div>';
+      (h.noiDung ? '<div class="s">' + esc(h.noiDung.split('\n')[0].slice(0, 140)) + '</div>' : '') + '<div class="s">Đăng ký bởi ' + esc(h.nguoi) + '</div>' +
+      (h.dd ? '<div class="s">Có mặt <b>' + h.dd.coMat + '</b> / ' + h.dd.tong + ' · ' + (h.dd.baoCao ? '<span class="pill ok">Đã báo cáo kết quả</span>' : '<span class="pill bad">Chưa báo cáo kết quả</span>') + '</div>' +
+        (h.dd.baoCao ? '<div class="s" style="white-space:pre-line">' + esc(h.dd.baoCao.ketQua.slice(0, 300)) + '</div>' : '') : '');
   }
   function veTong() {
     var el = T.$('noiDung');
@@ -65,6 +67,6 @@
   T.khoi(app, ve);
 })();
 </script>
-<script src="/menu.js?v=2612231157"></script>
+<script src="/menu.js?v=2612240959"></script>
 </body>
 </html>

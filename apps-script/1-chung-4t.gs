@@ -209,6 +209,7 @@ return {
     luuKiemKe: function () { return luuKiemKe_(nd, req); },
     hopNhom: function () { return hopNhom_(nd, req); },
     luuHopNhom: function () { return luuHopNhom_(nd, req); },
+    hopDiemDanh: function () { return hopDiemDanh_(nd, req); },
     hopThang: function () { return hopThang_(nd); },
     giaoViecDs: function () { return giaoViecDs_(nd); },
     giaoViec: function () { return giaoViec_(nd, req); },
