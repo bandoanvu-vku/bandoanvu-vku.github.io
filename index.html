@@ -25,6 +25,9 @@
   .g { display: grid; gap: 18px; }
   .g-top { grid-template-columns: 1.55fr 1fr; }
   .g-mid { grid-template-columns: 1.4fr 1fr; margin-top: 18px; align-items: start; }
+  .ld-tom { font-size: 12.5px; color: var(--muted, #5d6b80); margin: -2px 0 6px; }
+  .ld-cuon { max-height: 330px; overflow-y: auto; margin-right: -8px; padding-right: 8px; scrollbar-width: thin; scrollbar-color: #c5d2e6 transparent; overscroll-behavior: contain; }
+  .ld-cuon::-webkit-scrollbar { width: 6px; } .ld-cuon::-webkit-scrollbar-thumb { background: #c5d2e6; border-radius: 6px; }
   /* hero */
   .hero { position: relative; overflow: hidden; background: linear-gradient(135deg, #EEF4FD 0%, #DFEAFB 100%); border: 1px solid #CFDDF5; color: #1F3B6B; border-radius: 22px; padding: 26px 28px; box-shadow: var(--sh2); display: grid; grid-template-columns: 170px 1fr; gap: 26px; align-items: center; min-height: 230px; }
   .hero::before { content: ""; position: absolute; right: -80px; top: -90px; width: 300px; height: 300px; border-radius: 50%; background: rgba(76,134,232,.12); }
@@ -211,16 +214,18 @@
         : '<div class="empty">Chưa có chương trình nào đang chạy. Tạo chương trình từ kế hoạch ở mục <a href="/giao-viec/#chuong-trinh">Giao việc → Chương trình</a>.</div>') + '</section>';
   }
   function taiTv() {
-    var ds = D.tai.filter(function (x) { return x.dang > 0; }).slice(0, 7), ranh = D.tai.filter(function (x) { return x.muc === 'ranh'; });
+    // Toàn bộ thành viên, nhiều việc → ít việc, cuộn trong khung (Trâm, 24/12/2026)
+    var ds = D.tai.slice().sort(function (a, b) { return b.dang - a.dang || b.tre - a.tre || a.ten.localeCompare(b.ten, 'vi'); });
     var max = Math.max.apply(null, [1].concat(D.tai.map(function (x) { return x.dang; })));
+    var qua = ds.filter(function (x) { return x.muc === 'qua'; }).length, ranh = ds.filter(function (x) { return x.muc === 'ranh'; }).length;
     return '<section class="card"><p class="cap">Tải thành viên · việc đang làm<a href="/thong-ke/">Thành viên →</a></p>' +
-      (ds.length ? ds.map(function (x) {
+      '<div class="ld-tom">' + ds.length + ' thành viên' + (qua ? ' · <b style="color:var(--red-t)">' + qua + ' quá tải</b>' : '') + (ranh ? ' · <b style="color:var(--grn-t)">' + ranh + ' đang rảnh</b>' : '') + '</div>' +
+      (ds.length ? '<div class="ld-cuon">' + ds.map(function (x) {
         var c = x.muc === 'qua' ? 'var(--red)' : 'var(--hi)';
-        return '<div class="ld"><span class="a" style="background:' + mau(x.ten) + '">' + esc(tat(x.ten)) + '</span><span class="nm" title="' + esc(x.ten) + '">' + esc(x.ten) + '</span>' +
-          '<span class="b"><i style="width:' + Math.max(4, x.dang / max * 100) + '%;background:' + c + '"></i></span>' +
-          '<span class="v" style="color:' + (x.muc === 'qua' ? 'var(--red-t)' : x.tre ? 'var(--amb-t)' : 'inherit') + '">' + x.dang + (x.muc === 'qua' ? ' · quá tải' : x.tre ? ' · ' + x.tre + ' trễ' : '') + '</span></div>';
-      }).join('') : '<div class="empty">Chưa ai có việc đang làm.</div>') +
-      (ranh.length ? '<div class="foot" style="margin-top:4px"><b style="color:var(--grn-t)">Đang rảnh (' + ranh.length + '):</b> ' + ranh.slice(0, 8).map(function (x) { return esc(x.ten); }).join(', ') + (ranh.length > 8 ? '…' : '') + '</div>' : '') + '</section>';
+        return '<div class="ld" title="' + esc(x.ten) + ': ' + x.dang + ' việc đang làm' + (x.tre ? ', ' + x.tre + ' trễ' : '') + '"><span class="a" style="background:' + mau(x.ten) + '">' + esc(tat(x.ten)) + '</span><span class="nm">' + esc(x.ten) + '</span>' +
+          '<span class="b">' + (x.dang ? '<i style="width:' + Math.max(4, x.dang / max * 100) + '%;background:' + c + '"></i>' : '') + '</span>' +
+          '<span class="v" style="color:' + (x.muc === 'qua' ? 'var(--red-t)' : x.tre ? 'var(--amb-t)' : x.muc === 'ranh' ? 'var(--grn-t)' : 'inherit') + '">' + x.dang + (x.muc === 'qua' ? ' · quá tải' : x.tre ? ' · ' + x.tre + ' trễ' : x.muc === 'ranh' ? ' · rảnh' : '') + '</span></div>';
+      }).join('') + '</div>' : '<div class="empty">Chưa có thành viên.</div>') + '</section>';
   }
   function lich() {
     var L = D.lich, n = L.length, x = function (i) { return ((i + .5) / n * 100).toFixed(2) + '%'; };
