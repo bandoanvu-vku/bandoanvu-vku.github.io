@@ -261,8 +261,8 @@
   }
   function ve() {
     $('reload').style.display = '';
-    var nut = window.BDV_SHEET ? BDV_SHEET(D.nutSheet) : '';
-    $('app').innerHTML = nut + (D.loi && D.loi.length ? '<div class="loi">Chưa đọc được: ' + D.loi.map(esc).join(' · ') + '</div>' : '') +
+    // Tổng quan là trang để xem — không có hàng "Mở nhanh" (link sheet chỉ đặt ở các trang công việc)
+    $('app').innerHTML = (D.loi && D.loi.length ? '<div class="loi">Chưa đọc được: ' + D.loi.map(esc).join(' · ') + '</div>' : '') +
       '<div class="g g-top">' + hero() + canhBao() + '</div>' + minis() + dsMo() +
       '<div class="g g-mid">' + chuongTrinh() + taiTv() + '</div>' + lich() + dayDu();
     xepLich();
