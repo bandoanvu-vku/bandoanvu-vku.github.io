@@ -206,15 +206,17 @@
   }
   function theViec(v, c) {
     var toi = v.nguoi.indexOf(D.toi) > -1, ql = coQuyen(v.thuoc), huy = v.trangThai === 'Đã huỷ', xong = v.trangThai === 'Hoàn thành';
-    var duocNhan = !huy && !toi && c.trangThai !== 'Đã huỷ' && (v.thuoc === 'chung' || D.quyen.cuaToi.indexOf(v.thuoc) > -1 || ql) && !D.quyen.xemThu;
+    var duocNhan = !huy && !toi && c.trangThai !== 'Đã huỷ' && (v.thuoc === 'chung' || D.quyen.cuaToi.indexOf(v.thuoc) > -1 || ql) && !D.quyen.xemThu && !(v.gdn && v.nguoi.length);
     var hanCon = v.han && !xong && !huy ? Math.round((ngayD(v.han) - ngayD(D.homNay)) / 864e5) : null;
     var h = '<div class="ct-viec' + (xong ? ' xong' : '') + (huy ? ' huy' : '') + '"><div class="ct-ten">' + esc(v.ten) + '</div>' +
       '<div class="ct-ng">' + (v.nguoi.length ? v.nguoi.map(function (p) { return '<span class="ct-chip' + (p === D.toi ? ' ct-toi' : '') + '">' + esc(p) + '</span>'; }).join('') : '<span class="ct-chip ct-trong">Chưa có người</span>') + '</div>' +
       '<div class="ct-s">' + (v.nguoi.length || v.trangThai !== 'Chưa làm' ? '<span class="pill ' + lopTt(v.trangThai) + '">' + esc(v.trangThai) + '</span>' : '') + (v.han ? ' · hạn ' + esc(dm(v.han).slice(0, 5)) : '') +
-      (hanCon !== null && hanCon < 0 ? ' <b style="color:var(--bad)">quá ' + (-hanCon) + ' ngày</b>' : '') + '</div>' +
+      (hanCon !== null && hanCon < 0 ? ' <b style="color:var(--bad)">quá ' + (-hanCon) + ' ngày</b>' : '') +
+      (v.gdn && !huy && !xong ? '<br>📝 Làm trước chương trình 4 ngày' + (v.hanMuon ? ', muộn nhất ' + esc(dm(v.hanMuon).slice(0, 5)) : '') + ' · chỉ 1 người nhận' : '') + '</div>' +
       (v.ghiChu ? '<div class="ct-s" style="margin-top:4px;white-space:pre-line">' + esc(v.ghiChu) + '</div>' : '') + '<div class="ct-hd">';
     if (!huy && v.nguoi.length && (toi || ql) && !D.quyen.xemThu) h += '<select data-tt="' + esc(v.id) + '" aria-label="Trạng thái">' + ['Chưa làm', 'Đang làm', 'Hoàn thành'].map(function (t) { return '<option' + (t === v.trangThai ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>';
-    if (duocNhan) h += '<button type="button" class="ct-lk" data-act="nhan" data-id="' + esc(v.id) + '">Nhận việc</button>';
+    if (duocNhan) h += '<button type="button" class="ct-lk" data-act="nhan" data-id="' + esc(v.id) + '">' + (v.gdn ? 'Nhận nhiệm vụ' : 'Nhận việc') + '</button>';
+    if (v.gdn && !huy && !xong && !D.quyen.xemThu && (ql || D.quyen.cuaToi.indexOf(v.thuoc) > -1)) h += '<button type="button" class="ct-lk" data-act="khongCan" data-id="' + esc(v.id) + '">Không cần GĐN</button>';
     if (toi && !xong && !huy) h += '<button type="button" class="ct-lk" data-act="boNhan" data-id="' + esc(v.id) + '">Bỏ nhận</button>';
     if (ql && !D.quyen.xemThu) h += (huy ? '' : '<button type="button" class="ct-lk" data-act="suaViec" data-id="' + esc(v.id) + '">Sửa / giao</button>') +
       '<button type="button" class="ct-lk' + (huy ? '' : ' bad') + '" data-act="huyViec" data-id="' + esc(v.id) + '"' + (huy ? ' data-mo="1"' : '') + '>' + (huy ? 'Mở lại' : 'Huỷ') + '</button>';
@@ -305,6 +307,7 @@
     else if (a === 'suaViec' && c) { var v = timViec(b.dataset.id); if (v) formViec(c, v.thuoc, v); }
     else if (a === 'huyViec') { if (b.dataset.mo || confirm('Huỷ việc này? (Có thể mở lại sau)')) gui({ viec: 'huyViec', id: b.dataset.id, moLai: !!b.dataset.mo }, b.dataset.mo ? 'Đã mở lại việc' : 'Đã huỷ việc').catch(function () {}); }
     else if (a === 'nhan') gui({ viec: 'nhan', id: b.dataset.id }, 'Đã nhận việc').catch(function () {});
+    else if (a === 'khongCan') gui({ viec: 'khongCan', id: b.dataset.id }, 'Đã ghi: chương trình này không cần giấy đề nghị').catch(function () {});
     else if (a === 'boNhan') gui({ viec: 'boNhan', id: b.dataset.id }, 'Đã bỏ nhận').catch(function () {});
   });
   app.addEventListener('change', function (e) {

@@ -200,8 +200,14 @@ function docCvDi_() {
   const now = bayGio_(), thang = now.ngay.slice(0, 7);
   const soMax = ds.reduce(function (m, x) { return Math.max(m, soDau_(x.so)); }, 0);
   const daLuu = ds.filter(function (x) { return x.trichYeu; });
+  const khongLuu = function (x) { return /không lưu/i.test(x.ghiChu); };
+  const moi = ds.filter(function (x) { return soDau_(x.so) === soMax; }).slice(-1)[0];
+  const gon = function (x) { return { so: x.so, ngay: x.ngay, trichYeu: x.trichYeu, soan: x.soan, ky: x.ky, dong: x.dong, pdf: !!x.pdf }; };
   return {
     tab: s.getName(), soTiep: soMax + 1, tong: daLuu.length,
+    moiNhat: moi ? gon(moi) : null,
+    chuaDocs: daLuu.filter(function (x) { return !x.docs && !khongLuu(x); }).map(gon).reverse(),
+    soChuaDocs: daLuu.filter(function (x) { return !x.docs && !khongLuu(x); }).length,
     thangNay: daLuu.filter(function (x) { return x.ngay.slice(0, 7) === thang; }).length,
     ganDay: daLuu.slice(-10).reverse(),
     chuaTen: ds.filter(function (x) { return x.so && !x.trichYeu; }).map(function (x) { return { so: x.so, dong: x.dong }; }).slice(-15).reverse(),
@@ -244,18 +250,29 @@ function congVan_(nd) {
   canNhom_(nd, NHOM_CSVC);
   const lk = lienKet_(), c = CacheService.getScriptCache();
   let d = null;
-  try { const co = nhoDoc_('congvan2'); if (co) d = JSON.parse(co); } catch (e) {}
+  try { const co = nhoDoc_('congvan3'); if (co) d = JSON.parse(co); } catch (e) {}
   if (!d) {
     d = {};
     try { d.di = docCvDi_(); } catch (e) { d.di = { loi: String(e.message || e) }; }
     try { d.den = docCvDen_(); } catch (e) { d.den = { loi: String(e.message || e) }; }
-    try { nhoDat_('congvan2', JSON.stringify(d), 600); } catch (e) {}
+    try { nhoDat_('congvan3', JSON.stringify(d), 600); } catch (e) {}
   }
   d.lienKet = { cvDi: lk.cvDi, cvDiFolder: lk.cvDiFolder, cvDen: lk.cvDen, cvDenFolder: lk.cvDenFolder };
   try { const now = bayGio_(); d.caTruc = viecCongVan_(themNgay_(now.ngay, -14), themNgay_(now.ngay, 7)); d.toi = nd.ten; d.laQLCv = nd.vaiTro === 'quanLy' || nguoiCongVan_().phuTrach.indexOf(nd.ten) > -1; }
   catch (e) { d.caTruc = []; d.loiCaTruc = String(e.message || e); }
   d.homNay = bayGio_().ngay;
   return d;
+}
+
+/** Công văn đi gọn cho Nghiệp vụ + CSDL + quản lý: số mới nhất, số tiếp theo, công văn chưa có file Docs / PDF (CHỈ ĐỌC). */
+function congVanDi_(nd) {
+  if (nd.vaiTro !== 'quanLy' && nd.nhom.indexOf(NHOM_CSVC) === -1 && nd.nhom.indexOf(NHOM_NV) === -1) throw loiQuyen_('Chỉ nhóm Nghiệp vụ, CSDL - CSVC và quản lý xem được công văn đi.');
+  let di = null;
+  try { const co = nhoDoc_('congvan3'); if (co) di = JSON.parse(co).di; } catch (e) {}
+  if (!di) { try { di = docCvDi_(); } catch (e) { di = { loi: String(e.message || e) }; } }
+  const lk = lienKet_();
+  return { di: di.loi ? di : { tab: di.tab, soTiep: di.soTiep, moiNhat: di.moiNhat, chuaDocs: di.chuaDocs || [], soChuaDocs: di.soChuaDocs || 0, soChuaPdf: di.soChuaPdf, chuaTen: di.chuaTen },
+    lienKet: { cvDi: lk.cvDi, cvDiFolder: lk.cvDiFolder }, homNay: bayGio_().ngay };
 }
 
 /* ---------------- mượn / trả tài sản */

@@ -32,12 +32,31 @@ const MAU_CT = {
   'chung': [['Trong', 'Hỗ trợ tổ chức (setup, đón đại biểu)'], ['Trong', 'Tổ thư ký: bảng điểm (nếu có)']]
 };
 
+// Giấy đề nghị (CSDL - CSVC): làm trước chương trình 4 ngày (muộn nhất 3 ngày); chỉ 1 người nhận; có thể đánh dấu "Không cần GĐN".
+const GDN = { RE: /giấy đề nghị|\bgđn\b/i, TRUOC: 4, MUON: 3, TEN: 'Giấy đề nghị mượn phòng / vật dụng (nếu cần)', KHONG_CAN: 'Không cần giấy đề nghị' };
+function laGdn_(v) { return GDN.RE.test(v.ten || ''); }
+function hanGdn_(c) { return c && c.ngay ? themNgay_(c.ngay, -GDN.TRUOC) : ''; }
+/** Bổ sung thông tin GĐN cho một đầu việc khi trả về trình duyệt (hạn mặc định theo ngày chương trình). */
+function moViecCt_(v, c) {
+  if (!laGdn_(v)) return v;
+  return Object.assign({}, v, { gdn: true, han: v.han || hanGdn_(c), hanMuon: c && c.ngay ? themNgay_(c.ngay, -GDN.MUON) : '' });
+}
+/** GĐN của các chương trình sắp tới chưa ai nhận, chưa xong (nhắc trên Trang chủ thành viên CSDL - CSVC). */
+function gdnChoNhan_() {
+  const d = docCt_(), hn = bayGio_().ngay, ct = {};
+  d.ct.forEach(function (c) { if (c.trangThai === CT.TT[0] && (!c.ngay || c.ngay >= hn)) ct[c.ma] = c; });
+  return d.viec.filter(function (v) { return ct[v.ct] && laGdn_(v) && v.trangThai !== 'Đã huỷ' && v.trangThai !== 'Hoàn thành' && !v.nguoi.length; }).map(function (v) {
+    const c = ct[v.ct], x = moViecCt_(v, c);
+    return { id: v.id, ten: v.ten, ct: c.ma, tenCt: c.ten, ngayCt: c.ngay, han: x.han, hanMuon: x.hanMuon };
+  }).sort(function (a, b) { return (a.han || '9') < (b.han || '9') ? -1 : 1; });
+}
+
 function laKeHoach_(x) { return /-\s*KH\s*\//i.test(x.so) || /^\s*(KH|kế hoạch)\b/i.test(x.trichYeu); }
 function tenTuKeHoach_(t) { return chuoi_(t).replace(/^\s*(KH|kế hoạch)\s*(tổ chức\s*)?/i, '').replace(/^[\s:–-]+/, '').trim(); }
 function dsTen_(s) { return chuoi_(s).split(/\s*[;,]\s*/).filter(String); }
 function laNvQl_(nd) { return nd.vaiTro === 'quanLy' || (nd.nhom || []).indexOf(NHOM_NV) > -1; }
 function quanLyThuoc_(nd, thuoc) { return laNvQl_(nd) || (thuoc !== 'chung' && (nd.nhom || []).indexOf(thuoc) > -1); }
-function ngayCt_(v) { return ngayISO_(v, MUI_GIO) || ''; }
+function ngayCt_(v) { const t = chuoi_(v); if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t; return ngayISO_(v, MUI_GIO) || ''; } // ô ngày lưu dạng chữ yyyy-mm-dd
 
 /** Văn bản đi (số, ngày, trích yếu, pdf, docs) — nhớ 10 phút. */
 function vanBanDi_() {
@@ -84,7 +103,7 @@ function chuongTrinh_(nd) {
   const ds = d.ct.map(function (c) {
     const o = Object.assign({}, c);
     o.tl = tl.theoCt[c.ma] || [];
-    o.viec = d.viec.filter(function (v) { return v.ct === c.ma; });
+    o.viec = d.viec.filter(function (v) { return v.ct === c.ma; }).map(function (v) { return moViecCt_(v, c); });
     o.vb = [c.so].concat(c.vanBan).filter(String).map(function (s) { const x = theoSo[chuanHoa_(s)]; return x ? x : { so: s, ngay: '', trichYeu: '(không thấy trong sheet công văn đi)', pdf: '', docs: '' }; });
     return o;
   }).sort(function (a, b) { const x = a.ngay || a.ngayKh || '', y = b.ngay || b.ngayKh || ''; return x < y ? 1 : x > y ? -1 : 0; });
@@ -168,7 +187,11 @@ function luuChuongTrinh_(nd, req) {
       if (viec === 'tao') {
         const ma = maMoi(d.ct.map(function (c) { return c.ma; }), 'CT')();
         a.appendRow([ma].concat(hang).concat([ten, now, '', '']));
-        (Array.isArray(req.mau) ? req.mau : []).forEach(function (th) { (MAU_CT[th] || []).forEach(function (m) { themV(ma, th, m[0], m[1], [], '', ''); }); });
+        const hanG = hang[3] ? themNgay_(hang[3], -GDN.TRUOC) : '';
+        let coGdn = false;
+        (Array.isArray(req.mau) ? req.mau : []).forEach(function (th) { (MAU_CT[th] || []).forEach(function (m) { const g = GDN.RE.test(m[1]); if (g) coGdn = true; themV(ma, th, m[0], m[1], [], g ? hanG : '', ''); }); });
+        // Chương trình nào cũng có việc giấy đề nghị của CSDL - CSVC (không cần thì bấm "Không cần GĐN")
+        if (!coGdn) themV(ma, NHOM_CSVC, 'Trước', GDN.TEN, [], hanG, '');
       } else {
         const c = timCt(req.ma);
         a.getRange(c.dong, 2, 1, hang.length).setValues([hang]);
@@ -188,11 +211,14 @@ function luuChuongTrinh_(nd, req) {
       const c = timCt(req.ma), thuoc = String(req.thuoc || '');
       if (!quanLyThuoc_(nd, thuoc)) throw loiQuyen_('Bạn chỉ thêm được việc của nhóm mình.');
       if (c.trangThai === 'Đã huỷ') throw new Error('Chương trình đã huỷ.');
-      themV(c.ma, thuoc, String(req.gd || ''), txt(req.tenViec, 250, 'tên việc'), nguoiHopLe(req.nguoi), ngay(req.han), txt(req.ghiChu, 1000));
+      const ngV = nguoiHopLe(req.nguoi), tenV = txt(req.tenViec, 250, 'tên việc');
+      if (GDN.RE.test(tenV) && ngV.length > 1) throw new Error('Giấy đề nghị chỉ giao cho 1 người.');
+      themV(c.ma, thuoc, String(req.gd || ''), tenV, ngV, ngay(req.han) || (GDN.RE.test(tenV) ? hanGdn_(c) : ''), txt(req.ghiChu, 1000));
     } else if (viec === 'suaViec') {
       const v = timV(req.id), thuoc = String(req.thuoc || v.thuoc);
       if (!quanLyThuoc_(nd, v.thuoc) || !quanLyThuoc_(nd, thuoc)) throw loiQuyen_('Bạn chỉ sửa được việc của nhóm mình.');
       if (CT.GD.indexOf(req.gd) === -1) throw new Error('Chọn giai đoạn.');
+      if (GDN.RE.test(chuoi_(req.tenViec)) && nguoiHopLe(req.nguoi).length > 1) throw new Error('Giấy đề nghị chỉ giao cho 1 người.');
       b.getRange(v.dong, 3, 1, 5).setValues([[thuoc, req.gd, txt(req.tenViec, 250, 'tên việc'), nguoiHopLe(req.nguoi).join('; '), ngay(req.han)]]);
       b.getRange(v.dong, 9).setValue(txt(req.ghiChu, 1000));
       b.getRange(v.dong, 12, 1, 2).setValues([[ten, now]]);
@@ -206,11 +232,19 @@ function luuChuongTrinh_(nd, req) {
       if (viec === 'nhan') {
         if (v.thuoc !== 'chung' && !quanLyThuoc_(nd, v.thuoc)) throw loiQuyen_('Việc này của nhóm ' + (TEN_NHOM[v.thuoc] || v.thuoc) + '.');
         if (!tvCo[ten]) throw new Error('Tài khoản của bạn chưa có trong danh sách thành viên.');
+        if (laGdn_(v) && v.nguoi.length && v.nguoi.indexOf(ten) === -1) throw new Error(v.nguoi.join(', ') + ' đã nhận giấy đề nghị này rồi (mỗi giấy đề nghị chỉ 1 người làm).');
         if (v.nguoi.indexOf(ten) === -1) ghiV(v, 6, v.nguoi.concat([ten]).join('; '));
       } else {
         if (v.trangThai === 'Hoàn thành') throw new Error('Việc đã hoàn thành, không bỏ nhận được.');
         ghiV(v, 6, v.nguoi.filter(function (n) { return n !== ten; }).join('; '));
       }
+    } else if (viec === 'khongCan') {
+      const v = timV(req.id);
+      if (!laGdn_(v)) throw new Error('Chỉ việc giấy đề nghị mới đánh dấu "Không cần" được.');
+      if (!quanLyThuoc_(nd, v.thuoc)) throw loiQuyen_('Chỉ thành viên nhóm ' + (TEN_NHOM[v.thuoc] || v.thuoc) + ' (hoặc Nghiệp vụ / quản lý) xác nhận được.');
+      if (v.trangThai === 'Hoàn thành') throw new Error('Giấy đề nghị đã làm xong.');
+      b.getRange(v.dong, 8, 1, 2).setValues([['Đã huỷ', GDN.KHONG_CAN + ' — ' + ten + ' xác nhận ' + Utilities.formatDate(now, MUI_GIO, 'dd/MM')]]);
+      b.getRange(v.dong, 12, 1, 2).setValues([[ten, now]]);
     } else if (viec === 'trangThai') {
       const v = timV(req.id), tt = String(req.trangThai || '');
       if (['Chưa làm', 'Đang làm', 'Hoàn thành'].indexOf(tt) === -1) throw new Error('Trạng thái không hợp lệ.');
@@ -230,6 +264,6 @@ function viecCtCuaToi_(ten) {
   return d.viec.filter(function (v) { return ct[v.ct] && v.trangThai !== 'Đã huỷ' && v.nguoi.indexOf(ten) > -1; }).map(function (v) {
     const c = ct[v.ct];
     return { nhom: v.thuoc, tuDong: 'ct', ct: c.ma, ten: v.ten, vaiTro: (v.thuoc === 'chung' ? 'Việc chung' : 'Việc nhóm') + ' · ' + v.gd + ' chương trình',
-      han: v.han || c.ngay || '', xong: v.trangThai === 'Hoàn thành', trangThai: v.trangThai, mang: c.ten };
+      han: v.han || (laGdn_(v) ? hanGdn_(c) : '') || c.ngay || '', xong: v.trangThai === 'Hoàn thành', trangThai: v.trangThai, mang: c.ten };
   });
 }

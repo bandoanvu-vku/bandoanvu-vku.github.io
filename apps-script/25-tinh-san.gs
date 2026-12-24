@@ -21,7 +21,7 @@ const TS = {
   // thành viên: trang nhóm của mình (data cho 4T, nhom cho nhóm khác) — xem tinhSan()
 };
 // Hành động chỉ đọc (không làm cũ dữ liệu): danh sách "xem như thành viên" + bộ nhớ + vài hành động đọc khác
-const CHI_XEM = ['data', 'nhom', 'tongquan', 'cuaToi', 'lichTruc', 'thongKe', 'hoSo', 'taiLieu', 'camNang', 'cnXanh', 'kiemKe', 'hopNhom', 'congVan', 'muonTra', 'phanHoi', 'hienTrang', 'doanVu', 'nghiepVu',
+const CHI_XEM = ['data', 'nhom', 'tongquan', 'cuaToi', 'lichTruc', 'thongKe', 'hoSo', 'taiLieu', 'camNang', 'cnXanh', 'kiemKe', 'hopNhom', 'congVan', 'congVanDi', 'muonTra', 'phanHoi', 'hienTrang', 'doanVu', 'nghiepVu',
   'lichThanhVien', 'quanLyTruc', 'hoanCanh', 'vppKiemKe', 'vppGdn', 'veSinh', 'chuongTrinh', 'dieuHanh'];
 function laDoc_(a) { return CHI_XEM.indexOf(a) > -1 || TS.DOC.indexOf(a) > -1 || ['toi', 'caiDat'].indexOf(a) > -1; }
 

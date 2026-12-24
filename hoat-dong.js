@@ -778,7 +778,12 @@
   }
   function nvSoDoan(el) { nvSo(el, ['thuSo', 'pheSo', 'rutKhoa', 'chuyenSH'], 'nvSoDoan'); }
   function nvSv5t(el) { nvSo(el, ['dotSv5t', 'sv5t'], 'nvSv5t'); }
-  function nvThietKe(el) { nvSo(el, ['vanBan', 'thietKe'], 'nvThietKe'); }
+  function nvThietKe(el) {
+    // Đầu tab: công văn đi (số mới nhất + thiếu Docs), bên dưới là sổ văn bản / thiết kế
+    var a = el.querySelector(':scope > [data-cvnv]'), b = el.querySelector(':scope > [data-nvso]');
+    if (!a || !b) { el.innerHTML = '<div data-cvnv></div><div data-nvso></div>'; a = el.firstChild; b = el.lastChild; }
+    cvNv(a); nvSo(b, ['vanBan', 'thietKe'], 'nvThietKe');
+  }
   function nvDoanVien(el) { nvSo(el, ['heThongDv', 'phatDong'], 'nvDoanVien'); }
   function nvCamTinh(el) { nvSo(el, ['camTinh'], 'nvCamTinh'); }
   function nvLcdClb(el) { nvSo(el, ['daiHoi', 'canBo'], 'nvLcdClb'); }
@@ -1086,7 +1091,7 @@
   function novLich(el) { nvSo(el, ['lichHoc'], 'novLich'); }
 
   /* ================= Nội vụ: đợt đăng ký trực · lịch học · lịch thi (16-lich-hoc-thi.gs) ================= */
-  if (!window.BDVLH && !document.querySelector('script[src^="/lich-hoc.js"]')) { var lhs = document.createElement('script'); lhs.src = '/lich-hoc.js?v=2612241049'; document.head.appendChild(lhs); }
+  if (!window.BDVLH && !document.querySelector('script[src^="/lich-hoc.js"]')) { var lhs = document.createElement('script'); lhs.src = '/lich-hoc.js?v=2612241100'; document.head.appendChild(lhs); }
   var THU_DAI = ['chủ nhật', 'thứ 2', 'thứ 3', 'thứ 4', 'thứ 5', 'thứ 6', 'thứ 7'];
   function mocChu(m) { var p = String(m).split(' '); return p[1] + ' ' + THU_DAI[thu(p[0])] + ' ' + dm(p[0]); }
   function gioSo(g) { return (Math.round(g * 10) / 10).toString().replace('.', ','); }
@@ -1552,6 +1557,8 @@
       if (b.dataset.hd === 'cvLoai') { o.loai = b.dataset.t; o.ve(); }
       if (b.dataset.hd === 'cvLoc') { o.loc = b.dataset.t; o.ve(); }
       if (b.dataset.hd === 'cvPdf') { o.hetPdf = !o.hetPdf; o.ve(); }
+      if (b.dataset.hd === 'cvDocs') { o.hetDocs = !o.hetDocs; o.ve(); }
+      if (b.dataset.hd === 'cvNhacDocs') chep(loiNhacDocs(o.d.di), 'Đã chép lời nhắc — dán vào nhóm chat');
       if (b.dataset.hd === 'vcv') {
         var ok = b.dataset.x !== '1';
         gui(o, 'luuViecCongVan', { ngay: b.dataset.n, ten: b.dataset.ten, loai: b.dataset.l, xong: ok, ve: 'congVan' }, b.closest('.cv-r'), ok ? 'Đã đánh dấu đã lưu' : 'Đã bỏ đánh dấu').catch(function () {});
@@ -1559,6 +1566,40 @@
     });
   }
   function soCv(n) { return n < 10 ? '0' + n : String(n); }
+  // Công văn đi chưa có file Docs — dùng chung cho tab Công văn (CSDL) và trang Nghiệp vụ; nút chép lời nhắc gửi nhóm chat
+  function loiNhacDocs(di) {
+    return '📌 Nhắc bổ sung file Docs cho công văn đi (cột Docs trên sheet công văn đi còn trống):\n' +
+      di.chuaDocs.map(function (x) { return '- Số ' + x.so + (x.ngay ? ' (' + dmy(x.ngay) + ')' : '') + ': ' + x.trichYeu + (x.soan ? ' — soạn: ' + x.soan : ''); }).join('\n') +
+      '\nAi soạn văn bản nào thì gửi file Docs giúp CSDL lưu nhé. Cảm ơn mọi người!';
+  }
+  function khungChuaDocs(di, o) {
+    var ds = di.chuaDocs || [];
+    if (!ds.length) return '<div class="khung"><h3>File Docs công văn đi</h3><div class="trong-k">Công văn đi nào cũng đã có file Docs. 👍</div></div>';
+    return '<div class="khung"><h3>Chưa có file Docs (' + ds.length + ')</h3><div class="mo-ta">Công văn đã có tên nhưng cột Docs trên sheet còn trống (trừ dòng ghi "không lưu"). Người soạn (thường là Nghiệp vụ) gửi file, CSDL lưu vào folder rồi ghi vào cột Docs.</div>' +
+      ds.slice(0, o.hetDocs ? 999 : 8).map(function (x) {
+        return '<div class="cv-r"><b>' + esc(x.so) + '</b><span>' + esc(x.trichYeu) + '<small>' + [x.ngay && dmy(x.ngay), x.soan && 'soạn: ' + esc(x.soan), x.ky && 'ký: ' + esc(x.ky), 'dòng ' + x.dong].filter(Boolean).join(' · ') + '</small></span><small><em>chưa Docs</em>' + (x.pdf ? '' : ' · <em>chưa PDF</em>') + '</small></div>';
+      }).join('') +
+      '<div class="nut" style="justify-content:flex-start;margin-top:8px"><button type="button" class="b1" data-hd="cvNhacDocs">📋 Chép lời nhắc</button>' +
+      (ds.length > 8 ? '<button type="button" class="b3" data-hd="cvDocs">' + (o.hetDocs ? 'Thu gọn' : 'Xem tất cả ' + ds.length + ' công văn') + '</button>' : '') + '</div></div>';
+  }
+  // Trang Nghiệp vụ: số công văn đi mới nhất + số tiếp theo + công văn thiếu Docs (dữ liệu congVanDi, chỉ đọc)
+  function cvNv(el) {
+    var o = khoi(el, 'cvNv', 'congVanDi', {}, function (o) {
+      var di = o.d.di || {}, lk = o.d.lienKet || {};
+      if (di.loi) { o.el.innerHTML = '<div class="hd"><div class="khung"><h3>Công văn đi</h3><div class="canh">' + esc(di.loi) + '</div></div></div>'; return; }
+      var m = di.moiNhat;
+      o.el.innerHTML = '<div class="hd"><div class="khung"><h3>Công văn đi</h3><div class="mo-ta">Đọc từ sheet công văn đi (tab ' + esc(di.tab) + '), cập nhật mỗi 10 phút.' +
+        (lk.cvDi ? ' <a href="' + esc(lk.cvDi) + '" target="_blank" rel="noopener">Mở sheet ↗</a>' : '') + (lk.cvDiFolder ? ' · <a href="' + esc(lk.cvDiFolder) + '" target="_blank" rel="noopener">Folder ↗</a>' : '') + '</div>' +
+        '<div class="tiles" style="margin-top:10px"><div class="tile chinh"><span>Số mới nhất đã lấy</span><b>' + (m ? esc(m.so) : '—') + '</b><small>' + (m ? (m.trichYeu ? esc(m.trichYeu.slice(0, 90)) : '<em>chưa có tên</em>') + (m.ngay ? ' · ' + dmy(m.ngay) : '') : 'Chưa có công văn nào') + '</small></div>' +
+        '<div class="tile"><span>Số tiếp theo</span><b>' + soCv(di.soTiep) + '</b><small>hỏi CSDL trước khi lấy số</small></div>' +
+        '<div class="tile' + (di.soChuaDocs ? ' xau' : '') + '"><span>Chưa có file Docs</span><b>' + di.soChuaDocs + '</b><small>công văn cần gửi file</small></div></div></div>' +
+        khungChuaDocs(di, o) + '</div>';
+    });
+    ganSuKien(el, function (b) {
+      if (b.dataset.hd === 'cvDocs') { o.hetDocs = !o.hetDocs; o.ve(); }
+      if (b.dataset.hd === 'cvNhacDocs') chep(loiNhacDocs(o.d.di), 'Đã chép lời nhắc — dán vào nhóm chat');
+    });
+  }
   // Việc lưu công văn theo ca trực: mỗi ngày trực của người có tên trong mảng lưu công văn đi / đến
   function veCaTruc(o) {
     var d = o.d, ds = d.caTruc || [];
@@ -1596,7 +1637,8 @@
         '<div class="tiles"><div class="tile chinh"><span>Số công văn tiếp theo</span><b>' + soCv(di.soTiep) + '</b><small>Ví dụ: ' + soCv(di.soTiep) + '-KH/ĐTN · số gần nhất ' + soCv(di.soTiep - 1) + ' · tab ' + esc(di.tab) + '</small></div>' +
         '<div class="tile"><span>Đã lưu tháng này</span><b>' + di.thangNay + '</b><small>' + di.tong + ' công văn trong nhiệm kỳ</small></div>' +
         '<div class="tile' + (di.chuaTen.length ? ' xau' : '') + '"><span>Đã lấy số, chưa có tên</span><b>' + di.chuaTen.length + '</b><small>người nhận thông tin điền tên</small></div>' +
-        '<div class="tile' + (di.soChuaPdf ? ' xau' : '') + '"><span>Chưa có file PDF</span><b>' + di.soChuaPdf + '</b><small>bản mềm cần lưu vào folder</small></div></div>' +
+        '<div class="tile' + (di.soChuaPdf ? ' xau' : '') + '"><span>Chưa có file PDF</span><b>' + di.soChuaPdf + '</b><small>bản mềm cần lưu vào folder</small></div>' +
+        '<div class="tile' + (di.soChuaDocs ? ' xau' : '') + '"><span>Chưa có file Docs</span><b>' + (di.soChuaDocs || 0) + '</b><small>nhắc người soạn gửi file</small></div></div>' +
         '<div class="khung quy"><h3>Quy trình lưu công văn đi</h3><ol><li>Người ban hành điền thẳng trên sheet, hoặc hỏi thành viên số tiếp theo (xem ô bên trên) rồi lấy số đó.</li>' +
         '<li>Thành viên nhận thông tin điền <b>tên (trích yếu)</b> công văn vào đúng dòng số.</li><li>Lưu <b>bản cứng</b> (bản in) vào tập và <b>bản mềm</b> (PDF) vào folder công văn đi, ghi tên file ở cột PDF.</li>' +
         '<li>Công văn có <b>chữ ký thầy Hiệu trưởng</b>: bản gốc lưu tập riêng, in 1 bản scan lưu vào tập chung.</li></ol></div>' +
@@ -1604,6 +1646,7 @@
         (di.chuaPdf.length ? '<div class="khung"><h3>Chưa có file PDF (' + di.chuaPdf.length + ')</h3><div class="mo-ta">Công văn đã có tên nhưng cột PDF còn trống (trừ dòng ghi "không lưu"). Lưu bản mềm vào folder rồi ghi tên file ở cột PDF.</div>' +
           di.chuaPdf.slice(0, o.hetPdf ? 999 : 10).map(function (x) { return '<div class="cv-r"><b>' + esc(x.so) + '</b><span>' + esc(x.trichYeu) + '<small>' + [x.ngay && dmy(x.ngay), x.soan && 'soạn: ' + esc(x.soan), x.ky && 'ký: ' + esc(x.ky), 'dòng ' + x.dong].filter(Boolean).join(' · ') + '</small></span><small><em>chưa PDF</em></small></div>'; }).join('') +
           (di.chuaPdf.length > 10 ? '<button type="button" class="b3" data-hd="cvPdf" style="margin-top:8px">' + (o.hetPdf ? 'Thu gọn' : 'Xem tất cả ' + di.chuaPdf.length + ' công văn') + '</button>' : '') + '</div>' : '') +
+        khungChuaDocs(di, o) +
         '<div class="khung"><h3>Công văn đi gần đây</h3>' + di.ganDay.map(function (x) {
           return '<div class="cv-r"><b>' + esc(x.so) + '</b><span>' + esc(x.trichYeu) + '<small>' + [x.ngay && dmy(x.ngay), x.soan && 'soạn: ' + esc(x.soan), x.ky && 'ký: ' + esc(x.ky), x.trang && x.trang + ' trang'].filter(Boolean).join(' · ') + '</small></span>' +
             '<small>' + (x.pdf ? 'PDF ✓' : '<em>chưa PDF</em>') + '</small></div>'; }).join('') + '</div>';
@@ -1728,7 +1771,7 @@
   function napCt(cb) {
     if (window.BDVCT) { cb(); return; }
     var s = document.querySelector('script[src^="/chuong-trinh.js"]');
-    if (!s) { s = document.createElement('script'); s.src = '/chuong-trinh.js?v=2612241049'; document.head.appendChild(s); }
+    if (!s) { s = document.createElement('script'); s.src = '/chuong-trinh.js?v=2612241100'; document.head.appendChild(s); }
     s.addEventListener('load', cb);
   }
   function nhomTrang() { var m = location.pathname.match(/^\/(4t|nghiep-vu|csdl-csvc|noi-vu)\//); return m ? m[1] : ''; }

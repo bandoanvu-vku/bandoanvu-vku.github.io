@@ -93,7 +93,7 @@
   #toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); max-width: calc(100vw - 32px); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 14px; display: none; z-index: 10; }
   #toast.err { background: var(--bad); color: #fff; }
 </style>
-<link rel="stylesheet" href="/giao-dien.css?v=2612241049">
+<link rel="stylesheet" href="/giao-dien.css?v=2612241100">
 </head>
 <body>
 <div class="wrap">
@@ -108,8 +108,8 @@
   <div class="foot" id="foot"></div>
 </div>
 
-<script src="/dangnhap.js?v=2612241049"></script>
-<script src="/xep-hang.js?v=2612241049"></script>
+<script src="/dangnhap.js?v=2612241100"></script>
+<script src="/xep-hang.js?v=2612241100"></script>
 <script>
 (function () {
   var TEN = { '4t': 'Truyền thông - Thông tin', 'nghiep-vu': 'Nghiệp vụ', 'csdl-csvc': 'CSDL - CSVC', 'noi-vu': 'Nội vụ' };
@@ -180,6 +180,21 @@
       (v.link && /^https?:\/\//i.test(v.link) ? ' · <a href="' + esc(v.link) + '" target="_blank" rel="noopener">Link sản phẩm</a>' : '') + '</div></div>' +
       '<div class="r">' + pill + (v.tuDong === 'cv' ? nutCv(v) : v.tuDong === 'ct' ? '<a class="mo" href="/chuong-trinh/#' + encodeURIComponent(v.ct) + '">Mở chương trình →</a>' : '<a class="mo" href="/' + v.nhom + '/">Mở nhóm →</a>') + '</div></div>';
   }
+  // Nhắc giấy đề nghị (thành viên CSDL - CSVC): chương trình sắp tới chưa ai nhận làm GĐN
+  function gdnHtml(hn) {
+    var ds = D.gdn || []; if (!ds.length) return '';
+    var dmy = function (iso) { var p = iso.split('-'); return p[2] + '/' + p[1]; };
+    return '<div class="panel" style="border-left:4px solid var(--warn,#9a5b00)"><h2>📝 Giấy đề nghị cần người làm (' + ds.length + ')</h2>' +
+      '<div class="sub">Chương trình mới có kế hoạch — làm giấy đề nghị mượn phòng / vật dụng trước chương trình 3–4 ngày. Mỗi giấy chỉ 1 người nhận; chương trình không cần thì bấm "Không cần GĐN".</div><div style="margin-top:6px">' +
+      ds.map(function (x, i) {
+        var con = x.han ? Math.round((ngay(x.han) - hn) / 864e5) : null;
+        var pill = con === null ? '<span class="pill plain">Chưa có ngày chương trình</span>' : con < 0 ? '<span class="pill bad">Quá hạn ' + (-con) + ' ngày</span>' : con <= 3 ? '<span class="pill soon">' + (con === 0 ? 'Hạn hôm nay' : 'Còn ' + con + ' ngày') + '</span>' : '<span class="pill plain">Còn ' + con + ' ngày</span>';
+        return '<div class="due"><div class="d">' + (x.han ? '<b>' + x.han.slice(8) + '</b><span>Th' + (+x.han.slice(5, 7)) + '</span>' : '<span>—</span>') + '</div>' +
+          '<div><div class="t">' + esc(x.tenCt) + '</div><div class="s">' + (x.ngayCt ? 'Chương trình ' + dmy(x.ngayCt) + ' · hạn GĐN ' + dmy(x.han) + (x.hanMuon ? ', muộn nhất ' + dmy(x.hanMuon) : '') : 'Chưa có ngày tổ chức') +
+          ' · <a href="/chuong-trinh/#' + encodeURIComponent(x.ct) + '">Mở chương trình →</a></div></div>' +
+          '<div class="r">' + pill + '<button type="button" class="btn sm" data-gdn="nhan" data-i="' + i + '">Nhận nhiệm vụ</button><button type="button" class="ghost sm" data-gdn="khongCan" data-i="' + i + '">Không cần GĐN</button></div></div>';
+      }).join('') + '</div></div>';
+  }
   // Việc tự động: lưu công văn theo ngày trực — đánh dấu ngay tại đây (đến ngày trực mới bấm được)
   function nutCv(v) {
     if (v.han > D.homNay) return '<a class="mo" href="/csdl-csvc/#cong-van">Trang Công văn →</a>';
@@ -218,13 +233,21 @@
       (xong.length > 5 ? '<button type="button" class="ghost" id="more" style="margin-top:8px">' + (hetXong ? 'Thu gọn' : 'Xem cả ' + xong.length + ' việc') + '</button>' : '') + '</div></div>' : '';
     var xhHtml = TQ && TQ.xepHang && D.nguoi.vaiTro !== 'quanLy'
       ? BDVXH.ve(TQ.xepHang.nguoi, TQ.xepHang.nhom, { coNhom: true, toi: D.nguoi.ten, nhomToi: D.nguoi.nhom, phamVi: 'toàn Ban', ghiChu4t: true }) : '';
-    $('app').innerHTML = ho + tr + kpi + xhHtml + ds + veTQ(hn) + dx;
+    $('app').innerHTML = ho + tr + gdnHtml(hn) + kpi + xhHtml + ds + veTQ(hn) + dx;
     var t = new Date();
     $('foot').textContent = 'Cập nhật lúc ' + ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2) + '. Nhóm Truyền thông tính theo từng việc con (viết bài, thiết kế, chụp hình).';
   }
 
   $('app').addEventListener('click', function (e) {
     if (e.target.id === 'more') { hetXong = !hetXong; ve(); return; }
+    var g = e.target.closest('button[data-gdn]');
+    if (g && !g.disabled) {
+      var x = (D.gdn || [])[+g.dataset.i]; if (!x) return;
+      g.disabled = true;
+      BDV.goi('luuChuongTrinh', { viec: g.dataset.gdn, id: x.id }).then(function () { T0(g.dataset.gdn === 'nhan' ? 'Đã nhận làm giấy đề nghị' : 'Đã ghi: không cần giấy đề nghị'); return tai(true); })
+        .catch(function (er) { g.disabled = false; T0(er && er.message ? er.message : String(er), true); tai(true); });
+      return;
+    }
     var b = e.target.closest('button[data-cv]'); if (!b || b.disabled) return;
     var v = D.viec[+b.dataset.cv]; if (!v) return;
     var ok = !v.xong; b.disabled = true;
@@ -250,6 +273,6 @@
   setInterval(function () { if (!document.hidden && D) { tai(false); taiTQ(false); } }, 180000);
 })();
 </script>
-<script src="/menu.js?v=2612241049"></script>
+<script src="/menu.js?v=2612241100"></script>
 </body>
 </html>
