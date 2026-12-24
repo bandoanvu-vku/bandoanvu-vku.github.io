@@ -94,6 +94,7 @@
   .ctg .pill.in { background: #efe7fb; color: #5b3a9a; }
   .may { font-size: 13px; margin: 6px 0 2px; display: flex; gap: 6px 8px; align-items: center; flex-wrap: wrap; }
   .may select { font-size: 12.5px; padding: 3px 6px; border-radius: 7px; }
+  .may .may-mo { color: var(--muted, #5d6b80); font-size: 12.5px; } .may .pill { font-size: 12px; }
   .may-tt { display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: 13px; background: #eef3fb; border: 1px solid #d6e2f5; border-radius: 12px; padding: 8px 14px; margin: -6px 0 16px; }
   .quytac { font-size: 12.5px; color: var(--muted); margin: -4px 0 12px; }
   .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -167,7 +168,7 @@
     th, td { padding: 9px 8px; }
   }
 </style>
-<link rel="stylesheet" href="/giao-dien.css?v=2612241424">
+<link rel="stylesheet" href="/giao-dien.css?v=2612241640">
 </head>
 <body>
 <div class="wrap">
@@ -202,7 +203,7 @@
 </div>
 <div id="toast" role="status"></div>
 
-<script src="/dangnhap.js?v=2612241424"></script>
+<script src="/dangnhap.js?v=2612241640"></script>
 <script>
 (function () {
   var NHAN = { ctt: 'Content Tuổi trẻ', cvp: 'Content VPĐ', dtt: 'Thiết kế Tuổi trẻ', dvp: 'Thiết kế VPĐ', photo: 'Chụp hình', chinh: 'Chỉnh hình', dang: 'Đăng bài' };
@@ -438,23 +439,29 @@
       ' <button type="button" class="lk" data-act="moGan" ' + id + '>' + (g ? 'Đổi' : 'Gắn chương trình') + '</button></div>';
   }
   /* Máy ảnh của việc Chụp hình: chọn Máy 1 / Máy 2, người chụp bấm Nhận máy / Trả máy */
+  // Gọn (Trâm, 24/12/2026): chưa dùng máy thì chỉ có nút nhỏ "📷 Mượn máy" (người chụp / phụ trách 4T); đã chọn / đang giữ / đã trả = 1 nhãn nhỏ + nút
+  var moMay = {};
   function dongMay(t, h) {
     var p = h.viec.filter(function (v) { return v.key === 'photo'; })[0];
     if (!p || !D.mayTrangThai) return '';
-    var m = (D.mayAnh || {})[t.tab + '|' + h.dong] || {}, laNguoi = toi && p.nguoi === toi, duoc = laNguoi || D.ganDuoc;
-    if (!p.nguoi && !m.may && !D.ganDuoc) return '';
+    var k = t.tab + '|' + h.dong, m = (D.mayAnh || {})[k] || {}, laNguoi = toi && p.nguoi === toi, duoc = (laNguoi || D.ganDuoc) && p.nguoi;
     var id = 'data-tab="' + esc(t.tab) + '" data-dong="' + h.dong + '"', dangNhan = m.nhan && !m.tra;
-    var chon = duoc && !dangNhan ? '<select data-act="chonMay" ' + id + ' aria-label="Chọn máy ảnh"><option value="">— Chọn máy —</option>' +
-      D.mayTrangThai.ds.map(function (x) { var g = D.mayTrangThai.dangGiu[x], ban = g && !(g.tab === t.tab && g.hd === h.ten);
-        return '<option value="' + esc(x) + '"' + (m.may === x ? ' selected' : '') + '>' + esc(x) + (ban ? ' (đang ở ' + esc(tenNgan(g.nguoi)) + ')' : '') + '</option>'; }).join('') + '</select>'
-      : '<b>' + esc(m.may || 'chưa chọn máy') + '</b>';
-    var tt = dangNhan ? '<span class="pill doing">Đang giữ máy · nhận ' + esc(m.nhan) + (m.nguoiNhan ? ' (' + esc(tenNgan(m.nguoiNhan)) + ')' : '') + '</span>'
-      : m.tra ? '<span class="pill ok">Đã trả máy · ' + esc(m.tra) + '</span>' : '';
+    if (!m.may && !dangNhan) {
+      if (!duoc) return '';
+      if (!moMay[k]) return '<div class="may"><button type="button" class="lk may-mo" data-act="moChonMay" ' + id + ' title="Chỉ cần khi chụp bằng máy ảnh của Ban">📷 Mượn máy</button></div>';
+      return '<div class="may">📷 <select data-act="chonMay" ' + id + ' aria-label="Chọn máy ảnh"><option value="">— Chọn máy —</option>' +
+        D.mayTrangThai.ds.map(function (x) { var g = D.mayTrangThai.dangGiu[x], ban = g && !(g.tab === t.tab && g.hd === h.ten);
+          return '<option value="' + esc(x) + '"' + (ban ? ' disabled' : '') + '>' + esc(x) + (ban ? ' — đang ở ' + esc(tenNgan(g.nguoi)) : '') + '</option>'; }).join('') +
+        '</select> <button type="button" class="lk" data-act="dongChonMay" ' + id + '>Thôi</button></div>';
+    }
+    var nhan = dangNhan ? '<span class="pill doing">📷 ' + esc(m.may || 'Máy') + ' · đang giữ' + (m.nguoiNhan ? ' (' + esc(tenNgan(m.nguoiNhan)) + ')' : '') + ' từ ' + esc(m.nhan) + '</span>'
+      : m.tra ? '<span class="pill ok">📷 ' + esc(m.may || 'Máy') + ' · đã trả ' + esc(m.tra) + '</span>'
+      : '<span class="pill">📷 ' + esc(m.may) + '</span>';
     var nut = '';
-    if (duoc && m.may && !dangNhan && !m.tra) nut = '<button type="button" class="lk" data-act="mayNhan" ' + id + '>Nhận máy</button>';
+    if (duoc && !dangNhan && !m.tra) nut = '<button type="button" class="lk" data-act="mayNhan" ' + id + '>Nhận máy</button> <button type="button" class="lk" data-act="boMay" ' + id + ' title="Không dùng máy nữa">Bỏ</button>';
     if (duoc && dangNhan) nut = '<button type="button" class="lk" data-act="mayTra" ' + id + '>Trả máy</button>';
     if (D.ganDuoc && (m.nhan || m.tra)) nut += ' <button type="button" class="lk" data-act="mayMo" ' + id + ' title="Xoá ghi nhận nhận / trả (khi bấm nhầm)">Huỷ ghi nhận</button>';
-    return '<div class="may">📷 Máy ảnh: ' + chon + ' ' + tt + ' ' + nut + (p.nguoi ? '' : ' <span class="sn-s">(chưa có người chụp)</span>') + '</div>';
+    return '<div class="may">' + nhan + ' ' + nut + '</div>';
   }
   function mayAnh(tab, dong, viec, may, el) {
     var t = D.cacThang.filter(function (x) { return x.tab === tab; })[0], h = t && t.hoatDong.filter(function (x) { return x.dong === +dong; })[0]; if (!h) return;
@@ -465,11 +472,14 @@
       ve(); toast(viec === 'chon' ? (may ? 'Đã chọn ' + may : 'Đã bỏ chọn máy') : viec === 'nhan' ? 'Đã ghi nhận nhận máy' : viec === 'tra' ? 'Đã ghi nhận trả máy' : 'Đã huỷ ghi nhận');
     }).catch(function (e) { if (el) el.disabled = false; toast(e.message || String(e), true); ve(); });
   }
+  // Khung trạng thái máy chỉ hiện khi có máy đang được giữ (máy nằm trong tủ thì khỏi hiện)
   function veMay() {
     var el = $('mayAnh'), m = D.mayTrangThai; if (!el) return;
-    if (!m) { el.innerHTML = ''; return; }
-    el.innerHTML = '<div class="may-tt">📷 ' + m.ds.map(function (x) { var g = m.dangGiu[x];
-      return '<span><b>' + esc(x) + ':</b> ' + (g ? 'đang ở <b>' + esc(g.nguoi) + '</b> từ ' + esc(g.tu) + ' · ' + esc(g.hd) : 'trong tủ') + '</span>'; }).join('') + '</div>';
+    var giu = m ? m.ds.filter(function (x) { return m.dangGiu[x]; }) : [];
+    if (!giu.length) { el.innerHTML = ''; return; }
+    el.innerHTML = '<div class="may-tt">📷 ' + giu.map(function (x) { var g = m.dangGiu[x];
+      return '<span><b>' + esc(x) + '</b> đang ở <b>' + esc(g.nguoi) + '</b> từ ' + esc(g.tu) + ' · ' + esc(g.hd) + '</span>'; }).join('') +
+      (giu.length < m.ds.length ? '<span class="sn-s">' + esc(m.ds.filter(function (x) { return !m.dangGiu[x]; }).join(', ')) + ' trong tủ</span>' : '') + '</div>';
   }
   function nhanIn(t, h) {
     var co = coIn(t, h), tay = (D.inAnTay || {})[t.tab + '|' + h.dong], id = 'data-tab="' + esc(t.tab) + '" data-dong="' + h.dong + '"';
@@ -612,6 +622,12 @@
   $('view').addEventListener('click', function (e) {
     var f = e.target.closest('[data-loc]'); if (f) { loc = f.dataset.loc; ve(); return; }
     var mb = e.target.closest('[data-act=mayNhan],[data-act=mayTra],[data-act=mayMo]');
+    var mm = e.target.closest('[data-act=moChonMay],[data-act=dongChonMay],[data-act=boMay]');
+    if (mm) {
+      var km = mm.dataset.tab + '|' + mm.dataset.dong;
+      if (mm.dataset.act === 'boMay') { mayAnh(mm.dataset.tab, mm.dataset.dong, 'chon', '', mm); return; }
+      moMay[km] = mm.dataset.act === 'moChonMay'; ve(); return;
+    }
     if (mb) { if (mb.dataset.act !== 'mayMo' || confirm('Xoá ghi nhận nhận / trả máy của hoạt động này?')) mayAnh(mb.dataset.tab, mb.dataset.dong, mb.dataset.act === 'mayNhan' ? 'nhan' : mb.dataset.act === 'mayTra' ? 'tra' : 'mo', '', mb); return; }
     var di = e.target.closest('[data-act=datIn]'); if (di) { datIn(di.dataset.tab, di.dataset.dong, di.dataset.co, di); return; }
     var g = e.target.closest('[data-act=moGan],[data-act=dongGan],[data-act=ganGoiY]');
@@ -660,7 +676,7 @@
   setInterval(function () { if (!document.hidden && !busy && D) tai(true); }, 180000);
 })();
 </script>
-<script src="/hoat-dong.js?v=2612241424"></script>
-<script src="/menu.js?v=2612241424"></script>
+<script src="/hoat-dong.js?v=2612241640"></script>
+<script src="/menu.js?v=2612241640"></script>
 </body>
 </html>
