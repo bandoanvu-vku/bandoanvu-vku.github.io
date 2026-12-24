@@ -40,7 +40,7 @@ Người dùng: Trâm, trả lời bằng tiếng Việt. Đây là dashboard ph
   **Điểm danh trễ** (24/12/2026): `docTruc_` tính `tre` = phút điểm danh muộn so với giờ bắt đầu ca (`phutTre_`) → chip "+N′", pill "trễ …", cột Đi trễ (thống kê tuần + `/thong-ke/` treLan/trePhut).
   **Xoá người khỏi ca** (quản lý + Nội vụ, `laNoiVu_`): `quanLySuaTruc {viec:'xoa', lyDo}` → `xoaKhoiCa_`: bắt buộc lý do, không cần duyệt, chỉ ca chưa điểm danh + chưa kết thúc; ca thành "Đã huỷ" + ghi tab "Lịch sử xoá ca"
   (`lichSuXoa`: Nội vụ/quản lý thấy 30 lần gần nhất, thành viên thấy ca của mình bị xoá 60 ngày). Nội vụ cũng thấy tên mọi người trong lúc mở đăng ký (`hienTen`).
-  **Mail thông báo** (`27-thong-bao-mail.gs`, 24/12/2026; scope `script.send_mail`, cấp bằng hàm `capQuyenMail`): gửi từ vanborapper, tên "Dashboard Ban Đoàn vụ", không đặt reply-to (Trâm chốt) — yêu cầu xin vắng / đổi / thêm ca mới → quản lý; duyệt / từ chối → người gửi; Nội vụ / quản lý xoá khỏi ca → người bị xoá. `guiMailTb_` không bao giờ ném lỗi (chưa cấp quyền / hết hạn mức ~100 người nhận/ngày thì bỏ qua).
+  **Mail thông báo** (`27-thong-bao-mail.gs`, 24/12/2026; scope `script.send_mail`, cấp bằng hàm `capQuyenMail`): gửi từ vanborapper, tên "Dashboard Ban Đoàn vụ", không đặt reply-to (Trâm chốt) — yêu cầu xin vắng / đổi / thêm ca mới → thành viên Nội vụ (`emailNoiVu_`, KHÔNG gửi quản lý); duyệt / từ chối → người gửi; Nội vụ / quản lý xoá khỏi ca → người bị xoá. `guiMailTb_` không bao giờ ném lỗi (chưa cấp quyền / hết hạn mức ~100 người nhận/ngày thì bỏ qua).
   Đổi ca: hộp thoại ghi "Đổi từ ca …" + "Sang ngày …" (chọn được 4 tuần tới, `ngayChon`) + ô tóm tắt; danh sách yêu cầu / Chờ duyệt hiện "Từ … → sang …".
 
 ## Phân quyền
@@ -160,6 +160,7 @@ Lịch học / thi: thành viên đăng ký ở `/ho-so/` (hoSo trả thêm `lic
 actions `luuLichHoc` {slots}, `luuLichThi` {viec: them|sua|xoa}, `lichThanhVien` (Nội vụ + quản lý; ô chọn thành viên, mặc định chính mình; lịch thi có lựa chọn "Tất cả").
 Sổ cũ SO_NV `lichHoc` (link Google Calendar) không còn hiện trên trang.
 **Đồng bộ Cẩm nang ↔ Google Doc chạy từ 23/12/2026** (đã cấp scope `documents` bằng `capQuyenDocs`; lần cấp 16/11 hỏng vì trình duyệt đăng nhập nhiều tài khoản — cấp quyền trong cửa sổ ẩn danh chỉ có vanborapper). Lịch `tinhSan` 5 phút đã cài (23/12/2026, `batTinhSan`).
+**CHƯA cấp quyền gửi mail** (24/12/2026): khi dashboard chính thức đưa vào sử dụng phải NHẮC Trâm chạy `capQuyenMail` (cửa sổ ẩn danh chỉ vanborapper) — Trâm dặn.
 Lộ trình còn lại: Đơn từ & xin nghỉ → duyệt ở Phê duyệt; Nhắc việc tự động (email, cần cấp quyền).
 
 ## Bối cảnh: bộ tiêu chí → chương trình (chỉ để nắm, CHƯA đưa lên dashboard — 04/12/2026)

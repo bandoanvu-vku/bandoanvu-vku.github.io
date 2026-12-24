@@ -1,7 +1,7 @@
 /* ------------------------------------------------ thông báo qua mail (lịch trực) */
 /*
  * Gửi từ tài khoản chạy web app (vanborapper), tên hiển thị "Dashboard Ban Đoàn vụ". Chỉ là thư thông báo, không đặt địa chỉ trả lời.
- *  - Thành viên gửi yêu cầu xin vắng / đổi ca / thêm ca → mail cho quản lý (người duyệt).
+ *  - Thành viên gửi yêu cầu xin vắng / đổi ca / thêm ca → mail cho thành viên nhóm Nội vụ (KHÔNG gửi quản lý — Trâm chốt 24/12/2026).
  *  - Quản lý duyệt / từ chối yêu cầu → mail cho người gửi.
  *  - Quản lý / Nội vụ xoá ai khỏi ca → mail cho người bị xoá.
  * Cần scope script.send_mail: chạy hàm capQuyenMail trong trình sửa một lần (cửa sổ ẩn danh chỉ đăng nhập vanborapper).
@@ -14,9 +14,12 @@ function capQuyenMail() {
   Logger.log('Đã có quyền gửi mail. Còn gửi được ' + MailApp.getRemainingDailyQuota() + ' người nhận trong hôm nay.');
 }
 
-function emailQuanLy_() {
+/** Email thành viên nhóm Nội vụ (cột Nhóm sheet tài khoản hoặc danh sách thành viên sheet Nội vụ), bỏ tài khoản quản lý. */
+function emailNoiVu_() {
   const bang = bangTaiKhoan_();
-  return Object.keys(bang).filter(function (em) { return bang[em].quanLy; });
+  let ten = [];
+  try { ten = tvNhomHop_(NOI_VU); } catch (e) { ten = themTuTaiKhoan_(NOI_VU); }
+  return Object.keys(bang).filter(function (em) { return !bang[em].quanLy && ten.indexOf(bang[em].ten) > -1; });
 }
 
 /** Gửi một thư thông báo; dong = các dòng nội dung (chuỗi thường, tự thoát HTML). Không bao giờ ném lỗi. */
@@ -40,8 +43,8 @@ function guiMailTb_(den, tieuDe, dong, nut) {
 function mailYeuCauMoi_(y) {
   const moi = y.ngay ? moTaCa_(y.ngay, y.buoi || buoiTheoGio_(y.tu).ma, y.tu, y.den) : '';
   const chiTiet = y.loai === LOAI_YC.doi ? 'Đổi từ ' + y.goc + ' → sang ' + moi : y.loai === LOAI_YC.them ? 'Xin thêm ca: ' + moi : 'Xin vắng ca: ' + y.goc;
-  guiMailTb_(emailQuanLy_(), y.ten + ' gửi yêu cầu ' + y.loai.toLowerCase(),
-    [y.ten + ' vừa gửi yêu cầu ' + y.loai.toLowerCase() + '.', chiTiet, 'Lý do: ' + y.lyDo], ['Mở mục Chờ duyệt', '/phe-duyet/#ca']);
+  guiMailTb_(emailNoiVu_(), y.ten + ' gửi yêu cầu ' + y.loai.toLowerCase(),
+    [y.ten + ' vừa gửi yêu cầu ' + y.loai.toLowerCase() + '.', chiTiet, 'Lý do: ' + y.lyDo], ['Xem lịch trực', '/lich-truc/']);
 }
 /** Kết quả duyệt yêu cầu → người gửi. */
 function mailKetQuaYc_(y, dongY, nguoiDuyet, ghiChu) {
