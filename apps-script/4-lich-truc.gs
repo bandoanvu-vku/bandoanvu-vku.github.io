@@ -448,6 +448,8 @@ function guiYeuCau_(nd, req) {
     ss.getSheetByName('Yêu cầu').appendRow([id, new Date(), nd.ten, nd.email, loai,
       goc ? moTaCa_(goc.ngay, goc.buoi, goc.tu, goc.den) : '', moi ? ngayDate_(moi.ngay) : '', moi ? moi.b.ten : '', moi ? moi.tu : '', moi ? moi.den : '',
       lyDo, TT.CHO, '', '', goc ? 'dong:' + goc.dong : '']);
+    mailYeuCauMoi_({ ten: nd.ten, loai: loai, goc: goc ? moTaCa_(goc.ngay, goc.buoi, goc.tu, goc.den) : '', ngay: moi ? moi.ngay : '', buoi: moi ? moi.b.ma : '',
+      tu: moi ? moi.tu : '', den: moi ? moi.den : '', lyDo: lyDo });
     return lichTruc_(nd, (moi || goc).ngay);
   });
 }
@@ -481,7 +483,7 @@ function duyetTruc_(nd, req) {
     if (y.trangThai !== TT.CHO) throw new Error('Yêu cầu này đã được xử lý.');
     const s = ss.getSheetByName('Yêu cầu');
     const ketThuc = function (tt) { s.getRange(y.dong, 12, 1, 4).setValues([[tt, nd.ten, new Date(), ghiChu]]); };
-    if (!dongY) { ketThuc(TT.TU_CHOI); return traVe(y.ngay || req.tuan); }
+    if (!dongY) { ketThuc(TT.TU_CHOI); mailKetQuaYc_(y, false, nd.ten, ghiChu); return traVe(y.ngay || req.tuan); }
 
     const nguoi = { ten: y.ten, email: y.email };
     const ds = docTruc_(ss).filter(cuaNguoi_(nguoi));
@@ -500,6 +502,7 @@ function duyetTruc_(nd, req) {
     // ghi dòng mới trước rồi mới huỷ ca gốc (appendRow không làm lệch số dòng của ca gốc)
     if (goc) datTrangThai_(ss, goc.dong, TT.HUY, (y.loai === LOAI_YC.doi ? 'Đổi ca' : y.loai === LOAI_YC.vang ? 'Vắng có phép' : 'Huỷ ca') + ' theo yêu cầu ' + y.id);
     ketThuc(TT.DUYET);
+    mailKetQuaYc_(y, true, nd.ten, ghiChu);
     return traVe(y.ngay || (goc && goc.ngay) || req.tuan);
   });
 }
@@ -543,6 +546,7 @@ function xoaKhoiCa_(nd, req) {
     s.appendRow([new Date(), nd.ten, nd.email, x.ten, x.email, ngayDate_(x.ngay), x.tu, x.den, lyDo, x.dong]);
     s.getRange(s.getLastRow(), 1).setNumberFormat('dd/MM/yyyy HH:mm');
     s.getRange(s.getLastRow(), 6).setNumberFormat('dd/MM/yyyy');
+    mailXoaCa_(x, ai + ' ' + nd.ten, lyDo);
     return lichTruc_(nd, x.ngay);
   });
 }

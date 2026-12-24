@@ -40,6 +40,7 @@ Người dùng: Trâm, trả lời bằng tiếng Việt. Đây là dashboard ph
   **Điểm danh trễ** (24/12/2026): `docTruc_` tính `tre` = phút điểm danh muộn so với giờ bắt đầu ca (`phutTre_`) → chip "+N′", pill "trễ …", cột Đi trễ (thống kê tuần + `/thong-ke/` treLan/trePhut).
   **Xoá người khỏi ca** (quản lý + Nội vụ, `laNoiVu_`): `quanLySuaTruc {viec:'xoa', lyDo}` → `xoaKhoiCa_`: bắt buộc lý do, không cần duyệt, chỉ ca chưa điểm danh + chưa kết thúc; ca thành "Đã huỷ" + ghi tab "Lịch sử xoá ca"
   (`lichSuXoa`: Nội vụ/quản lý thấy 30 lần gần nhất, thành viên thấy ca của mình bị xoá 60 ngày). Nội vụ cũng thấy tên mọi người trong lúc mở đăng ký (`hienTen`).
+  **Mail thông báo** (`27-thong-bao-mail.gs`, 24/12/2026; scope `script.send_mail`, cấp bằng hàm `capQuyenMail`): gửi từ vanborapper, tên "Dashboard Ban Đoàn vụ", không đặt reply-to (Trâm chốt) — yêu cầu xin vắng / đổi / thêm ca mới → quản lý; duyệt / từ chối → người gửi; Nội vụ / quản lý xoá khỏi ca → người bị xoá. `guiMailTb_` không bao giờ ném lỗi (chưa cấp quyền / hết hạn mức ~100 người nhận/ngày thì bỏ qua).
   Đổi ca: hộp thoại ghi "Đổi từ ca …" + "Sang ngày …" (chọn được 4 tuần tới, `ngayChon`) + ô tóm tắt; danh sách yêu cầu / Chờ duyệt hiện "Từ … → sang …".
 
 ## Phân quyền
