@@ -93,7 +93,7 @@
   .vungtv button { border: 0; background: none; border-radius: 9px; padding: 7px 16px; font-size: 14px; color: var(--muted); font-weight: 600; cursor: pointer; }
   .vungtv button[aria-pressed=true] { background: var(--card, #fff); color: var(--text); box-shadow: 0 1px 3px rgba(31,59,107,.12); }
 </style>
-<link rel="stylesheet" href="/giao-dien.css?v=2612241421">
+<link rel="stylesheet" href="/giao-dien.css?v=2612241424">
 </head>
 <body>
 <div class="wrap">
@@ -121,8 +121,8 @@
 </div>
 <div id="tip" role="tooltip"></div>
 
-<script src="/dangnhap.js?v=2612241421"></script>
-<script src="/xep-hang.js?v=2612241421"></script>
+<script src="/dangnhap.js?v=2612241424"></script>
+<script src="/xep-hang.js?v=2612241424"></script>
 <script>
 (function () {
   var TEN = { '4t': 'Truyền thông - Thông tin', 'nghiep-vu': 'Nghiệp vụ', 'csdl-csvc': 'CSDL - CSVC', 'noi-vu': 'Nội vụ' };
@@ -305,7 +305,7 @@
     if (vung === 'ct') {
       $('app2').innerHTML = '<div id="ctDg"><div class="panel empty">Đang tải…</div></div>';
       var moCt = function () { BDVCT.gan($('ctDg'), { che: 'danhGia' }); };
-      if (window.BDVCT) moCt(); else { var sc = document.querySelector('script[src^="/chuong-trinh.js"]'); if (!sc) { sc = document.createElement('script'); sc.src = '/chuong-trinh.js?v=2612241421'; document.head.appendChild(sc); } sc.addEventListener('load', moCt); }
+      if (window.BDVCT) moCt(); else { var sc = document.querySelector('script[src^="/chuong-trinh.js"]'); if (!sc) { sc = document.createElement('script'); sc.src = '/chuong-trinh.js?v=2612241424'; document.head.appendChild(sc); } sc.addEventListener('load', moCt); }
     }
   }
   if (window.BDVXH) BDVXH.khiDoi = function () { if (vung === 'xh') veVung(); };
@@ -321,6 +321,6 @@
   if (!BDV.nguoi()) chan(); else tai();
 })();
 </script>
-<script src="/menu.js?v=2612241421"></script>
+<script src="/menu.js?v=2612241424"></script>
 </body>
 </html>

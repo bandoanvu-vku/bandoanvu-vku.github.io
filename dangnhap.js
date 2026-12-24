@@ -186,7 +186,9 @@
   var K_C = 'bdv.c.', HAN_C = 3 * 86400000;
   function khoaC(action, req) {
     var r = {}; Object.keys(req || {}).sort().forEach(function (k) { if (k !== 'moi') r[k] = req[k]; });
-    return K_C + action + '|' + (window.BDV_NAM_HOC || '') + '|' + (nguoi && nguoi.vaiTro === 'quanLy' ? xemNhu : '') + '|' + JSON.stringify(r);
+    // Năm học lấy thẳng từ localStorage (menu.js ghi khi đổi năm) — không dùng window.BDV_NAM_HOC vì có trang gọi trước khi menu.js nạp xong (khoá lệch → không trúng bộ đệm)
+    var nam = ''; try { nam = localStorage.getItem('bdv.namHoc') || ''; } catch (e) {}
+    return K_C + action + '|' + nam + '|' + (nguoi && nguoi.vaiTro === 'quanLy' ? xemNhu : '') + '|' + JSON.stringify(r);
   }
   function xoaC() { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(K_C) === 0) localStorage.removeItem(k); }); } catch (e) {} }
   function docC(k) { var o = doc(k); return o && o.luc && Date.now() - o.luc < HAN_C ? o : null; }
