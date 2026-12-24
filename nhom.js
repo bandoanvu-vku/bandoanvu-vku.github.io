@@ -34,7 +34,7 @@
       ['nhan-su', 'Hoàn cảnh', ['hoàn cảnh', 'nhân sự'], 'novNhanSu', ['Quản lý hoàn cảnh gia đình thành viên (trên sheet gốc)', 'Nhắc người chưa có thông tin']],
       ['vpp', 'Văn phòng phẩm', ['văn phòng phẩm', 'vpp'], 'novVpp', ['Kiểm kê (theo sheet tồn kho)', 'Lập giấy đề nghị VPP theo quý', 'Ghi nhận sử dụng / mượn']],
       ['hoat-dong', 'Hoạt động', ['hoạt động'], 'novHoatDong', ['Theo dõi, điểm danh, chấm điểm hoạt động']],
-      ['ve-sinh', 'Vệ sinh', ['vệ sinh'], 'novVeSinh', ['Chọn 1 ngày / tuần (ngày đông người trực nhất)', 'Chép thông báo mẫu', 'Tự chốt người trực vệ sinh theo lịch trực, xếp hạng số lượt']],
+      ['ve-sinh', 'Vệ sinh', ['vệ sinh'], 'novVeSinh', ['Phụ trách mảng trực vệ sinh chọn ngày + xếp người, cân đối theo số lượt', 'Chép thông báo mẫu', 'Sau 17:00 tự chốt danh sách đã xếp, xếp hạng số lượt']],
       ['lich', 'Lịch trực', ['lịch trực', 'giờ trực'], 'novTruc', ['Đặt thời gian mở / khoá đăng ký', 'Nhắc người chưa đăng ký đủ giờ', 'Quản lý công bố lịch']],
       ['lich-hoc', 'Lịch học', ['lịch trực'], 'novLichHoc', ['Thành viên đăng ký ở Hồ sơ của tôi đầu học kỳ', 'Nhắc người chưa đăng ký']],
       ['lich-thi', 'Lịch thi', ['lịch trực'], 'novLichThi', ['Thành viên thêm lịch thi ở Hồ sơ của tôi', 'Tránh xếp trực trùng ngày thi']]
@@ -44,7 +44,7 @@
   var TABS = [['nv', 'Nhiệm vụ nhóm'], ['toi', 'Việc của tôi']].concat(DS_MANG.map(function (m) { return [m[0], m[1]]; }))
     .concat([['mang', 'Mảng và thành viên']]);
   if (!window.BDVHD && !document.querySelector('script[src^="/hoat-dong.js"]')) {
-    var hd = document.createElement('script'); hd.src = '/hoat-dong.js?v=2612240959'; hd.onload = function () { if (typeof ve === 'function') ve(); }; document.head.appendChild(hd);
+    var hd = document.createElement('script'); hd.src = '/hoat-dong.js?v=2612241049'; hd.onload = function () { if (typeof ve === 'function') ve(); }; document.head.appendChild(hd);
   }
 
   var css = [
@@ -436,8 +436,8 @@
       tai(true);
     }
     setInterval(function () { if (!document.hidden && !busy && !dangGo() && D) tai(true); }, 180000);
-    var mn = document.createElement('script'); mn.src = '/menu.js?v=2612240959'; document.body.appendChild(mn);
+    var mn = document.createElement('script'); mn.src = '/menu.js?v=2612241049'; document.body.appendChild(mn);
   }
   if (window.BDV) batDau();
-  else { var dn = document.createElement('script'); dn.src = '/dangnhap.js?v=2612240959'; dn.onload = batDau; document.body.appendChild(dn); }
+  else { var dn = document.createElement('script'); dn.src = '/dangnhap.js?v=2612241049'; dn.onload = batDau; document.body.appendChild(dn); }
 })();

@@ -164,7 +164,7 @@
   .hop-hn + .hop-hn { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; }
   @media (max-width: 560px) { .req { grid-template-columns: 1fr; } .req .b { justify-content: flex-start; } }
 </style>
-<link rel="stylesheet" href="/giao-dien.css?v=2612240959">
+<link rel="stylesheet" href="/giao-dien.css?v=2612241049">
 </head>
 <body>
 <div class="wrap">
@@ -181,7 +181,7 @@
 <div class="dlg" id="dlg" role="dialog" aria-modal="true"><div id="dlgBody"></div></div>
 <div id="toast" role="status"></div>
 
-<script src="/dangnhap.js?v=2612240959"></script>
+<script src="/dangnhap.js?v=2612241049"></script>
 <script>
 (function () {
   var THU = ['', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
@@ -360,9 +360,10 @@
   // Trực vệ sinh (19-ve-sinh.gs): ngày vệ sinh tuần này / tuần sau + xếp hạng số lượt, để thành viên cân đối lịch trực
   function veSinhHtml(v) {
     if (!v) return '';
-    var ngayChu = function (x, nhan) { return x ? '<div><span class="muted">' + nhan + ':</span> <b>' + x.thu + ' ' + dm(x.ngay) + ' · ' + x.gio.replace(':', 'h') + '</b>' + (x.chot ? ' <span class="muted">(đã xong)</span>' : '') + '</div>' : '<div><span class="muted">' + nhan + ':</span> chưa chọn</div>'; };
+    var ngayChu = function (x, nhan) { return x ? '<div><span class="muted">' + nhan + ':</span> <b>' + x.thu + ' ' + dm(x.ngay) + ' · ' + x.gio.replace(':', 'h') + '</b>' + (x.chot ? ' <span class="muted">(đã xong)</span>' : '') +
+      (x.coToi && !x.chot ? ' <span class="pill soon">Bạn có tên</span>' : '') + (x.nguoi ? '<div class="muted" style="font-size:13px">' + esc(x.nguoi.join(', ')) + '</div>' : '') + '</div>' : '<div><span class="muted">' + nhan + ':</span> chưa xếp</div>'; };
     var ds = function (a, rong) { return a.length ? '<ol style="margin:4px 0 0;padding-left:20px">' + a.map(function (x) { return '<li>' + esc(x.ten) + ' — <b>' + x.lan + '</b> lần</li>'; }).join('') + '</ol>' : '<div class="muted" style="margin-top:4px">' + rong + '</div>'; };
-    return '<div class="panel"><h2 style="margin:0 0 6px">🧹 Trực vệ sinh</h2><div class="muted" style="margin-bottom:8px">Mỗi tuần 1 buổi; ai có ca trực văn phòng ngày đó cùng trực vệ sinh.' + (v.toi !== null ? ' Bạn đã trực vệ sinh <b>' + v.toi + '</b> lần.' : '') + '</div>' +
+    return '<div class="panel"><h2 style="margin:0 0 6px">🧹 Trực vệ sinh</h2><div class="muted" style="margin-bottom:8px">Mỗi tuần 1 buổi, do phụ trách mảng trực vệ sinh' + (v.phuTrach && v.phuTrach.length ? ' (' + esc(v.phuTrach.join(', ')) + ')' : '') + ' xếp lịch.' + (v.toi !== null ? ' Bạn đã trực vệ sinh <b>' + v.toi + '</b> lần.' : '') + '</div>' +
       ngayChu(v.tuanNay, 'Tuần này') + ngayChu(v.tuanSau, 'Tuần sau') +
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px">' +
       '<div><b>🏅 Nhiều lượt nhất</b>' + ds(v.nhieu, 'Chưa có buổi nào được chốt.') + '</div>' +
@@ -597,6 +598,6 @@
   setInterval(function () { if (!document.hidden && D && !busy && !F) tai(); }, 120000);
 })();
 </script>
-<script src="/menu.js?v=2612240959"></script>
+<script src="/menu.js?v=2612241049"></script>
 </body>
 </html>

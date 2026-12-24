@@ -981,6 +981,7 @@
     ganSuKien(el, function (b) { suKienVeSinh(o, b); });
     if (el.dataset.vsGan !== '1') {
       el.dataset.vsGan = '1';
+      el.addEventListener('change', function (e) { var em = e.target.dataset && e.target.dataset.vsXep; if (em === undefined) return; o.xepChon = o.xepChon || {}; if (e.target.checked) o.xepChon[em] = 1; else delete o.xepChon[em]; o.ve(); });
       el.addEventListener('input', function (e) { if (e.target.dataset.vsGio !== undefined) { o.gio = e.target.value; var t = o.el.querySelector('[data-vs-tb]'); if (t) t.value = tbVeSinh(o); } });
     }
   }
@@ -990,7 +991,7 @@
     var n = t.ngay.filter(function (x) { return x.ngay === c.ngay; })[0] || { thu: '', nguoi: [] };
     var p = c.ngay.split('-');
     return String(o.d.mau).replace(/\{thu\}/g, n.thu).replace(/\{ngay\}/g, p[2] + '/' + p[1] + '/' + p[0]).replace(/\{gio\}/g, (o.gio || c.gio).replace(':', 'h'))
-      .replace(/\{danhSach\}/g, n.nguoi.length ? n.nguoi.join(', ') : '(chưa có ai đăng ký trực)');
+      .replace(/\{danhSach\}/g, c.daXep ? (c.xep.length ? c.xep.join(', ') : '(chưa xếp ai)') : n.nguoi.length ? 'các bạn có lịch trực văn phòng ' + n.thu + ': ' + n.nguoi.join(', ') : '(chưa xếp ai)');
   }
   function veVeSinh(o) {
     var d = o.d, t = tuanVs(o); o.t0 = t.t0;
@@ -1005,19 +1006,22 @@
         '<div style="font-size:22px;font-weight:700;margin:4px 0">' + n.nguoi.length + ' <span class="mo-ta" style="font-size:12px;font-weight:400">người trực</span></div>' +
         '<div class="mo-ta" style="min-height:32px">' + (n.nguoi.length ? esc(n.nguoi.join(', ')) : 'Chưa có ai đăng ký') + '</div>' +
         (la ? '<div style="margin-top:6px"><span class="pill p-info">' + (khoa ? 'Đã trực vệ sinh' : '🧹 Ngày vệ sinh') + '</span></div>'
-          : !khoa && !qua ? '<button class="b3" type="button" data-hd="vsChon" data-n="' + n.ngay + '" style="margin-top:6px;width:100%">Chọn ngày này</button>' : '') + '</div>';
+          : !khoa && !qua && d.suaDuoc ? '<button class="b3" type="button" data-hd="vsChon" data-n="' + n.ngay + '" style="margin-top:6px;width:100%">Chọn ngày này</button>' : '') + '</div>';
     }).join('') + '</div>';
-    var chon = '<div class="khung"><h3>Chọn ngày trực vệ sinh</h3><div class="mo-ta">Mỗi tuần trực vệ sinh 1 lần. Nên chọn ngày "Đông nhất". Ai có ca trực văn phòng ngày đó (đã đăng ký / đã duyệt) được tính là trực vệ sinh; sau 17:00 ngày đó dashboard tự chốt danh sách.</div>' +
+    var ptChu = d.phuTrach && d.phuTrach.length ? 'Phụ trách mảng trực vệ sinh: <b>' + esc(d.phuTrach.join(', ')) + '</b>' : 'Mảng trực vệ sinh chưa ghi phụ trách chính (tab Mảng công việc của Nội vụ) nên cả nhóm Nội vụ xếp được';
+    var chon = '<div class="khung"><h3>Xếp lịch trực vệ sinh</h3><div class="mo-ta">' + ptChu + '. Phụ trách chọn ngày rồi chọn người trực, cân đối theo số lượt bên dưới. Sau 17:00 ngày đó dashboard tự chốt danh sách đã xếp' +
+      ' (chưa xếp ai thì tính những người có ca trực văn phòng ngày đó).' + (d.suaDuoc ? '' : ' <b>Bạn đang ở chế độ xem.</b>') + '</div>' +
       '<div style="margin-top:10px">' + nut + '</div>' + the +
-      (c ? '<div class="form" style="margin-top:10px"><label>Giờ dọn<input type="time" data-vs-gio value="' + esc(o.gio || c.gio) + '"' + (khoa ? ' disabled' : '') + '></label>' +
+      (c ? '<div class="form" style="margin-top:10px"><label>Giờ dọn<input type="time" data-vs-gio value="' + esc(o.gio || c.gio) + '"' + (khoa || !d.suaDuoc ? ' disabled' : '') + '></label>' +
         '<div class="mo-ta" style="align-self:center">Đã chọn ' + esc(c.boi ? 'bởi ' + c.boi : '') + '</div>' +
-        (!khoa ? '<div class="nut"><button class="b1" type="button" data-hd="vsLuuGio">Lưu giờ</button><button class="b3 do" type="button" data-hd="vsBo">Bỏ chọn</button></div>' : '') + '</div>' : '') + '</div>';
+        (!khoa && d.suaDuoc ? '<div class="nut"><button class="b1" type="button" data-hd="vsLuuGio">Lưu giờ</button><button class="b3 do" type="button" data-hd="vsBo">Bỏ chọn</button></div>' : '') + '</div>' : '') + '</div>';
+    var xep = c ? xepVs(o, t, c, khoa) : '';
     var tb = '<div class="khung"><h3>Thông báo</h3>' + (c ? '<div class="mo-ta">Tự điền theo ngày đã chọn. Sửa trực tiếp được trước khi chép.</div>' +
       '<textarea data-vs-tb rows="7" style="width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;line-height:1.5">' + esc(tbVeSinh(o)) + '</textarea>' +
       '<div class="nut" style="justify-content:flex-start"><button class="b1" type="button" data-hd="vsChep">📋 Chép thông báo</button></div>' : '<div class="trong-k">Chọn ngày trực vệ sinh của tuần để tạo thông báo.</div>') +
-      '<details' + (o.moMau ? ' open' : '') + '><summary>Sửa mẫu thông báo</summary><div class="mo-ta" style="margin:6px 0">Chỗ tự thay: <code>{thu}</code> thứ · <code>{ngay}</code> ngày · <code>{gio}</code> giờ · <code>{danhSach}</code> người trực hôm đó.</div>' +
+      (!d.suaDuoc ? '' : '<details' + (o.moMau ? ' open' : '') + '><summary>Sửa mẫu thông báo</summary><div class="mo-ta" style="margin:6px 0">Chỗ tự thay: <code>{thu}</code> thứ · <code>{ngay}</code> ngày · <code>{gio}</code> giờ · <code>{danhSach}</code> người trực hôm đó.</div>' +
       '<textarea data-vs-mau rows="7" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;line-height:1.5">' + esc(d.mau) + '</textarea>' +
-      '<div class="nut" style="justify-content:flex-start"><button class="b1" type="button" data-hd="vsLuuMau">Lưu mẫu</button><button class="b3" type="button" data-hd="vsMauGoc">Về mẫu mặc định</button></div></details></div>';
+      '<div class="nut" style="justify-content:flex-start"><button class="b1" type="button" data-hd="vsLuuMau">Lưu mẫu</button><button class="b3" type="button" data-hd="vsMauGoc">Về mẫu mặc định</button></div></details>') + '</div>';
     var tk = d.thongKe, so = tk.tv.length;
     var hang = function (ds, mau) {
       return ds.length ? ds.map(function (x, i) {
@@ -1033,12 +1037,40 @@
         return '<tr><td><b>' + x.thu + ' ' + dm(x.ngay) + '</b></td><td>' + esc(x.gio) + '</td><td style="text-align:right"><b>' + x.nguoi.length + '</b></td><td>' + (x.nguoi.length ? esc(x.nguoi.join(', ')) : '<span class="mo-ta">Không ai có ca trực</span>') + '</td>' +
           '<td>' + (x.chot ? '<span class="pill p-mo">Đã chốt</span>' : '<span class="pill p-cho">Dự kiến</span>') + '</td></tr>';
       }).join('') + '</tbody></table></div>' : '<div class="trong-k">Chưa có buổi trực vệ sinh nào.</div>') + '</div>';
-    o.el.innerHTML = '<div class="hd">' + chon + tb + xh + ls + '</div>';
+    o.el.innerHTML = '<div class="hd">' + chon + xep + tb + xh + ls + '</div>';
+  }
+  // Khung chọn người trực vệ sinh: người có ca trực ngày đó lên trước, rồi ít lượt trước
+  function xepVs(o, t, c, khoa) {
+    var d = o.d, n = t.ngay.filter(function (x) { return x.ngay === c.ngay; })[0] || { nguoi: [], thu: '' };
+    var coCa = {}; n.nguoi.forEach(function (x) { coCa[x] = 1; });
+    var daXep = {}; (c.xep || []).forEach(function (x) { daXep[x] = 1; });
+    if (!o.xepChon || o.xepNgay !== c.ngay) { o.xepNgay = c.ngay; o.xepChon = {}; d.thongKe.tv.forEach(function (p) { if (daXep[p.ten]) o.xepChon[p.email] = 1; }); }
+    var ds = d.thongKe.tv.slice().sort(function (a, b) { return (coCa[b.ten] ? 1 : 0) - (coCa[a.ten] ? 1 : 0) || a.lan - b.lan || a.ten.localeCompare(b.ten, 'vi'); });
+    var so = Object.keys(o.xepChon).length, sua = d.suaDuoc && !khoa;
+    var h = '<div class="khung"><h3>Người trực vệ sinh · ' + esc(n.thu) + ' ' + dm(c.ngay) + '</h3>' +
+      '<div class="mo-ta">' + (c.daXep ? 'Đã xếp <b>' + c.xep.length + '</b> người' + (khoa ? ' (đã chốt)' : '') + '.' : '<span style="color:var(--bad,#b3261e)">Chưa xếp người</span> — nếu để trống sẽ tính người có ca trực hôm đó (' + n.nguoi.length + ' người).') +
+      (sua ? ' Tick để chọn; "Gợi ý cân đối" chọn sẵn 4 người có ca trực hôm đó mà ít lượt nhất.' : '') + '</div>';
+    if (!sua) return h + (c.daXep ? '<div class="cho" style="margin-top:8px">' + c.xep.map(function (x) { return '<span class="ten">' + esc(x) + '</span>'; }).join('') + '</div>' : '') + '</div>';
+    h += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px;margin-top:10px">' + ds.map(function (p) {
+      return '<label style="display:flex;gap:8px;align-items:center;font-size:13.5px;cursor:pointer"><input type="checkbox" data-vs-xep="' + esc(p.email) + '"' + (o.xepChon[p.email] ? ' checked' : '') + '>' +
+        '<span><b>' + esc(p.ten) + '</b> · ' + p.lan + ' lần' + (coCa[p.ten] ? ' <span class="pill p-mo">có ca trực</span>' : '') + '</span></label>';
+    }).join('') + '</div>' +
+      '<div class="nut" style="justify-content:flex-start;margin-top:10px"><button class="b1" type="button" data-hd="vsXep">Lưu danh sách (' + so + ' người)</button>' +
+      '<button class="b3" type="button" data-hd="vsGoiY">Gợi ý cân đối</button>' + (so ? '<button class="b3" type="button" data-hd="vsXoaChon">Bỏ chọn hết</button>' : '') + '</div></div>';
+    return h;
   }
   function suKienVeSinh(o, b) {
     var k = b.dataset.hd, d = o.d; if (!d) return;
     var t = tuanVs(o);
-    if (k === 'vsTuan') { o.t0 = b.dataset.t; o.gio = ''; o.ve(); return; }
+    if (k === 'vsTuan') { o.t0 = b.dataset.t; o.gio = ''; o.xepChon = null; o.ve(); return; }
+    if (k === 'vsGoiY') {
+      var nn = t.ngay.filter(function (x) { return x.ngay === t.chon.ngay; })[0] || { nguoi: [] }, cc = {}; nn.nguoi.forEach(function (x) { cc[x] = 1; });
+      var ung = d.thongKe.tv.filter(function (p) { return cc[p.ten]; }).sort(function (a, b) { return a.lan - b.lan; });
+      if (!ung.length) ung = d.thongKe.tv.slice().sort(function (a, b) { return a.lan - b.lan; });
+      o.xepChon = {}; ung.slice(0, 4).forEach(function (p) { o.xepChon[p.email] = 1; }); o.ve(); return;
+    }
+    if (k === 'vsXoaChon') { o.xepChon = {}; o.ve(); return; }
+    if (k === 'vsXep') { gui(o, 'luuVeSinh', { viec: 'xep', tuan: t.t0, nguoi: Object.keys(o.xepChon || {}) }, b.closest('.khung'), 'Đã lưu danh sách trực vệ sinh').then(function () { o.xepChon = null; }).catch(function () {}); return; }
     if (k === 'vsChon') { gui(o, 'luuVeSinh', { viec: 'chon', ngay: b.dataset.n, gio: o.gio || (t.chon && t.chon.gio) || d.gioMacDinh }, b.closest('.khung'), 'Đã chọn ngày trực vệ sinh').catch(function () {}); return; }
     if (k === 'vsLuuGio') { gui(o, 'luuVeSinh', { viec: 'chon', ngay: t.chon.ngay, gio: o.gio || t.chon.gio }, b.closest('.khung'), 'Đã lưu giờ').then(function () { o.gio = ''; }).catch(function () {}); return; }
     if (k === 'vsBo') {
@@ -1054,7 +1086,7 @@
   function novLich(el) { nvSo(el, ['lichHoc'], 'novLich'); }
 
   /* ================= Nội vụ: đợt đăng ký trực · lịch học · lịch thi (16-lich-hoc-thi.gs) ================= */
-  if (!window.BDVLH && !document.querySelector('script[src^="/lich-hoc.js"]')) { var lhs = document.createElement('script'); lhs.src = '/lich-hoc.js?v=2612240959'; document.head.appendChild(lhs); }
+  if (!window.BDVLH && !document.querySelector('script[src^="/lich-hoc.js"]')) { var lhs = document.createElement('script'); lhs.src = '/lich-hoc.js?v=2612241049'; document.head.appendChild(lhs); }
   var THU_DAI = ['chủ nhật', 'thứ 2', 'thứ 3', 'thứ 4', 'thứ 5', 'thứ 6', 'thứ 7'];
   function mocChu(m) { var p = String(m).split(' '); return p[1] + ' ' + THU_DAI[thu(p[0])] + ' ' + dm(p[0]); }
   function gioSo(g) { return (Math.round(g * 10) / 10).toString().replace('.', ','); }
@@ -1696,7 +1728,7 @@
   function napCt(cb) {
     if (window.BDVCT) { cb(); return; }
     var s = document.querySelector('script[src^="/chuong-trinh.js"]');
-    if (!s) { s = document.createElement('script'); s.src = '/chuong-trinh.js?v=2612240959'; document.head.appendChild(s); }
+    if (!s) { s = document.createElement('script'); s.src = '/chuong-trinh.js?v=2612241049'; document.head.appendChild(s); }
     s.addEventListener('load', cb);
   }
   function nhomTrang() { var m = location.pathname.match(/^\/(4t|nghiep-vu|csdl-csvc|noi-vu)\//); return m ? m[1] : ''; }
