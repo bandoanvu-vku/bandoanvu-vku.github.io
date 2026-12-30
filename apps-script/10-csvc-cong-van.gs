@@ -27,7 +27,6 @@ const LIEN_KET = [
   ['tonKhoVpp', 'Link sheet Tồn kho VPP - VPĐ', 'Nội vụ', 'vpp'], ['folderDeNghiVpp', 'Link folder giấy đề nghị VPP', 'Nội vụ', 'vpp'], ['mauGdnVpp', 'Link file mẫu Giấy đề nghị VPP (2 tab)', 'Nội vụ', 'vpp'],
   ['theoDoiHoatDong', 'Link sheet Theo dõi hoạt động BĐV', 'Nội vụ', 'hoat-dong'], ['tongKetHoatDong', 'Link sheet tổng kết hoạt động, trực VPĐ, trực vệ sinh', 'Nội vụ', 'hoat-dong'],
   ['folderHoatDong', 'Link folder quản lý hoạt động', 'Nội vụ', 'hoat-dong'], ['lichHocSheet', 'Link sheet LỊCH HỌC - LỊCH THI BĐV', 'Nội vụ', 'lich-hoc'],
-  ['nvTv4t', 'Link sheet nhiệm vụ thành viên 4T', '4T', 'tv'],
   ['phanCong', 'Link sheet BẢNG PHÂN CÔNG NHIỆM VỤ BĐV', 'Chung'], ['folderChung', 'Link folder chung của Ban Đoàn vụ', 'Chung']
 ];
 const MA_NHOM_LK = { '': 'csdl-csvc', 'Nghiệp vụ': 'nghiep-vu', 'Nội vụ': 'noi-vu', '4T': '4t', 'Truyền thông - Thông tin': '4t', 'Chung': 'chung' };
@@ -39,6 +38,8 @@ function nutSheet_(nd, pham) {
   const them = function (tab, ten, url) { if (url) (o[tab || '_'] = o[tab || '_'] || []).push({ ten: ten, url: url }); };
   const url = function (id) { return id ? 'https://docs.google.com/spreadsheets/d/' + id + '/edit' : ''; };
   LIEN_KET.forEach(function (k) { if (MA_NHOM_LK[k[2] || ''] === pham) them(k[3], k[1].replace(/^Link /, ''), lk[k[0]]); });
+  // Bảng phân công (link chung 4 nhóm, Trâm 30/12/2026): mở đúng tab của nhóm ở tab Thành viên (4T) / Mảng và thành viên (nhóm khác)
+  if (TAB_PHAN_CONG[pham] && lk.phanCong) them(pham === '4t' ? 'tv' : 'mang', 'bảng phân công nhiệm vụ', linkPhanCong_(lk.phanCong, pham));
   // 4T (Trâm, 30/12/2026): Timeline cho tab Hoạt động / Việc của tôi / Chương trình; tab Thành viên = sheet nhiệm vụ thành viên 4T (LIEN_KET nvTv4t)
   if (pham === '4t') ['hd', 'toi', 'ct'].forEach(function (t) { them(t, 'sheet Timeline 2026 - 2027', url(prop_('SHEET_TIMELINE') || CONFIG.SPREADSHEET_ID)); });
   else if (pham === 'chung') { if (ql) { them('_', 'sheet Tài khoản dashboard', url(prop_('SHEET_TAI_KHOAN'))); them('_', 'sheet Lịch trực văn phòng', url(prop_('SHEET_TRUC'))); } }
@@ -54,6 +55,20 @@ const NHOM_CSVC = 'csdl-csvc';
 
 /* ---------------- liên kết */
 
+const TAB_PHAN_CONG = { '4t': '4T', 'nghiep-vu': 'Nghiệp vụ', 'csdl-csvc': 'CSDL-CSVC', 'noi-vu': 'Nội vụ' };
+/** Link bảng phân công trỏ thẳng tới tab của nhóm (gid tìm theo tên tab, nhớ 6 giờ); lỗi thì trả link gốc. */
+function linkPhanCong_(url, pham) {
+  const id = idTuLink_(url); if (!id) return url;
+  const goc = 'https://docs.google.com/spreadsheets/d/' + id + '/edit';
+  const c = CacheService.getScriptCache(), k = 'pcgid1:' + id;
+  let m = null; try { m = JSON.parse(c.get(k) || 'null'); } catch (e) {}
+  if (!m) {
+    m = {};
+    try { moId_(id).getSheets().forEach(function (sh) { m[chuanHoa_(sh.getName())] = sh.getSheetId(); }); c.put(k, JSON.stringify(m), 21600); } catch (e) { return goc; }
+  }
+  const g = m[chuanHoa_(TAB_PHAN_CONG[pham])];
+  return g === undefined ? goc : goc + '#gid=' + g;
+}
 function lienKet_() {
   const v = giaTriCaiDat_();
   const o = {};
