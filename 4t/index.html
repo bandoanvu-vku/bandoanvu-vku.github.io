@@ -99,6 +99,9 @@
   .quytac { font-size: 12.5px; color: var(--muted); margin: -4px 0 12px; }
   .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
   .filters button { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; font-size: 13px; color: var(--muted); }
+  .filters .pl-loc { margin-left: auto; display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+  .filters .pl-loc select { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 13px; background: var(--card, #fff); max-width: 260px; }
+  .pl-nut { background: none; cursor: pointer; font: inherit; font-size: 12px; line-height: inherit; } .pl-nut:hover { text-decoration: underline; }
   .filters button[aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
 
   .act { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; margin-bottom: 10px;
@@ -168,7 +171,7 @@
     th, td { padding: 9px 8px; }
   }
 </style>
-<link rel="stylesheet" href="/giao-dien.css?v=2612241714">
+<link rel="stylesheet" href="/giao-dien.css?v=2612301638">
 </head>
 <body>
 <div class="wrap">
@@ -203,13 +206,13 @@
 </div>
 <div id="toast" role="status"></div>
 
-<script src="/dangnhap.js?v=2612241714"></script>
+<script src="/dangnhap.js?v=2612301638"></script>
 <script>
 (function () {
   var NHAN = { ctt: 'Content Tuổi trẻ', cvp: 'Content VPĐ', dtt: 'Thiết kế Tuổi trẻ', dvp: 'Thiết kế VPĐ', photo: 'Chụp hình', chinh: 'Chỉnh hình', dang: 'Đăng bài' };
   var LOAI = { ctt: 'Viết bài', cvp: 'Viết bài', dtt: 'Thiết kế', dvp: 'Thiết kế', photo: 'Chụp ảnh', chinh: 'Chụp ảnh', dang: 'Đăng bài' };
   var moGan = '';
-  var D = null, iThang = -1, view = 'hd', loc = 'all', busy = false;
+  var D = null, iThang = -1, view = 'hd', loc = 'all', pl = '', busy = false;
   // Khoảng thời gian đang xem: thang (theo tab tháng) · homnay · homqua · 3 · 7 (số ngày gần nhất, tính cả hôm nay) · tuy (từ – đến)
   var ky = { k: 'thang', tu: '', den: '' };
   var $ = function (id) { return document.getElementById(id); };
@@ -434,7 +437,7 @@
   }
   function nhanCt(t, h) {
     var k = t.tab + '|' + h.dong, g = (D.ganCt || {})[k];
-    var nhan = g ? '<a class="pill ct" href="/chuong-trinh/#' + encodeURIComponent(g.ma) + '" title="Mở chương trình">Chương trình: ' + esc(g.ten) + '</a>' : '<span class="pill plain">Riêng 4T</span>';
+    var nhan = g ? '<a class="pill ct" href="/chuong-trinh/#' + encodeURIComponent(g.ma) + '" title="Mở chương trình">Chương trình: ' + esc(g.ten) + '</a>' : '<button type="button" class="pill plain pl-nut" data-pl="rieng" title="Lọc các hoạt động Riêng 4T">Riêng 4T</button>';
     if (!D.ganDuoc) return '<div class="ctg">' + nhan + '</div>';
     var id = 'data-tab="' + esc(t.tab) + '" data-dong="' + h.dong + '"';
     if (moGan === k) return '<div class="ctg">' + nhan + ' <select data-act="ganCt" ' + id + ' aria-label="Chọn chương trình"><option value="">— Riêng 4T (không gắn) —</option>' +
@@ -548,14 +551,21 @@
       if (loc === 'open') return s.ma === 'idle';
       if (loc === 'mine') return h.viec.some(function (v) { return toi && v.nguoi === toi; });
       if (loc === 'tre') return treHan(o.t, h);
-      if (loc === 'ct') return !!(D.ganCt || {})[o.t.tab + '|' + h.dong];
-      if (loc === 'rieng') return !(D.ganCt || {})[o.t.tab + '|' + h.dong];
       return true;
+    }).filter(function (o) {
+      if (!pl) return true;
+      var g = (D.ganCt || {})[o.t.tab + '|' + o.h.dong];
+      return pl === 'rieng' ? !g : pl === 'ct' ? !!g : !!g && g.ma === pl;
     }).sort(function (x, y) { var a = x.h, b = y.h; return (a.ngay || '9999') < (b.ngay || '9999') ? -1 : (a.ngay || '9999') > (b.ngay || '9999') ? 1 : a.dong - b.dong; });
-    var f = [['all', 'Tất cả'], ['todo', 'Chưa xong'], ['open', 'Chưa có người nhận'], ['mine', 'Có việc của tôi'], ['tre', 'Trễ hạn'], ['ct', 'Thuộc chương trình'], ['rieng', 'Riêng 4T']];
+    var f = [['all', 'Tất cả'], ['todo', 'Chưa xong'], ['open', 'Chưa có người nhận'], ['mine', 'Có việc của tôi'], ['tre', 'Trễ hạn']];
+    // Phân loại (Trâm, 30/12/2026): hiện thẳng trên từng hoạt động; lọc bằng ô chọn ở cuối hàng, không làm nút riêng
+    var cacCt = {}; Object.keys(D.ganCt || {}).forEach(function (k) { var g = D.ganCt[k]; cacCt[g.ma] = g.ten; });
+    var oPl = '<label class="pl-loc">Phân loại <select id="locPl" aria-label="Lọc theo phân loại"><option value="">Tất cả</option><option value="rieng"' + (pl === 'rieng' ? ' selected' : '') + '>Riêng 4T</option>' +
+      '<option value="ct"' + (pl === 'ct' ? ' selected' : '') + '>Thuộc chương trình (mọi chương trình)</option>' +
+      Object.keys(cacCt).map(function (m) { return '<option value="' + esc(m) + '"' + (pl === m ? ' selected' : '') + '>↳ ' + esc(cacCt[m]) + '</option>'; }).join('') + '</select></label>';
     $('view').innerHTML = '<div class="filters">' + f.map(function (x) {
         return '<button type="button" data-loc="' + x[0] + '" aria-pressed="' + (loc === x[0]) + '">' + x[1] + '</button>';
-      }).join('') + '</div>' + '<div class="quytac">Hạn: <b>content, design</b> xong trước sự kiện 2 ngày (muộn nhất 1 ngày) · <b>design có in ấn</b> trước 4 ngày (muộn nhất 3 ngày) · chụp hình đúng ngày diễn ra · <b>chỉnh hình</b> xong 1 ngày sau (muộn nhất 2) · <b>đăng bài</b> 2 ngày sau (muộn nhất 3).</div>' +
+      }).join('') + oPl + '</div>' + '<div class="quytac">Hạn: <b>content, design</b> xong trước sự kiện 2 ngày (muộn nhất 1 ngày) · <b>design có in ấn</b> trước 4 ngày (muộn nhất 3 ngày) · chụp hình đúng ngày diễn ra · <b>chỉnh hình</b> xong 1 ngày sau (muộn nhất 2) · <b>đăng bài</b> 2 ngày sau (muộn nhất 3).</div>' +
       (ds.length ? ds.map(function (o) { return theHoatDong(o.t, o.h); }).join('')
         : '<div class="empty-box">' + (K.ds.length ? 'Không có hoạt động nào khớp bộ lọc.' : K.ten + ' chưa có hoạt động nào' + (K.t || K.tat ? ' trong sheet.' : ' (tính theo ngày của hoạt động).')) + '</div>');
   }
@@ -627,6 +637,7 @@
   document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { view = b.dataset.view; ve(); } });
   $('view').addEventListener('click', function (e) {
     var f = e.target.closest('[data-loc]'); if (f) { loc = f.dataset.loc; ve(); return; }
+    var fp = e.target.closest('[data-pl]'); if (fp) { pl = pl === fp.dataset.pl ? '' : fp.dataset.pl; ve(); return; }
     var mb = e.target.closest('[data-act=mayNhan],[data-act=mayTra],[data-act=mayMo]');
     var mm = e.target.closest('[data-act=moChonMay],[data-act=dongChonMay],[data-act=boMay]');
     if (mm) {
@@ -643,6 +654,7 @@
     thaoTac(a.dataset.act === 'nhan' ? 'nhanViec' : 'boNhan', o.t, o.h, o.v, {}, o.n);
   });
   $('view').addEventListener('change', function (e) {
+    if (e.target.id === 'locPl') { pl = e.target.value; ve(); return; }
     if (e.target.dataset.act === 'chonMay') { mayAnh(e.target.dataset.tab, e.target.dataset.dong, 'chon', e.target.value, e.target); return; }
     if (e.target.dataset.act === 'ganCt') { ganCt(e.target.dataset.tab, e.target.dataset.dong, e.target.value, e.target); return; }
     if (e.target.dataset.act !== 'tick') return;
@@ -682,7 +694,7 @@
   setInterval(function () { if (!document.hidden && !busy && D) tai(true); }, 180000);
 })();
 </script>
-<script src="/hoat-dong.js?v=2612241714"></script>
-<script src="/menu.js?v=2612241714"></script>
+<script src="/hoat-dong.js?v=2612301638"></script>
+<script src="/menu.js?v=2612301638"></script>
 </body>
 </html>
