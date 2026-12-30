@@ -171,7 +171,7 @@
     th, td { padding: 9px 8px; }
   }
 </style>
-<link rel="stylesheet" href="/giao-dien.css?v=2612301638">
+<link rel="stylesheet" href="/giao-dien.css?v=2612301646">
 </head>
 <body>
 <div class="wrap">
@@ -206,7 +206,7 @@
 </div>
 <div id="toast" role="status"></div>
 
-<script src="/dangnhap.js?v=2612301638"></script>
+<script src="/dangnhap.js?v=2612301646"></script>
 <script>
 (function () {
   var NHAN = { ctt: 'Content Tuổi trẻ', cvp: 'Content VPĐ', dtt: 'Thiết kế Tuổi trẻ', dvp: 'Thiết kế VPĐ', photo: 'Chụp hình', chinh: 'Chỉnh hình', dang: 'Đăng bài' };
@@ -561,7 +561,7 @@
     // Phân loại (Trâm, 30/12/2026): hiện thẳng trên từng hoạt động; lọc bằng ô chọn ở cuối hàng, không làm nút riêng
     var cacCt = {}; Object.keys(D.ganCt || {}).forEach(function (k) { var g = D.ganCt[k]; cacCt[g.ma] = g.ten; });
     var oPl = '<label class="pl-loc">Phân loại <select id="locPl" aria-label="Lọc theo phân loại"><option value="">Tất cả</option><option value="rieng"' + (pl === 'rieng' ? ' selected' : '') + '>Riêng 4T</option>' +
-      '<option value="ct"' + (pl === 'ct' ? ' selected' : '') + '>Thuộc chương trình (mọi chương trình)</option>' +
+      '<option value="ct"' + (pl === 'ct' ? ' selected' : '') + '>Thuộc chương trình</option>' +
       Object.keys(cacCt).map(function (m) { return '<option value="' + esc(m) + '"' + (pl === m ? ' selected' : '') + '>↳ ' + esc(cacCt[m]) + '</option>'; }).join('') + '</select></label>';
     $('view').innerHTML = '<div class="filters">' + f.map(function (x) {
         return '<button type="button" data-loc="' + x[0] + '" aria-pressed="' + (loc === x[0]) + '">' + x[1] + '</button>';
@@ -694,7 +694,7 @@
   setInterval(function () { if (!document.hidden && !busy && D) tai(true); }, 180000);
 })();
 </script>
-<script src="/hoat-dong.js?v=2612301638"></script>
-<script src="/menu.js?v=2612301638"></script>
+<script src="/hoat-dong.js?v=2612301646"></script>
+<script src="/menu.js?v=2612301646"></script>
 </body>
 </html>
