@@ -27,6 +27,7 @@ const LIEN_KET = [
   ['tonKhoVpp', 'Link sheet Tồn kho VPP - VPĐ', 'Nội vụ', 'vpp'], ['folderDeNghiVpp', 'Link folder giấy đề nghị VPP', 'Nội vụ', 'vpp'], ['mauGdnVpp', 'Link file mẫu Giấy đề nghị VPP (2 tab)', 'Nội vụ', 'vpp'],
   ['theoDoiHoatDong', 'Link sheet Theo dõi hoạt động BĐV', 'Nội vụ', 'hoat-dong'], ['tongKetHoatDong', 'Link sheet tổng kết hoạt động, trực VPĐ, trực vệ sinh', 'Nội vụ', 'hoat-dong'],
   ['folderHoatDong', 'Link folder quản lý hoạt động', 'Nội vụ', 'hoat-dong'], ['lichHocSheet', 'Link sheet LỊCH HỌC - LỊCH THI BĐV', 'Nội vụ', 'lich-hoc'],
+  ['nvTv4t', 'Link sheet nhiệm vụ thành viên 4T', '4T', 'tv'],
   ['phanCong', 'Link sheet BẢNG PHÂN CÔNG NHIỆM VỤ BĐV', 'Chung'], ['folderChung', 'Link folder chung của Ban Đoàn vụ', 'Chung']
 ];
 const MA_NHOM_LK = { '': 'csdl-csvc', 'Nghiệp vụ': 'nghiep-vu', 'Nội vụ': 'noi-vu', '4T': '4t', 'Truyền thông - Thông tin': '4t', 'Chung': 'chung' };
@@ -38,7 +39,8 @@ function nutSheet_(nd, pham) {
   const them = function (tab, ten, url) { if (url) (o[tab || '_'] = o[tab || '_'] || []).push({ ten: ten, url: url }); };
   const url = function (id) { return id ? 'https://docs.google.com/spreadsheets/d/' + id + '/edit' : ''; };
   LIEN_KET.forEach(function (k) { if (MA_NHOM_LK[k[2] || ''] === pham) them(k[3], k[1].replace(/^Link /, ''), lk[k[0]]); });
-  if (pham === '4t') them('_', 'sheet Timeline 2026 - 2027', url(prop_('SHEET_TIMELINE') || CONFIG.SPREADSHEET_ID));
+  // 4T (Trâm, 30/12/2026): Timeline cho tab Hoạt động / Việc của tôi / Chương trình; tab Thành viên = sheet nhiệm vụ thành viên 4T (LIEN_KET nvTv4t)
+  if (pham === '4t') ['hd', 'toi', 'ct'].forEach(function (t) { them(t, 'sheet Timeline 2026 - 2027', url(prop_('SHEET_TIMELINE') || CONFIG.SPREADSHEET_ID)); });
   else if (pham === 'chung') { if (ql) { them('_', 'sheet Tài khoản dashboard', url(prop_('SHEET_TAI_KHOAN'))); them('_', 'sheet Lịch trực văn phòng', url(prop_('SHEET_TRUC'))); } }
   else if (pham === 'truc') { if (ql || laNoiVu_(nd)) them('_', 'sheet Lịch trực văn phòng', url(prop_('SHEET_TRUC'))); }
   else {
