@@ -44,7 +44,7 @@
   var TABS = [['nv', 'Nhiệm vụ nhóm'], ['toi', 'Việc của tôi']].concat(DS_MANG.map(function (m) { return [m[0], m[1]]; }))
     .concat([['mang', 'Mảng và thành viên']]);
   if (!window.BDVHD && !document.querySelector('script[src^="/hoat-dong.js"]')) {
-    var hd = document.createElement('script'); hd.src = '/hoat-dong.js?v=2612311313'; hd.onload = function () { if (typeof ve === 'function') ve(); }; document.head.appendChild(hd);
+    var hd = document.createElement('script'); hd.src = '/hoat-dong.js?v=2612311317'; hd.onload = function () { if (typeof ve === 'function') ve(); }; document.head.appendChild(hd);
   }
 
   var css = [
@@ -73,8 +73,7 @@
     '.filters button{background:none;border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:13px;color:var(--muted)}',
     '.filters button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}',
     '.filters select{min-height:32px;padding:3px 8px;font-size:13px;max-width:100%}',
-    '.mtv-so{display:inline-block;min-width:18px;padding:0 5px;margin-left:3px;border-radius:9px;background:#fde8c8;color:#9a5b00;font-size:11.5px}',
-    '.mtv-hang{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-4px 0 12px}.mtv-hang select,.mtv-hang input{min-height:34px;padding:4px 10px;font-size:13px;border:1px solid var(--line);border-radius:999px}.mtv-hang input{flex:1 1 200px;max-width:280px}.mtv-dem{font-size:12.5px;color:var(--muted)}',
+    '.mtv-hang{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-4px 0 12px}.mtv-hang select{max-width:340px}.mtv-hang select,.mtv-hang input{min-height:34px;padding:4px 10px;font-size:13px;border:1px solid var(--line);border-radius:999px}.mtv-hang input{flex:1 1 200px;max-width:280px}.mtv-dem{font-size:12.5px;color:var(--muted)}',
     '.mtv-tom{background:var(--accent-soft);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:13px;line-height:1.5}',
     '.act{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:10px;display:grid;grid-template-columns:58px 1fr;gap:4px 14px}',
     '.act.done{opacity:.8}.date{text-align:center;border-right:1px solid var(--line);padding-right:12px;align-self:start}',
@@ -369,9 +368,9 @@
       return o.join('<br>') || '<span style="color:var(--muted)">—</span>';
     };
     var mChon = lm ? D.mang.filter(function (m) { return m.ten === lm; })[0] : null;
-    var nut = '<div class="filters mtv-loc"><button type="button" data-mtv="" aria-pressed="' + !lm + '">Tất cả mảng</button>' + D.mang.map(function (m) {
-      return '<button type="button" data-mtv="' + esc(m.ten) + '" aria-pressed="' + (lm === m.ten) + '">' + esc(m.ten) + (mo[m.ten] ? ' <b class="mtv-so">' + mo[m.ten] + '</b>' : '') + '</button>'; }).join('') + '</div>' +
-      '<div class="mtv-hang"><select id="mtvVai" aria-label="Lọc theo vai trò"><option value="">Mọi vai trò</option>' +
+    var nut = '<div class="mtv-hang"><select id="mtvMang" aria-label="Lọc theo mảng"><option value="">Tất cả mảng</option>' + D.mang.map(function (m) {
+      return '<option value="' + esc(m.ten) + '"' + (lm === m.ten ? ' selected' : '') + '>' + esc(m.ten) + (mo[m.ten] ? ' (' + mo[m.ten] + ' việc đang mở)' : '') + '</option>'; }).join('') + '</select>' +
+      '<select id="mtvVai" aria-label="Lọc theo vai trò"><option value="">Mọi vai trò</option>' +
       [['chinh', 'Phụ trách chính'], ['hoTro', 'Hỗ trợ chính'], ['thamGia', 'Tham gia']].map(function (v) { return '<option value="' + v[0] + '"' + (lv === v[0] ? ' selected' : '') + '>' + v[1] + '</option>'; }).join('') +
       '</select><input id="mtvQ" type="search" placeholder="Tìm thành viên…" value="' + esc(locTv.q || '') + '" aria-label="Tìm thành viên">' +
       '<span class="mtv-dem">' + dong.length + ' / ' + D.thanhVien.length + ' thành viên</span></div>' +
@@ -396,7 +395,6 @@
     ve();
   });
   $('view').addEventListener('click', function (e) {
-    var mt = e.target.closest('[data-mtv]'); if (mt) { locTv.mang = mt.dataset.mtv; ve(); return; }
     var f = e.target.closest('[data-loc]'); if (f) { loc = f.dataset.loc; ve(); return; }
     var tdb = e.target.closest('button[data-td]');
     if (tdb) {
@@ -426,6 +424,7 @@
   $('view').addEventListener('input', function (e) { if (e.target.id === 'mtvQ') { locTv.q = e.target.value; locTv.dangGo = true; ve(); } });
   $('view').addEventListener('change', function (e) {
     if (e.target.id === 'locMang') { locMang = e.target.value; ve(); return; }
+    if (e.target.id === 'mtvMang') { locTv.mang = e.target.value; ve(); return; }
     if (e.target.id === 'mtvVai') { locTv.vai = e.target.value; ve(); return; }
     if (e.target.dataset.act !== 'trangThai' || !e.target.value) return;
     var o = timViec(e.target); if (o) thaoTac(o.v, 'trangThai', { trangThai: e.target.value }, o.n);
@@ -460,8 +459,8 @@
       tai(true);
     }
     setInterval(function () { if (!document.hidden && !busy && !dangGo() && D) tai(true); }, 180000);
-    var mn = document.createElement('script'); mn.src = '/menu.js?v=2612311313'; document.body.appendChild(mn);
+    var mn = document.createElement('script'); mn.src = '/menu.js?v=2612311317'; document.body.appendChild(mn);
   }
   if (window.BDV) batDau();
-  else { var dn = document.createElement('script'); dn.src = '/dangnhap.js?v=2612311313'; dn.onload = batDau; document.body.appendChild(dn); }
+  else { var dn = document.createElement('script'); dn.src = '/dangnhap.js?v=2612311317'; dn.onload = batDau; document.body.appendChild(dn); }
 })();
