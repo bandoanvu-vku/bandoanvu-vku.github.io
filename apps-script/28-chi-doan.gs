@@ -145,6 +145,7 @@ function sheetNhatKy_() {
   const id = idTuLink_(lienKet_().nhatKyRutSo || '');
   if (!id) return null;
   const ss = SpreadsheetApp.openById(id);
+  if (ss.getSpreadsheetTimeZone() !== MUI_GIO) ss.setSpreadsheetTimeZone(MUI_GIO); // giờ Việt Nam cho cột Thời điểm
   let s = ss.getSheetByName(CD.TAB_NK);
   if (!s) {
     const tr = ss.getSheets();
@@ -197,6 +198,7 @@ function nhapNhatKyCu_(m) {
 function ghiTongHopCd_(t) {
   const id = idTuLink_(lienKet_().nhatKyRutSo || ''); if (!id) return;
   const ss = SpreadsheetApp.openById(id);
+  if (ss.getSpreadsheetTimeZone() !== MUI_GIO) ss.setSpreadsheetTimeZone(MUI_GIO);
   let s = ss.getSheetByName(CD.TAB_TH); if (!s) s = ss.insertSheet(CD.TAB_TH);
   const luc = new Date();
   const ds = t.cd.map(function (o) {
