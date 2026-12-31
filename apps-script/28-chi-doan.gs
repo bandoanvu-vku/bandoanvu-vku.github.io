@@ -28,6 +28,28 @@ function namHocHienTai_() {
 }
 function khoaCd_(ten) { const m = String(ten).match(/^(\d{2})/); return m ? 'K' + m[1] : ''; }
 
+/** Danh sách chi đoàn theo năm học (LIEN_KET `dsChiDoanLk`, CHỈ ĐỌC): tab "yyyy-yyyy", dòng tiêu đề khoa rồi "STT, mã chi đoàn". Năm mới nhất được ưu tiên. */
+function lcTheoDanhSach_() {
+  const id = idTuLink_(lienKet_().dsChiDoanLk || ''), m = {}, ten = [];
+  if (!id) return { m: m, ten: ten };
+  const tabs = SpreadsheetApp.openById(id).getSheets().filter(function (sh) { return /^\d{4}\s*-\s*\d{4}$/.test(sh.getName().trim()); })
+    .sort(function (a, b) { return a.getName() < b.getName() ? 1 : -1; });
+  tabs.forEach(function (sh) {
+    let khoa = '';
+    sh.getDataRange().getValues().forEach(function (r) {
+      const a = chuoi_(r[0]).trim(), b = chuoi_(r[1]).trim();
+      if (a && !/^\d+$/.test(a) && !b && !/^stt$/i.test(a)) {
+        khoa = a.replace(/^(lcđ|liên chi( đoàn)?)\s+/i, '').replace(/^khoa\s+(?!học\b)/i, '').trim();
+        // tên ở tab cũ quy về tên ở tab mới hơn ("Kinh tế số và thương mại điện tử" → "Kinh tế số")
+        const c = chuanHoa_(khoa), cu = ten.filter(function (x) { const y = chuanHoa_(x); return y === c || c.indexOf(y) === 0 || y.indexOf(c) === 0; })[0];
+        if (cu) khoa = cu; else ten.push(khoa);
+        return;
+      }
+      if (/^\d+$/.test(a) && /^\d{2}[A-Za-z]/.test(b) && khoa && !m[b.toUpperCase()]) m[b.toUpperCase()] = khoa;
+    });
+  });
+  return { m: m, ten: ten };
+}
 /** Đọc bản sao Quản lý sổ Đoàn → thống kê theo chi đoàn + danh sách đã rút (chỉ giữ ở máy chủ). Nặng (~180 tab) nên nhớ 6 giờ. */
 function docNguonCd_() {
   const id = idTuLink_(lienKet_().nguonChiDoan || '');
@@ -75,9 +97,17 @@ function docNguonCd_() {
     for (let i = nam.length - 1; i >= 0; i--) if (dem[nam[i][0]]) { o.dp = { nam: nam[i][0].replace('-', ' - '), da: dem[nam[i][0]] }; break; }
     if (o.sv) cd.push(o);
   });
-  // Liên chi: theo SUMMARY; chi đoàn mới chưa có trong SUMMARY thì suy theo mã ngành của các chi đoàn đã biết
-  const theoNganh = {}; Object.keys(lc).forEach(function (t) { theoNganh[nganhCd_(t)] = theoNganh[nganhCd_(t)] || lc[t]; });
-  cd.forEach(function (o) { o.lc = lc[o.ten] || theoNganh[nganhCd_(o.ten)] || ''; });
+  // Liên chi: ưu tiên "Danh sách chi đoàn" (năm mới nhất) → SUMMARY (tên khoa quy về tên trong danh sách) → suy theo mã ngành
+  let ds = { m: {}, ten: [] }; try { ds = lcTheoDanhSach_(); } catch (e) { console.log('lcTheoDanhSach_: ' + (e.message || e)); }
+  const quy = function (t) { // "Kinh tế số và thương mại điện tử" → "Kinh tế số" nếu danh sách dùng tên ngắn
+    const c = chuanHoa_(t); if (!c) return '';
+    const k = ds.ten.filter(function (x) { const y = chuanHoa_(x); return y === c || c.indexOf(y) === 0 || y.indexOf(c) === 0; })[0];
+    return k || String(t).trim();
+  };
+  const theoNganh = {};
+  Object.keys(ds.m).forEach(function (t) { theoNganh[nganhCd_(t)] = theoNganh[nganhCd_(t)] || ds.m[t]; });
+  Object.keys(lc).forEach(function (t) { theoNganh[nganhCd_(t)] = theoNganh[nganhCd_(t)] || quy(lc[t]); });
+  cd.forEach(function (o) { const k = o.ten.toUpperCase(); o.lc = ds.m[k] || (lc[o.ten] ? quy(lc[o.ten]) : '') || theoNganh[nganhCd_(o.ten)] || ''; });
   cd.sort(function (x, y) { return x.ten < y.ten ? -1 : x.ten > y.ten ? 1 : 0; });
   return { ketNoi: true, ten: ss.getName(), cd: cd, rut: rut, luc: Date.now() };
 }
