@@ -376,7 +376,7 @@
   document.head.appendChild(stSh);
   function bieuTuong(url) { return /\/forms\/|forms\.gle/.test(url) ? '📝' : /\/folders\//.test(url) ? '📁' : /\/document\//.test(url) ? '📄' : '📊'; }
   window.BDV_SHEET = function (ns, tab) {
-    if (!ns) return '';
+    if (!ns || tab === 'chuong-trinh' || tab === 'ct') return ''; // tab Chương trình không có Mở nhanh (Trâm, 31/12/2026)
     var ds = (ns._ || []).concat(tab && tab !== '_' ? ns[tab] || [] : []);
     if (!ds.length) return '';
     var esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -387,6 +387,6 @@
   };
 
   if (!window.BDV && !document.querySelector('script[src^="/dangnhap.js"]')) {
-    var dn = document.createElement('script'); dn.src = '/dangnhap.js?v=2612301646'; dn.onload = ve; document.body.appendChild(dn);
+    var dn = document.createElement('script'); dn.src = '/dangnhap.js?v=2612311107'; dn.onload = ve; document.body.appendChild(dn);
   }
 })();

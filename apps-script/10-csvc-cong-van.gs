@@ -16,8 +16,8 @@ const LIEN_KET = [
   ['muonTra', 'Link sheet mượn trả tài sản', '', 'csvc'], ['hienTrang', 'Link sheet hiện trạng tài sản', '', 'csvc'],
   ['qldv', 'Link sheet Quản lý Đoàn vụ', '', 'doan-vu'], ['xeMay', 'Link sheet xe máy Ban Đoàn vụ', '', 'doan-vu'], ['formTT', 'Link form thu thập thông tin cá nhân BĐV', '', 'doan-vu'],
   ['formXe', 'Link form thông tin xe máy BĐV', '', 'doan-vu'], ['folderHoSo', 'Link folder hồ sơ / thông tin Đoàn vụ', '', 'doan-vu'],
-  ['qlSoDoan', 'Link sheet 1_QUẢN LÝ SỔ ĐOÀN - ĐOÀN PHÍ', 'Nghiệp vụ', 'so-doan'], ['folderSoDoan', 'Link folder Thông tin Sổ Đoàn', 'Nghiệp vụ', 'so-doan'],
-  ['mauDsSoDoan', 'Link mẫu danh sách thông tin Sổ Đoàn', 'Nghiệp vụ', 'so-doan'], ['sheetSv5t', 'Link sheet tổng hợp hồ sơ SV5T', 'Nghiệp vụ', 'sv5t'],
+  ['qlSoDoan', 'Link sheet 1_QUẢN LÝ SỔ ĐOÀN - ĐOÀN PHÍ', 'Nghiệp vụ', 'so-doan#'], ['folderSoDoan', 'Link folder Thông tin Sổ Đoàn', 'Nghiệp vụ', 'so-doan#'], ['minhChungSoDoan', 'Link folder Minh chứng thu sổ Đoàn', 'Nghiệp vụ', 'so-doan#'], ['banGiaoSoDoan', 'Link folder Sổ bàn giao sổ Đoàn', 'Nghiệp vụ', 'so-doan#'], ['congNoTn', 'Link folder Công nợ tốt nghiệp', 'Nghiệp vụ', 'so-doan#'],
+  ['mauDsSoDoan', 'Link mẫu danh sách thông tin Sổ Đoàn', 'Nghiệp vụ', 'so-doan#'], ['sheetSv5t', 'Link sheet tổng hợp hồ sơ SV5T', 'Nghiệp vụ', 'sv5t'],
   ['formSv5t', 'Link form nộp hồ sơ SV5T', 'Nghiệp vụ', 'sv5t'], ['folderSv5t', 'Link folder hồ sơ SV5T năm học', 'Nghiệp vụ', 'sv5t'],
   ['mauThietKe', 'Link mẫu thư mời / giấy khen / GCN', 'Nghiệp vụ', 'thiet-ke'],
   ['heThongDv', 'Link hệ thống quản lý đoàn viên', 'Nghiệp vụ', 'doan-vien'], ['dssvMoi', 'Link DSSV khoá mới (CSDL)', 'Nghiệp vụ', 'doan-vien'],
@@ -40,13 +40,14 @@ function nutSheet_(nd, pham) {
   LIEN_KET.forEach(function (k) { if (MA_NHOM_LK[k[2] || ''] === pham) them(k[3], k[1].replace(/^Link /, ''), lk[k[0]]); });
   // Bảng phân công (link chung 4 nhóm, Trâm 30/12/2026): mở đúng tab của nhóm ở tab Thành viên (4T) / Mảng và thành viên (nhóm khác)
   if (TAB_PHAN_CONG[pham] && lk.phanCong) them(pham === '4t' ? 'tv' : 'mang', 'bảng phân công nhiệm vụ', linkPhanCong_(lk.phanCong, pham));
-  // 4T (Trâm, 30/12/2026): Timeline cho tab Hoạt động / Việc của tôi / Chương trình; tab Thành viên = sheet nhiệm vụ thành viên 4T (LIEN_KET nvTv4t)
-  if (pham === '4t') ['hd', 'toi', 'ct'].forEach(function (t) { them(t, 'sheet Timeline 2026 - 2027', url(prop_('SHEET_TIMELINE') || CONFIG.SPREADSHEET_ID)); });
+  // 4T (Trâm, 30/12/2026): Timeline cho tab Hoạt động / Việc của tôi (Chương trình: không có Mở nhanh); tab Thành viên = sheet nhiệm vụ thành viên 4T (LIEN_KET nvTv4t)
+  if (pham === '4t') ['hd', 'toi'].forEach(function (t) { them(t, 'sheet Timeline 2026 - 2027', url(prop_('SHEET_TIMELINE') || CONFIG.SPREADSHEET_ID)); });
   else if (pham === 'chung') { if (ql) { them('_', 'sheet Tài khoản dashboard', url(prop_('SHEET_TAI_KHOAN'))); them('_', 'sheet Lịch trực văn phòng', url(prop_('SHEET_TRUC'))); } }
   else if (pham === 'truc') { if (ql || laNoiVu_(nd)) them('_', 'sheet Lịch trực văn phòng', url(prop_('SHEET_TRUC'))); }
   else {
     let g = {}; try { g = JSON.parse(prop_('SHEET_NHOM') || '{}'); } catch (e) {}
-    if (g[pham]) them('_', 'sheet theo dõi nhiệm vụ nhóm', url(g[pham].id));
+    // Nghiệp vụ (Trâm, 31/12/2026): sheet theo dõi nhiệm vụ chỉ ở tab Nhiệm vụ nhóm + Việc của tôi; tab khác có link riêng (Sổ Đoàn: theo từng sổ, SO_NV.moNhanh)
+    if (g[pham]) (pham === 'nghiep-vu' ? ['nv', 'toi'] : ['_']).forEach(function (t) { them(t, 'sheet theo dõi nhiệm vụ nhóm', url(g[pham].id)); });
   }
   return o;
 }

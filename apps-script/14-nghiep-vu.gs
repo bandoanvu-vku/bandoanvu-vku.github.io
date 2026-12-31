@@ -30,6 +30,7 @@ const SO_NV = {
     // Thu sổ: đầu năm học đầu tiên của khoá mới (Trâm, 04/12/2026)
     can: { 'Đã nhận – đặt lên kệ': ['banCung', 'banMem', 'khop', 'soTheoDoi'], 'Đã nhập dữ liệu': ['banCung', 'banMem', 'khop', 'nhapSheet'] },
     lienKet: ['qlSoDoan', 'folderSoDoan', 'mauDsSoDoan'],
+    moNhanh: ['folderSoDoan', 'mauDsSoDoan', 'minhChungSoDoan'],
     buoc: [
       ['Chi đoàn', 'Bí thư nhận thông tin → thu sổ toàn bộ đoàn viên khoá mới (đầu năm học đầu tiên của khoá) → lập danh sách theo mẫu → gửi file .xlsx về vanphongdoan@vku.udn.vn → nộp sổ + bản cứng tại K.E101 (8h–11h, 14h–17h). Bổ sung thì nộp lại toàn bộ danh sách (cả bản cứng và bản mềm).'],
       ['Ban Đoàn vụ nhận sổ', '1. Tiếp nhận đại diện chi đoàn. 2. Kiểm tra đủ sổ, bản cứng, bản mềm (folder Thông tin Sổ Đoàn hoặc mail). 3. Đối chiếu số lượng, xếp sổ đúng thứ tự danh sách (chưa xếp thì nhờ đại diện xếp tại chỗ). 4. Thiếu / sai → trả lại chi đoàn bổ sung. 5. Đủ và khớp → bỏ sổ + danh sách vào hộp tên chi đoàn, đặt lên kệ. 6. Ghi "Sổ theo dõi sổ Đoàn": nội dung, người giao, người nhận, số sổ, ký tên.'],
@@ -48,6 +49,7 @@ const SO_NV = {
     trangThai: ['Đã hẹn', 'Đang phê', 'Đã phê – chờ ký, đóng dấu', 'Hoàn thành'],
     can: { 'Đã phê – chờ ký, đóng dấu': ['dungTrang'], 'Hoàn thành': ['dungTrang', 'kyDau'] },
     lienKet: ['qlSoDoan'],
+    moNhanh: [],
     buoc: [
       ['Thời điểm', 'Hằng năm, cuối năm học (thường tháng 5 học kỳ II), sau thông báo của Đoàn trường, BCH các chi đoàn đến Văn phòng Đoàn phê sổ cho chi đoàn mình.'],
       ['Vị trí phê (chi đoàn)', 'Trang "Nhận xét ưu, khuyết điểm từng năm", sau toàn bộ các trang đã có nội dung; bắt đầu ở trang trống phía sau. Trang có dấu đỏ ở giữa không thuộc Đoàn trường CNTT&TT Việt - Hàn thì lật sang trang bên cạnh.'],
@@ -68,6 +70,7 @@ const SO_NV = {
     trangThai: ['Tiếp nhận', 'Đã phê – chờ ký, đóng dấu', 'Đã trả sổ'],
     can: { 'Đã phê – chờ ký, đóng dấu': ['daPhe', 'doanPhi'], 'Đã trả sổ': ['daPhe', 'doanPhi', 'kyDau', 'ngayTra'] },
     lienKet: ['qlSoDoan'],
+    moNhanh: ['banGiaoSoDoan', 'congNoTn'],
     buoc: [
       ['Khi nào', 'Rút sổ có 2 trường hợp: (1) rút cá nhân — ghi ở sổ này, từng đoàn viên; (2) rút cuối khoá — cả khoá trước khi tốt nghiệp, ghi ở sổ "Rút sổ cuối khoá".'],
       ['Vị trí phê (Đoàn cơ sở)', 'Trang "GIỚI THIỆU SINH HOẠT ĐOÀN" còn trống gần nhất; ghi ở phần cuối trang bên trái.'],
@@ -88,6 +91,7 @@ const SO_NV = {
     trangThai: ['Lên kế hoạch', 'Đang viết chuyển sinh hoạt', 'Chờ ký, đóng dấu', 'Đã trả sổ'],
     can: { 'Đang viết chuyển sinh hoạt': ['doiChieu'], 'Chờ ký, đóng dấu': ['doiChieu', 'vietCsh'], 'Đã trả sổ': ['vietCsh', 'kyDau', 'daTra'] },
     lienKet: ['qlSoDoan'],
+    moNhanh: ['banGiaoSoDoan', 'congNoTn'],
     buoc: [
       ['Thời điểm', 'Năm cuối của khoá, trước khi khoá tốt nghiệp vài tháng. Mỗi chi đoàn của khoá một dòng.'],
       ['Các bước', '1. Lấy sổ của chi đoàn trên kệ, đối chiếu danh sách. 2. Nghiệp vụ viết chuyển sinh hoạt trên trang "Giới thiệu sinh hoạt Đoàn" (cách ghi như rút sổ cá nhân). 3. Trình Đoàn trường ký, đóng dấu. 4. Trả sổ cho chi đoàn / đoàn viên.'],
@@ -478,6 +482,7 @@ function nghiepVu_(nd, req) {
     ghi[k] = laThanhVienNv_(nd, nhom) && !nd.xemThu;
     cfg[k] = { nhom: nhom, ten: so.ten, donVi: so.donVi, soDo: so.soDo || null, truong: so.truong, trangThai: so.trangThai, can: so.can || {}, chot: so.chot || [], buoc: so.buoc,
       lienKet: so.lienKet.map(function (x) { return { ten: tenLkNv_(x).replace(/^Link /, ''), url: lk[x] || '' }; }),
+      moNhanh: so.moNhanh ? so.moNhanh.map(function (x) { return { ten: tenLkNv_(x).replace(/^Link (folder |sheet )?/, ''), url: lk[x] || '' }; }) : null,
       phuTrach: ctx.phuTrach };
     pt[k] = laPhuTrach_(nd, ctx) && !nd.xemThu;
     ds[k] = docSoNv_(so).map(boDong_).reverse();

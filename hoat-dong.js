@@ -97,6 +97,7 @@
     '.hd .nv-ph{display:inline-block;background:var(--c1);opacity:.45}.hd .nv-ph.nv-0{opacity:.3}.hd .nv-ph.nv-1{opacity:.5}.hd .nv-ph.nv-2{opacity:.7}.hd .nv-ph.nv-3{opacity:.85}.hd .nv-ph.xong{background:var(--ht-du,#0ca30c);opacity:1}' +
     '.hd .nv-tt{display:flex;gap:4px 14px;flex-wrap:wrap}.hd .nv-tt button{border:0;background:none;padding:3px 6px;border-radius:6px;font-size:13px;color:var(--text);cursor:pointer;display:inline-flex;gap:6px;align-items:center}' +
     '.hd .nv-tt button:hover{background:var(--bg)}.hd .nv-tt button[aria-pressed=true]{background:var(--accent-soft);font-weight:700}.hd .nv-tt i{width:10px;height:10px;border-radius:3px}' +
+    '.hd .pnhac{border-left:4px solid #9fb3d1}.hd .pnhac-sap{border-left-color:#e0a100;background:#fffaf0}.hd .pnhac-den{border-left-color:#d9534f;background:#fff5f5}.hd .pnhac-b{margin:0;padding-left:20px;font-size:13.5px;line-height:1.8}.hd .pnhac-b button{margin-left:6px}' +
     '.hd .nv-qt{margin-top:10px;border-radius:12px;scroll-margin-top:70px;padding:2px 4px}.hd .nv-qt>summary{cursor:pointer;color:var(--accent);font-size:13.5px;font-weight:600}' +
     '.hd .nv-sodo{display:flex;flex-wrap:wrap;align-items:stretch;gap:12px 6px;margin:14px 0 2px}.hd .nv-bc{flex:1 1 120px;max-width:200px;background:#f3f7fd;border:1px solid #d6e2f5;border-radius:10px;padding:10px 10px 8px;position:relative}' +
     '.hd .nv-bc em{position:absolute;top:-8px;left:8px;font-style:normal;font-size:11px;font-weight:700;background:#4c86e8;color:#fff;border-radius:999px;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 4px}' +
@@ -667,6 +668,7 @@
     var d = o.d, k = o.tab, c = d.cfg[k], ds = d.ds[k] || [], l = locNv(o);
     var h = '<div class="hd">';
     if (o.keys.length > 1) h += '<div class="seg seg-to" role="tablist">' + o.keys.map(function (x) { return '<button type="button" role="tab" data-hd="nvTab" data-t="' + x + '" aria-pressed="' + (x === k) + '">' + esc(d.cfg[x].ten) + '</button>'; }).join('') + '</div>';
+    if (k === 'pheSo') h += nhacPheSo(d, ds);
     var dem = {}; ds.forEach(function (x) { dem[x.trangThai] = (dem[x.trangThai] || 0) + 1; });
     var dang = ds.filter(function (x) { return !xongNv(c, x.trangThai); }).length, huy = dem['Đã huỷ'] || 0, tong = ds.length - huy;
     h += '<div class="khung"><div class="nv-dau"><div><b>' + tong + '</b> ' + esc(c.donVi) + ' · <b>' + dang + '</b> đang xử lý' + (c.phuTrach.length ? '<span class="vt">Phụ trách chính: ' + esc(c.phuTrach.join(', ')) + '</span>' : '') + '</div>' +
@@ -689,13 +691,40 @@
       c.trangThai.concat(['Đã huỷ']).map(function (t) { return '<option' + (l.tt === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></div><div class="ht-bang nv-bang">' + bangNv(o) + '</div></div>';
     o.el.innerHTML = h + '</div>';
     var qd = o.el.querySelector('#nvQt'); if (qd) qd.addEventListener('toggle', function () { o.qtMo = qd.open; }); // mặc định ẩn, mở khi cần (giữ trong lúc xem trang)
-    setTimeout(function () { nutQt(o.el, c.ten); }, 0);
+    setTimeout(function () { nutQt(o.el, c.ten, c.moNhanh); }, 0);
+  }
+  /* Nhắc lịch phê sổ (Trâm, 31/12/2026): mỗi năm 1 lần, cuối năm học (tháng 5–6). Đoàn trường thông báo BCH chi đoàn đến phê → Nghiệp vụ đóng dấu. */
+  function nhacPheSo(d, ds) {
+    var hn = d.homNay || new Date().toISOString().slice(0, 10), y = +hn.slice(0, 4), m = +hn.slice(5, 7);
+    var y0 = m >= 8 ? y : y - 1, nh = y0 + ' - ' + (y0 + 1), y1 = y0 + 1;
+    var tu = y1 + '-05-01', den = y1 + '-06-30', sap = y1 + '-04-15';
+    var cua = ds.filter(function (x) { return String(x.namHoc || '').replace(/\s/g, '') === nh.replace(/\s/g, '') && x.trangThai !== 'Đã huỷ'; });
+    var xong = cua.filter(function (x) { return x.trangThai === 'Hoàn thành'; }).length;
+    var con = Math.round((new Date(tu) - new Date(hn)) / 864e5);
+    var lop, tieuDe;
+    if (hn < sap) { lop = 'pnhac-xa'; tieuDe = '📅 Đợt phê sổ năm học ' + nh + ': dự kiến tháng 5–6/' + y1 + ' (còn khoảng ' + con + ' ngày)'; }
+    else if (hn < tu) { lop = 'pnhac-sap'; tieuDe = '⏰ Sắp đến đợt phê sổ năm học ' + nh + ' (từ 01/05/' + y1 + ', còn ' + con + ' ngày) — chuẩn bị thông báo BCH các chi đoàn'; }
+    else if (hn <= den) { lop = 'pnhac-den'; tieuDe = '🔔 Đang trong đợt phê sổ năm học ' + nh + ' (01/05 – 30/06/' + y1 + ')'; }
+    else { lop = cua.length && xong === cua.length ? 'pnhac-xa' : 'pnhac-den'; tieuDe = 'Đợt phê sổ năm học ' + nh + ' đã qua (01/05 – 30/06/' + y1 + ')'; }
+    var tb = 'Thông báo: Văn phòng Đoàn trường tổ chức phê sổ Đoàn năm học ' + nh + '. Đề nghị BCH các chi đoàn mang sổ Đoàn của chi đoàn đến Văn phòng Đoàn (K.E101) để phê sổ theo hướng dẫn: ghi ở trang "Nhận xét ưu, khuyết điểm từng năm", dùng bút mực xanh, không tẩy xoá. Sau khi phê xong nộp lại để Đoàn trường ký, đóng dấu.';
+    return '<div class="khung pnhac ' + lop + '"><b>' + esc(tieuDe) + '</b>' +
+      '<div class="vt" style="margin:4px 0 8px">Năm học ' + esc(nh) + ': ' + cua.length + ' chi đoàn đã ghi nhận · ' + xong + ' đã ký, đóng dấu xong.</div>' +
+      '<ol class="pnhac-b"><li>Đoàn trường thông báo <b>BCH các chi đoàn</b> đến Văn phòng Đoàn phê sổ <button type="button" class="b2 sm" data-hd="chepPheSo" data-tb="' + esc(tb) + '">Chép thông báo</button></li>' +
+      '<li>BCH chi đoàn phê sổ, thành viên Nghiệp vụ hướng dẫn + kiểm tra đúng trang</li><li><b>Thành viên Nghiệp vụ</b> trình ký và <b>đóng dấu</b>, ghi nhận vào bảng bên dưới</li></ol></div>';
   }
   /* Nút "📋 Quy trình: <sổ đang xem>" đứng đầu hàng Mở nhanh của tab (tạo hàng nếu tab chưa có link) → mở + cuộn tới sơ đồ quy trình */
-  function nutQt(el, ten) {
+  function nutQt(el, ten, moNhanh) {
     if (!el.isConnected) return;
     var goc = el.closest('#view') || el.parentNode, row = goc.querySelector('.bdv-sheet');
+    // Sổ có moNhanh (Sổ Đoàn, 31/12/2026): hàng Mở nhanh = link riêng của sổ đó; mảng rỗng = không có hàng Mở nhanh
+    if (moNhanh && !moNhanh.some(function (x) { return x.url; })) { if (row) row.style.display = 'none'; return; }
     if (!row) { row = document.createElement('div'); row.className = 'bdv-sheet'; row.innerHTML = '<span>Mở nhanh:</span>'; goc.insertBefore(row, goc.firstChild); }
+    row.style.display = '';
+    Array.prototype.forEach.call(row.querySelectorAll('.bdv-so'), function (a) { a.remove(); });
+    if (moNhanh && window.BDV_SHEET) {
+      var tam = document.createElement('div'); tam.innerHTML = BDV_SHEET({ _: moNhanh.filter(function (x) { return x.url; }) }, '_');
+      Array.prototype.forEach.call(tam.querySelectorAll('a'), function (a) { a.classList.add('bdv-so'); row.appendChild(a); });
+    }
     var b = row.querySelector('.bdv-qt');
     if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'bdv-qt'; var sp = row.querySelector('span'); row.insertBefore(b, sp ? sp.nextSibling : row.firstChild); }
     b.textContent = '📋 Quy trình: ' + ten;
@@ -762,6 +791,7 @@
   }
   function suKienNv(o, b) {
     var k = b.dataset.hd, c = o.d && o.d.cfg[o.tab];
+    if (k === 'chepPheSo') { chep(b.dataset.tb, 'Đã chép thông báo phê sổ'); return; }
     if (k === 'nvTab') { o.tab = b.dataset.t; o.mo = {}; try { sessionStorage.setItem('bdv.' + o.khoa, o.tab); } catch (e) {} o.ve(); return; }
     if (k === 'nvLoc') { var l = locNv(o); l.tt = l.tt === b.dataset.t ? 'dang' : b.dataset.t; o.ve(); return; }
     if (k === 'nvMoi') { o.mo = { moi: 1 }; o.ve(); var i = o.el.querySelector('.form input, .form select'); if (i) i.focus(); return; }
@@ -1102,7 +1132,7 @@
   function novLich(el) { nvSo(el, ['lichHoc'], 'novLich'); }
 
   /* ================= Nội vụ: đợt đăng ký trực · lịch học · lịch thi (16-lich-hoc-thi.gs) ================= */
-  if (!window.BDVLH && !document.querySelector('script[src^="/lich-hoc.js"]')) { var lhs = document.createElement('script'); lhs.src = '/lich-hoc.js?v=2612301646'; document.head.appendChild(lhs); }
+  if (!window.BDVLH && !document.querySelector('script[src^="/lich-hoc.js"]')) { var lhs = document.createElement('script'); lhs.src = '/lich-hoc.js?v=2612311107'; document.head.appendChild(lhs); }
   var THU_DAI = ['chủ nhật', 'thứ 2', 'thứ 3', 'thứ 4', 'thứ 5', 'thứ 6', 'thứ 7'];
   function mocChu(m) { var p = String(m).split(' '); return p[1] + ' ' + THU_DAI[thu(p[0])] + ' ' + dm(p[0]); }
   function gioSo(g) { return (Math.round(g * 10) / 10).toString().replace('.', ','); }
@@ -1782,7 +1812,7 @@
   function napCt(cb) {
     if (window.BDVCT) { cb(); return; }
     var s = document.querySelector('script[src^="/chuong-trinh.js"]');
-    if (!s) { s = document.createElement('script'); s.src = '/chuong-trinh.js?v=2612301646'; document.head.appendChild(s); }
+    if (!s) { s = document.createElement('script'); s.src = '/chuong-trinh.js?v=2612311107'; document.head.appendChild(s); }
     s.addEventListener('load', cb);
   }
   function nhomTrang() { var m = location.pathname.match(/^\/(4t|nghiep-vu|csdl-csvc|noi-vu)\//); return m ? m[1] : ''; }
