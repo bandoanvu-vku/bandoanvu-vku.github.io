@@ -8,7 +8,7 @@
  * - Liên kết: phê sổ (sổ pheSo theo năm học), rút cuối khoá (rutKhoa), rút cá nhân trên dashboard (chuyenSH) ghép theo chi đoàn / MSSV.
  */
 const CD = {
-  CACHE: 'chidoan3', TTL: 21600, TUOI: 3600000, // tính lại sau 1 giờ (tinhSan) — nguồn là bản sao, ít đổi
+  CACHE: 'chidoan4', TTL: 21600, TUOI: 3600000, // tính lại sau 1 giờ (tinhSan) — nguồn là bản sao, ít đổi
   TAB_NK: 'Nhật ký rút sổ', TAB_TH: 'Tổng hợp theo chi đoàn',
   COT_NK: ['Thời điểm', 'Loại', 'Chi đoàn', 'Liên chi khoa', 'MSSV', 'Họ tên', 'Số sổ', 'Lý do', 'Trạng thái / bước', 'Người thực hiện', 'Nguồn', 'Mã dòng dashboard', 'Ghi chú'],
   COT_TH: ['Chi đoàn', 'Liên chi khoa', 'Khoá', 'Sinh viên', 'Chưa vào Đoàn', 'Đã nộp sổ', 'Đã rút sổ', 'Nghỉ học / bảo lưu', 'Đang sinh hoạt', 'Đoàn phí (năm gần nhất)', 'Phê sổ năm học hiện tại', 'Rút sổ cuối khoá', 'Cập nhật lúc'],
@@ -56,12 +56,12 @@ function docNguonCd_() {
   if (!id) return { ketNoi: false };
   const ss = SpreadsheetApp.openById(id), lc = {}, cd = [], rut = [];
   ss.getSheets().forEach(function (sh) {
-    if (sh.isSheetHidden()) return; // tab bị ẩn trong sheet nguồn = không đưa vào hệ thống (Trâm, 31/12/2026)
     const ten = sh.getName().trim();
-    if (/^summary$/i.test(ten)) {
+    if (/^summary$/i.test(ten)) { // SUMMARY chỉ dùng để tra liên chi khoa (kể cả khi tab bị ẩn)
       sh.getDataRange().getValues().forEach(function (r) { const c = chuoi_(r[0]); if (c && chuoi_(r[1])) lc[c] = chuoi_(r[1]).trim(); });
       return;
     }
+    if (sh.isSheetHidden()) return; // tab chi đoàn bị ẩn trong sheet nguồn = không đưa vào hệ thống (Trâm, 31/12/2026)
     if (sh.getLastRow() < 3 || sh.getLastColumn() < 8) return;
     const v = sh.getDataRange().getValues();
     let h = -1;
