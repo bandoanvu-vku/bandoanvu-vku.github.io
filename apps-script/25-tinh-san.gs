@@ -21,7 +21,7 @@ const TS = {
   // thành viên: trang nhóm của mình (data cho 4T, nhom cho nhóm khác) — xem tinhSan()
 };
 // Hành động chỉ đọc (không làm cũ dữ liệu): danh sách "xem như thành viên" + bộ nhớ + vài hành động đọc khác
-const CHI_XEM = ['goiNhieu', 'data', 'nhom', 'tongquan', 'cuaToi', 'lichTruc', 'thongKe', 'hoSo', 'taiLieu', 'camNang', 'cnXanh', 'kiemKe', 'hopNhom', 'congVan', 'congVanDi', 'muonTra', 'phanHoi', 'hienTrang', 'doanVu', 'nghiepVu',
+const CHI_XEM = ['goiNhieu', 'chiDoan', 'data', 'nhom', 'tongquan', 'cuaToi', 'lichTruc', 'thongKe', 'hoSo', 'taiLieu', 'camNang', 'cnXanh', 'kiemKe', 'hopNhom', 'congVan', 'congVanDi', 'muonTra', 'phanHoi', 'hienTrang', 'doanVu', 'nghiepVu',
   'lichThanhVien', 'quanLyTruc', 'hoanCanh', 'vppKiemKe', 'vppGdn', 'veSinh', 'chuongTrinh', 'dieuHanh'];
 function laDoc_(a) { return CHI_XEM.indexOf(a) > -1 || TS.DOC.indexOf(a) > -1 || ['toi', 'caiDat'].indexOf(a) > -1; }
 
@@ -62,6 +62,7 @@ function tinhSan() {
       catch (e) { if (!e.khongQuyen) kq.loi.push(x[0] + ' (' + nd.ten + '): ' + (e.message || e)); }
     });
   };
+  tinhSanChiDoan_(); // thống kê chi đoàn từ sheet nguồn (nặng) — tính lại mỗi giờ
   const emails = Object.keys(tk);
   emails.filter(function (e) { return tk[e].quanLy; }).forEach(function (e) { chay(e, TS.NEN_QL); });
   emails.filter(function (e) { return !tk[e].quanLy; }).forEach(function (e) {

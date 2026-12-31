@@ -217,6 +217,8 @@ return {
     kiemKe: function () { return kiemKe_(nd); },
     congVan: function () { return congVan_(nd); },
     congVanDi: function () { return congVanDi_(nd); },
+    chiDoan: function () { return chiDoan_(nd, req); },
+    dongBoChiDoan: function () { return dongBoChiDoan_(nd); },
     luuViecCongVan: function () { return luuViecCongVan_(nd, req); },
     muonTra: function () { return muonTra_(nd); },
     hienTrang: function () { return hienTrang_(nd); },

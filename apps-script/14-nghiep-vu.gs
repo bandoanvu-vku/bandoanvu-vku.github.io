@@ -554,6 +554,7 @@ function luuNghiepVu_(nd, req) {
       r[ci('Người tạo')] = nd.ten; r[ci('Tạo lúc')] = new Date();
       s.appendRow(r);
     }
+    nhatKyRutSo_(req.so, x, tt, sau, nd, req.viec); // Nhật ký rút sổ (28-chi-doan.gs) — ghi ngay, không làm hỏng lần lưu
     return nghiepVu_(nd, { so: req.tra || [req.so] });
   });
 }
