@@ -778,9 +778,10 @@
   function locKb(o) { var l = locNv(o); if (l.dot == null) { l.dot = ''; l.huy = false; } return l; }
   function khungKb(o) {
     var d = o.d, k = o.tab, c = d.cfg[k], l = locKb(o), ds = d.ds[k] || [];
-    var dots = []; ds.forEach(function (x) { var v = x.f.dot; if (v && dots.indexOf(v) === -1) dots.push(v); }); dots.sort().reverse();
-    return '<div class="kb-loc"><input type="search" data-kbl="q" placeholder="Tìm chi đoàn, đại diện…" value="' + esc(l.q) + '" aria-label="Tìm">' +
-      (dots.length > 1 ? '<select data-kbl="dot" aria-label="Lọc đợt"><option value="">Mọi đợt</option>' + dots.map(function (v) { return '<option' + (l.dot === v ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('') + '</select>' : '') +
+    var tl = c.locKb && c.truong.filter(function (t) { return t[0] === c.locKb; })[0];
+    var dots = []; if (tl) ds.forEach(function (x) { var v = x.f[tl[0]]; if (v && dots.indexOf(v) === -1) dots.push(v); }); dots.sort().reverse();
+    return '<div class="kb-loc"><input type="search" data-kbl="q" placeholder="Tìm…" value="' + esc(l.q) + '" aria-label="Tìm">' +
+      (dots.length > 1 ? '<select data-kbl="dot" aria-label="Lọc ' + esc(tl[1].toLowerCase()) + '"><option value="">' + esc(tl[1]) + ': tất cả</option>' + dots.map(function (v) { return '<option' + (l.dot === v ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('') + '</select>' : '') +
       '<label><input type="checkbox" data-kbl="huy"' + (l.huy ? ' checked' : '') + '> Hiện cột Đã huỷ</label>' +
       (ghiNv(d, k) ? '<span class="vt kb-goi" style="margin-left:auto"><span class="kb-pc">Kéo thẻ sang cột khác để đổi trạng thái</span><span class="kb-dt">Đổi trạng thái bằng ô chọn trên thẻ · vuốt ngang xem các cột</span></span>' : '') + '</div><div class="kb-bang">' + bangKb(o) + '</div>';
   }
@@ -788,14 +789,18 @@
     var d = o.d, k = o.tab, c = d.cfg[k], l = locKb(o), q = (l.q || '').trim().toLowerCase(), ghi = ghiNv(d, k);
     var ck = c.truong.filter(function (t) { return t[2] === 'check'; });
     var cots = c.trangThai.concat(l.huy ? ['Đã huỷ'] : []);
-    var ds = (d.ds[k] || []).filter(function (x) { return (!l.dot || x.f.dot === l.dot) && (!q || JSON.stringify(x.f).toLowerCase().indexOf(q) > -1); });
+    var ds = (d.ds[k] || []).filter(function (x) { return (!l.dot || !c.locKb || x.f[c.locKb] === l.dot) && (!q || JSON.stringify(x.f).toLowerCase().indexOf(q) > -1); });
     var oThe = function (x) {
       var co = ck.filter(function (t) { return x.f[t[0]]; }).length, keo = ghi && x.trangThai !== 'Đã huỷ';
-      var nho = [x.f.dot, x.f.soSo ? x.f.soSo + ' sổ' : '', x.f.daiDien ? 'Nộp: ' + x.f.daiDien : ''].filter(Boolean).join(' · ');
-      var nhan = [x.f.nguoiNhan ? 'Nhận: ' + x.f.nguoiNhan : '', x.f.ngayNhan ? dm(x.f.ngayNhan) : ''].filter(Boolean).join(' · ');
+      // tiêu đề = trường bắt buộc đầu tiên không phải bộ lọc (chi đoàn / họ tên); dòng phụ = các trường hiện ở bảng còn lại
+      var tde = c.truong.filter(function (t) { return t[3] && t[3].bb && t[0] !== c.locKb && t[2] !== 'check'; })[0] || c.truong[0];
+      var ve1 = function (t) { var v = x.f[t[0]]; if (v === '' || v == null || v === false) return ''; v = t[2] === 'date' ? dm(v) : String(v);
+        return t[0] === 'soSo' ? v + ' sổ' : t[0] === c.locKb || t[0] === 'mssv' || t[0] === 'chiDoan' ? v : t[1].replace(/\s*\(.*\)$/, '') + ': ' + v; };
+      var phu = c.truong.filter(function (t) { return t[3] && t[3].bang && t[2] !== 'check' && t !== tde; }).map(ve1).filter(Boolean);
+      var nho = phu.slice(0, 3).join(' · '), nhan = phu.slice(3).join(' · ');
       var sel = keo ? '<select data-kbtt="' + esc(x.id) + '" aria-label="Chuyển trạng thái">' + c.trangThai.map(function (t) { return '<option' + (t === x.trangThai ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>' : '';
       return '<div class="kb-the" draggable="' + keo + '" data-kbid="' + esc(x.id) + '" title="' + esc(ck.map(function (t) { return (x.f[t[0]] ? '✓ ' : '✗ ') + t[1]; }).join('\n')) + '">' +
-        '<b class="kb-ten">' + esc(x.f.chiDoan || '—') + '</b>' + (nho ? '<span class="vt">' + esc(nho) + '</span>' : '') +
+        '<b class="kb-ten">' + esc(x.f[tde[0]] || '—') + '</b>' + (nho ? '<span class="vt">' + esc(nho) + '</span>' : '') +
         (ck.length ? '<div class="kb-ck" aria-label="Kiểm tra ' + co + '/' + ck.length + '">' + ck.map(function (t) { return '<i class="' + (x.f[t[0]] ? 'co' : '') + '"></i>'; }).join('') + '</div><span class="vt">Kiểm tra ' + co + '/' + ck.length + (nhan ? ' · ' + esc(nhan) : '') + '</span>' : (nhan ? '<span class="vt">' + esc(nhan) + '</span>' : '')) +
         (x.f.ghiChu ? '<span class="vt" style="margin-top:4px">📝 ' + esc(String(x.f.ghiChu).slice(0, 80)) + '</span>' : '') +
         '<div class="kb-chan">' + sel + (ghi ? '<button type="button" class="b3 sm" data-hd="nvSua" data-t="' + esc(x.id) + '">Sửa</button>' : '') + '</div></div>';
@@ -1320,7 +1325,7 @@
   function novLich(el) { nvSo(el, ['lichHoc'], 'novLich'); }
 
   /* ================= Nội vụ: đợt đăng ký trực · lịch học · lịch thi (16-lich-hoc-thi.gs) ================= */
-  if (!window.BDVLH && !document.querySelector('script[src^="/lich-hoc.js"]')) { var lhs = document.createElement('script'); lhs.src = '/lich-hoc.js?v=2612311651'; document.head.appendChild(lhs); }
+  if (!window.BDVLH && !document.querySelector('script[src^="/lich-hoc.js"]')) { var lhs = document.createElement('script'); lhs.src = '/lich-hoc.js?v=2612311656'; document.head.appendChild(lhs); }
   var THU_DAI = ['chủ nhật', 'thứ 2', 'thứ 3', 'thứ 4', 'thứ 5', 'thứ 6', 'thứ 7'];
   function mocChu(m) { var p = String(m).split(' '); return p[1] + ' ' + THU_DAI[thu(p[0])] + ' ' + dm(p[0]); }
   function gioSo(g) { return (Math.round(g * 10) / 10).toString().replace('.', ','); }
@@ -2000,7 +2005,7 @@
   function napCt(cb) {
     if (window.BDVCT) { cb(); return; }
     var s = document.querySelector('script[src^="/chuong-trinh.js"]');
-    if (!s) { s = document.createElement('script'); s.src = '/chuong-trinh.js?v=2612311651'; document.head.appendChild(s); }
+    if (!s) { s = document.createElement('script'); s.src = '/chuong-trinh.js?v=2612311656'; document.head.appendChild(s); }
     s.addEventListener('load', cb);
   }
   function nhomTrang() { var m = location.pathname.match(/^\/(4t|nghiep-vu|csdl-csvc|noi-vu)\//); return m ? m[1] : ''; }

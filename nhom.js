@@ -44,7 +44,7 @@
   var TABS = [['nv', 'Nhiệm vụ nhóm'], ['toi', 'Việc của tôi']].concat(DS_MANG.map(function (m) { return [m[0], m[1]]; }))
     .concat([['mang', 'Mảng và thành viên']]);
   if (!window.BDVHD && !document.querySelector('script[src^="/hoat-dong.js"]')) {
-    var hd = document.createElement('script'); hd.src = '/hoat-dong.js?v=2612311651'; hd.onload = function () { if (typeof ve === 'function') ve(); }; document.head.appendChild(hd);
+    var hd = document.createElement('script'); hd.src = '/hoat-dong.js?v=2612311656'; hd.onload = function () { if (typeof ve === 'function') ve(); }; document.head.appendChild(hd);
   }
 
   var css = [
@@ -201,8 +201,10 @@
       .catch(function (m) { busy = false; toast(m, true); goi(null, true).then(nhan).catch(function () {}); });
   }
 
+  function anChan(an) { var f = document.querySelector('.foot > span:first-child'); if (f) f.style.display = an ? 'none' : ''; }
   function ve() {
     if (!D) return;
+    anChan(false);
     veKpi();
     [].forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.setAttribute('aria-selected', b.dataset.view === view); });
     if (view === 'mang') veMang();
@@ -239,6 +241,8 @@
     var info = rows.length ? '<div style="margin:0 0 12px">' + dv + rows.map(dong).join('') + '</div>'
       : '<div class="people" style="margin:0 0 12px;color:var(--muted)">Chưa có mảng "' + esc(m[1]) + '" trong tab Mảng công việc của sheet nhóm — thêm vào để ghi phụ trách chính.</div>';
     var mod = m[3] ? '<div id="modHd"></div>' : '';
+    // Nghiệp vụ (Trâm, 31/12/2026): tab có khối quy trình riêng thì không liệt kê "Nhiệm vụ của mảng" (mỗi tab con đã rõ việc)
+    if (m[3] && NHOM === 'nghiep-vu') { $('view').innerHTML = info + mod; anChan(true); if (window.BDVHD) BDVHD[m[3]]($('modHd')); else $('modHd').innerHTML = '<div class="empty-box">Đang tải…</div>'; return; }
     $('view').innerHTML = info + mod + '<h2>Nhiệm vụ của mảng ' + esc(m[1]) + ' (' + ds.length + ')</h2>' +
       (ds.length ? ds.map(the).join('') : '<div class="empty-box">Chưa có nhiệm vụ nào thuộc mảng này. Ghi đúng tên mảng ở cột "Mảng công việc" trong tab Nhiệm vụ để hiện ở đây.</div>');
     if (m[3]) { if (window.BDVHD) BDVHD[m[3]]($('modHd')); else $('modHd').innerHTML = '<div class="empty-box">Đang tải…</div>'; }
@@ -459,8 +463,8 @@
       tai(true);
     }
     setInterval(function () { if (!document.hidden && !busy && !dangGo() && D) tai(true); }, 180000);
-    var mn = document.createElement('script'); mn.src = '/menu.js?v=2612311651'; document.body.appendChild(mn);
+    var mn = document.createElement('script'); mn.src = '/menu.js?v=2612311656'; document.body.appendChild(mn);
   }
   if (window.BDV) batDau();
-  else { var dn = document.createElement('script'); dn.src = '/dangnhap.js?v=2612311651'; dn.onload = batDau; document.body.appendChild(dn); }
+  else { var dn = document.createElement('script'); dn.src = '/dangnhap.js?v=2612311656'; dn.onload = batDau; document.body.appendChild(dn); }
 })();
