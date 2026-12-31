@@ -100,7 +100,7 @@
     '.hd .cd-kpi{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:4px 0 12px}.hd .cd-o{background:var(--card,#fff);border:1px solid var(--line);border-left:4px solid #9fb3d1;border-radius:12px;padding:10px 12px}.hd .cd-o b{display:block;font-size:22px;line-height:1.15}.hd .cd-o b small{font-size:13px;color:var(--muted);font-weight:500}.hd .cd-o span{font-size:12.5px;color:var(--muted)}.hd .cd-o i{display:block;font-style:normal;font-size:11.5px;color:var(--muted);margin-top:2px}.hd .cd-o.xanh{border-left-color:#4c86e8}.hd .cd-o.cam{border-left-color:#e07b39}.hd .cd-o.vang{border-left-color:#e0a100;background:#fffaf0}' +
     '.hd .cd-hai{display:grid;grid-template-columns:1fr 1.2fr;gap:12px}.hd .cd-ly{display:grid;grid-template-columns:150px 1fr 40px;gap:8px;align-items:center;font-size:13px;margin:5px 0}.hd .cd-ly i{height:10px;background:var(--track,#eef2f8);border-radius:6px;overflow:hidden}.hd .cd-ly em{display:block;height:100%;background:#e07b39;border-radius:6px}.hd .cd-ly b{text-align:right}' +
     '.hd .cd-lc{width:100%;font-size:13px;border-collapse:collapse}.hd .cd-lc th,.hd .cd-lc td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}.hd .cd-lc th:first-child,.hd .cd-lc td:first-child{text-align:left}' +
-    '.hd .cd-bang td,.hd .cd-bang th{white-space:nowrap}.hd .cd-k td{background:var(--accent-soft,#eaf1fd)}.hd .cd-k button{border:0;background:none;font:inherit;font-weight:700;color:var(--accent);cursor:pointer;padding:0}.hd .cd-chan{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}' +
+    '.hd .cd-bang td,.hd .cd-bang th{white-space:nowrap;vertical-align:middle}.hd .cd-bang td.lc{white-space:normal;min-width:150px;max-width:220px;font-size:12.5px;color:var(--muted)}.hd .cd-bang td.so,.hd .cd-bang th.so{text-align:right;font-variant-numeric:tabular-nums}.hd .cd-k td{background:var(--accent-soft,#eaf1fd)}.hd .cd-k button{border:0;background:none;font:inherit;font-weight:700;color:var(--accent);cursor:pointer;padding:0}.hd .cd-chan{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}' +
     '@media (max-width:900px){.hd .cd-kpi{grid-template-columns:repeat(3,minmax(0,1fr))}.hd .cd-hai{grid-template-columns:1fr}}' +
     '.hd .pnhac{border-left:4px solid #9fb3d1}.hd .pnhac-sap{border-left-color:#e0a100;background:#fffaf0}.hd .pnhac-den{border-left-color:#d9534f;background:#fff5f5}.hd .pnhac-b{margin:0;padding-left:20px;font-size:13.5px;line-height:1.8}.hd .pnhac-b button{margin-left:6px}' +
     '.hd .nv-qt{margin-top:10px;border-radius:12px;scroll-margin-top:70px;padding:2px 4px}.hd .nv-qt>summary{cursor:pointer;color:var(--accent);font-size:13.5px;font-weight:600}' +
@@ -887,16 +887,16 @@
       '<input type="search" data-cdl="q" placeholder="Tìm chi đoàn…" value="' + esc(l.q || '') + '" aria-label="Tìm chi đoàn"></div>';
     var theoK = {}; ds.forEach(function (c) { (theoK[c.khoa || '—'] = theoK[c.khoa || '—'] || []).push(c); });
     var pill = function (t, xong) { return t ? '<span class="pill ' + (xong ? 'p-mo' : 'p-cho') + '">' + esc(t) + '</span>' : ''; };
-    h += '<div class="ht-bang"><table class="cd-bang"><thead><tr><th>Chi đoàn</th><th>Liên chi</th><th>SV</th><th>Chưa vào Đoàn</th><th>Sổ đã nộp</th><th>Đã rút</th><th>Đang sinh hoạt</th><th>Đoàn phí</th><th>Phê sổ ' + esc(d.namHoc) + '</th><th>Rút cuối khoá</th></tr></thead><tbody>' +
+    h += '<div class="ht-bang"><table class="cd-bang"><thead><tr><th>Chi đoàn</th><th>Liên chi</th><th class="so">SV</th><th class="so">Chưa vào Đoàn</th><th class="so">Sổ đã nộp</th><th class="so">Đã rút</th><th class="so">Đang sinh hoạt</th><th class="so">Đoàn phí</th><th>Phê sổ ' + esc(d.namHoc) + '</th><th>Rút cuối khoá</th></tr></thead><tbody>' +
       Object.keys(theoK).sort().reverse().map(function (k) {
         var a = theoK[k], mo = l.khoa || q || o.mo[k] !== false && (o.mo[k] || Object.keys(theoK).length <= 2);
         var dong = '<tr class="cd-k"><td colspan="10"><button type="button" data-hd="cdKhoa" data-k="' + esc(k) + '">' + (mo ? '▾' : '▸') + ' Khoá ' + esc(k.replace(/^K/, '')) + '</button> <span class="vt">' + a.length + ' chi đoàn · ' + cong(a, 'sv') + ' SV · ' + cong(a, 'dangSh') + ' đang sinh hoạt · ' + cong(a, 'rutTong') + ' đã rút · phê sổ ' + a.filter(function (c) { return c.phe === 'Hoàn thành'; }).length + '/' + a.length + '</span></td></tr>';
         if (!mo) return dong;
         return dong + a.map(function (c) {
           var dv = c.sv - c.chua;
-          return '<tr><td><b>' + esc(c.ten) + '</b>' + (c.loiRef ? ' <span class="pill p-bad" title="Tab trong sheet nguồn lỗi #REF! ở ' + c.loiRef + ' dòng">lỗi nguồn</span>' : '') + '</td><td class="vt">' + esc(c.lc || '—') + '</td><td>' + c.sv + '</td><td>' + (c.chua || '') + '</td><td>' + c.nop + '</td>' +
-            '<td>' + (c.rutTong || '') + (c.rutDang ? ' <span class="vt">+' + c.rutDang + ' đang</span>' : '') + '</td><td><b>' + c.dangSh + '</b>' + (c.nghi ? ' <span class="vt">(' + c.nghi + ' nghỉ/BL)</span>' : '') + '</td>' +
-            '<td>' + (c.dp ? c.dp.da + '/' + c.sv + ' <span class="vt">' + esc(c.dp.nam.replace(' - ', '–').slice(2)) + '</span>' : '<span class="vt">—</span>') + '</td>' +
+          return '<tr><td><b>' + esc(c.ten) + '</b>' + (c.loiRef ? ' <span class="pill p-bad" title="Tab trong sheet nguồn lỗi #REF! ở ' + c.loiRef + ' dòng">lỗi nguồn</span>' : '') + '</td><td class="lc">' + esc(c.lc || '—') + '</td><td class="so">' + c.sv + '</td><td class="so">' + (c.chua || '') + '</td><td class="so">' + c.nop + '</td>' +
+            '<td class="so">' + (c.rutTong || '') + (c.rutDang ? ' <span class="vt">+' + c.rutDang + ' đang</span>' : '') + '</td><td class="so"><b>' + c.dangSh + '</b>' + (c.nghi ? ' <span class="vt">(' + c.nghi + ' nghỉ/BL)</span>' : '') + '</td>' +
+            '<td class="so">' + (c.dp ? c.dp.da + '/' + c.sv + ' <span class="vt">' + esc(c.dp.nam.replace(' - ', '–').slice(2)) + '</span>' : '<span class="vt">—</span>') + '</td>' +
             '<td>' + (pill(c.phe, c.phe === 'Hoàn thành') || '<span class="vt">chưa</span>') + '</td><td>' + (pill(c.rutKhoa, c.rutKhoa === 'Đã trả sổ') || '') + '</td></tr>';
         }).join('');
       }).join('') + '</tbody></table></div>' +
@@ -1230,7 +1230,7 @@
   function novLich(el) { nvSo(el, ['lichHoc'], 'novLich'); }
 
   /* ================= Nội vụ: đợt đăng ký trực · lịch học · lịch thi (16-lich-hoc-thi.gs) ================= */
-  if (!window.BDVLH && !document.querySelector('script[src^="/lich-hoc.js"]')) { var lhs = document.createElement('script'); lhs.src = '/lich-hoc.js?v=2612311556'; document.head.appendChild(lhs); }
+  if (!window.BDVLH && !document.querySelector('script[src^="/lich-hoc.js"]')) { var lhs = document.createElement('script'); lhs.src = '/lich-hoc.js?v=2612311642'; document.head.appendChild(lhs); }
   var THU_DAI = ['chủ nhật', 'thứ 2', 'thứ 3', 'thứ 4', 'thứ 5', 'thứ 6', 'thứ 7'];
   function mocChu(m) { var p = String(m).split(' '); return p[1] + ' ' + THU_DAI[thu(p[0])] + ' ' + dm(p[0]); }
   function gioSo(g) { return (Math.round(g * 10) / 10).toString().replace('.', ','); }
@@ -1910,7 +1910,7 @@
   function napCt(cb) {
     if (window.BDVCT) { cb(); return; }
     var s = document.querySelector('script[src^="/chuong-trinh.js"]');
-    if (!s) { s = document.createElement('script'); s.src = '/chuong-trinh.js?v=2612311556'; document.head.appendChild(s); }
+    if (!s) { s = document.createElement('script'); s.src = '/chuong-trinh.js?v=2612311642'; document.head.appendChild(s); }
     s.addEventListener('load', cb);
   }
   function nhomTrang() { var m = location.pathname.match(/^\/(4t|nghiep-vu|csdl-csvc|noi-vu)\//); return m ? m[1] : ''; }
