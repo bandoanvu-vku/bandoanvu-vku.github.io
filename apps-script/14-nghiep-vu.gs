@@ -31,6 +31,7 @@ const SO_NV = {
     can: { 'Đã nhận – đặt lên kệ': ['banCung', 'banMem', 'khop', 'soTheoDoi'], 'Đã nhập dữ liệu': ['banCung', 'banMem', 'khop', 'nhapSheet'] },
     lienKet: ['qlSoDoan', 'folderSoDoan', 'mauDsSoDoan'],
     moNhanh: ['folderSoDoan', 'mauDsSoDoan', 'minhChungSoDoan'],
+    keoTha: 1, // giao diện bảng kéo thả theo trạng thái (Trâm, 31/12/2026)
     buoc: [
       ['Chi đoàn', 'Bí thư nhận thông tin → thu sổ toàn bộ đoàn viên khoá mới (đầu năm học đầu tiên của khoá) → lập danh sách theo mẫu → gửi file .xlsx về vanphongdoan@vku.udn.vn → nộp sổ + bản cứng tại K.E101 (8h–11h, 14h–17h). Bổ sung thì nộp lại toàn bộ danh sách (cả bản cứng và bản mềm).'],
       ['Ban Đoàn vụ nhận sổ', '1. Tiếp nhận đại diện chi đoàn. 2. Kiểm tra đủ sổ, bản cứng, bản mềm (folder Thông tin Sổ Đoàn hoặc mail). 3. Đối chiếu số lượng, xếp sổ đúng thứ tự danh sách (chưa xếp thì nhờ đại diện xếp tại chỗ). 4. Thiếu / sai → trả lại chi đoàn bổ sung. 5. Đủ và khớp → bỏ sổ + danh sách vào hộp tên chi đoàn, đặt lên kệ. 6. Ghi "Sổ theo dõi sổ Đoàn": nội dung, người giao, người nhận, số sổ, ký tên.'],
@@ -480,7 +481,7 @@ function nghiepVu_(nd, req) {
     if (!tv[nhom]) tv[nhom] = layNhom(nhom, false).thanhVien;
     if (so.truong.some(function (t) { return t[2] === 'ban'; })) coBan = true;
     ghi[k] = laThanhVienNv_(nd, nhom) && !nd.xemThu;
-    cfg[k] = { nhom: nhom, ten: so.ten, donVi: so.donVi, soDo: so.soDo || null, truong: so.truong, trangThai: so.trangThai, can: so.can || {}, chot: so.chot || [], buoc: so.buoc,
+    cfg[k] = { nhom: nhom, ten: so.ten, donVi: so.donVi, soDo: so.soDo || null, truong: so.truong, trangThai: so.trangThai, can: so.can || {}, chot: so.chot || [], buoc: so.buoc, keoTha: !!so.keoTha,
       lienKet: so.lienKet.map(function (x) { return { ten: tenLkNv_(x).replace(/^Link /, ''), url: lk[x] || '' }; }),
       moNhanh: so.moNhanh ? so.moNhanh.map(function (x) { return { ten: tenLkNv_(x).replace(/^Link (folder |sheet )?/, ''), url: lk[x] || '' }; }) : null,
       phuTrach: ctx.phuTrach };
