@@ -219,8 +219,6 @@ return {
     congVanDi: function () { return congVanDi_(nd); },
     chiDoan: function () { return chiDoan_(nd, req); },
     dongBoChiDoan: function () { return dongBoChiDoan_(nd); },
-    thuSoTongHop: function () { return thuSoTongHop_(nd, req); },
-    thuSoTaoLoat: function () { return thuSoTaoLoat_(nd, req); },
     luuViecCongVan: function () { return luuViecCongVan_(nd, req); },
     muonTra: function () { return muonTra_(nd); },
     hienTrang: function () { return hienTrang_(nd); },
